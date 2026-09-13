@@ -1,4 +1,5 @@
 import * as React from 'react'
+import { DEFAULT_ZOOM_SPEED } from 'src/plugin/settings/constants'
 import TldrawPlugin from 'src/plugin/TldrawPlugin'
 import { TldrawPluginMetaData } from 'src/plugin/document/document'
 import { Editor, TldrawFile } from 'tldraw'
@@ -80,9 +81,7 @@ export function useTldrawAppEffects({
 			editor.options.laserDelayMs = laserDelayMs
 		}
 
-		if (settings.cameraOptions) {
-			editor.setCameraOptions(settings.cameraOptions)
-		}
+		editor.setCameraOptions({ zoomSpeed: DEFAULT_ZOOM_SPEED, ...settings.cameraOptions })
 
 		editor.user.updateUserPreferences({
 			isPasteAtCursorMode: settings.clipboard?.pasteAtCursor,

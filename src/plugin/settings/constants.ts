@@ -1,3 +1,6 @@
+/** Increase zoom responsiveness over tldraw's default of 1. */
+export const DEFAULT_ZOOM_SPEED = 1.75
+
 export const defaultFonts = {
 	tldraw_mono: 'IBMPlexMono-Medium.woff2',
 	tldraw_mono_italic: 'IBMPlexMono-MediumItalic.woff2',

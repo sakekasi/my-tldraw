@@ -174,6 +174,19 @@ export default class UserSettingsManager {
 		await this.updateSettings(this.#settings)
 	}
 
+	async updateEditorZoomSpeed(zoomSpeed: UserTLCameraOptions['zoomSpeed']) {
+		let options = this.#settings.cameraOptions
+		if (zoomSpeed === options?.zoomSpeed) return
+		if (zoomSpeed === undefined) {
+			delete options?.zoomSpeed
+		} else {
+			if (!options) options = {}
+			options.zoomSpeed = zoomSpeed
+		}
+		this.#settings.cameraOptions = Object.assign({}, options)
+		await this.updateSettings(this.#settings)
+	}
+
 	async updatePasteAtCursor(
 		pasteAtCursor: NonNullable<TldrawPluginSettings['clipboard']>['pasteAtCursor']
 	) {
