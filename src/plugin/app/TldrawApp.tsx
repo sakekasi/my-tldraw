@@ -60,6 +60,7 @@ import {
 	ZoomToFitMenuItem,
 	ZoomToSelectionMenuItem,
 } from 'tldraw'
+import PaperBackground from './components/PaperBackground'
 import PluginKeyboardShortcutsDialog from './components/PluginKeyboardShortcutsDialog'
 import PluginQuickActions from './components/PluginQuickActions'
 
@@ -168,6 +169,7 @@ function PluginViewSubmenu() {
 }
 
 const components: TLComponents = {
+	Background: PaperBackground,
 	MainMenu: () => (
 		<DefaultMainMenu>
 			<LocalFileMenu />
