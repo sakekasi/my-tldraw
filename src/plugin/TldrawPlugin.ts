@@ -1,3 +1,4 @@
+import 'src/tldraw/custom-fonts'
 import { around } from 'monkey-around'
 import {
 	addIcon,

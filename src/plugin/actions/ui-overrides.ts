@@ -1,5 +1,6 @@
 import { Platform } from 'obsidian'
 import TldrawPlugin from 'src/plugin/TldrawPlugin'
+import { customFontTranslations } from 'src/tldraw/custom-fonts'
 import {
 	downloadBlob,
 	getSaveFileCopyAction,
@@ -30,6 +31,7 @@ export const CREATE_PAGE_ACTION = 'create-page'
 
 export function uiOverrides(plugin: TldrawPlugin, trackEvent: TLUiEventContextType): TLUiOverrides {
 	return {
+		translations: { en: customFontTranslations },
 		actions: (editor, actions, { msg, addToast, paste }) => {
 			const defaultDocumentName = msg('document.default-name')
 			if (!Platform.isMobile) {
