@@ -1,7 +1,7 @@
-diff --git a/node_modules/react-dom/cjs/react-dom-client.production.js b/node_modules/react-dom/cjs/react-dom-client.production.js
+diff --git a/cjs/react-dom-client.production.js b/cjs/react-dom-client.production.js
 index 9c66e78..650270e 100644
---- a/node_modules/react-dom/cjs/react-dom-client.production.js
-+++ b/node_modules/react-dom/cjs/react-dom-client.production.js
+--- a/cjs/react-dom-client.production.js
++++ b/cjs/react-dom-client.production.js
 @@ -17117,55 +17117,9 @@ function preinitStyle(href, precedence, options) {
  }
  function preinitScript(src, options) {
