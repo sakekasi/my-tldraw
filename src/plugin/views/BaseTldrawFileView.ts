@@ -13,6 +13,7 @@ import { createDeepLinkString, parseDeepLinkString, TLDeepLink } from 'tldraw'
 import { getViewport } from 'src/plugin/viewport-storage'
 import TldrawAssetsModal from 'src/plugin/modals/TldrawAssetsModal'
 import { ErrorHandler } from 'src/plugin/error-handler'
+import { exitFullscreen, isInFullscreenTarget, toggleFullscreen } from 'src/obsidian/fullscreen'
 
 export interface DataUpdate {
 	getData(): string
@@ -75,6 +76,9 @@ export abstract class BaseTldrawFileView<View extends FileView = FileView> {
 		this.fileView.addAction(MARKDOWN_ICON_NAME, 'View as markdown', () =>
 			this.viewAsMarkdownClicked()
 		)
+		this.fileView.addAction('maximize', 'Toggle fullscreen', () =>
+			toggleFullscreen(this.fileView.contentEl)
+		)
 		this.messagesEl = this.fileView.addAction('message-square', 'View messages', (evt) =>
 			this.onMessagesClick?.(evt)
 		)
@@ -82,6 +86,8 @@ export abstract class BaseTldrawFileView<View extends FileView = FileView> {
 
 	onunload(): void {
 		this.#unregisterOnWindowMigrated?.()
+		// Closing the drawing while fullscreen would otherwise leave Obsidian's chrome hidden.
+		if (isInFullscreenTarget(this.fileView.contentEl)) exitFullscreen(this.fileView.contentEl.ownerDocument)
 		this.fileView.contentEl.removeClass('tldraw-view-content')
 		this.unmountReactRoot()
 	}

@@ -1,7 +1,8 @@
-import { Editor, EditorPosition, Notice, TFile } from 'obsidian'
+import { Editor, EditorPosition, FileView, Notice, TFile } from 'obsidian'
 import TldrawPlugin from 'src/plugin/TldrawPlugin'
 import { TldrawDocument } from 'src/plugin/audit/document'
 import { FILE_EXTENSION } from 'src/plugin/document/constants'
+import { exitFullscreen, isFullscreen, toggleFullscreen } from 'src/obsidian/fullscreen'
 import { FileSearchModal } from 'src/plugin/modals/FileSearchModal'
 import { linkEditorOpen } from 'src/tldraw/links/link-edit-state'
 import { importPdfIntoEditor } from 'src/plugin/pdf/import-pdf'
@@ -10,6 +11,7 @@ import {
 	PaneTarget,
 	VIEW_TYPE_MARKDOWN,
 	VIEW_TYPE_TLDRAW,
+	VIEW_TYPE_TLDRAW_READ_ONLY,
 } from 'src/plugin/constants'
 import { importTldrawFile } from 'src/plugin/actions/file'
 import { TLDRAW_FILE_EXTENSION } from 'tldraw'
@@ -133,6 +135,20 @@ export function registerCommands(plugin: TldrawPlugin) {
 			const oppositeViewMode =
 				currentViewMode === VIEW_TYPE_MARKDOWN ? VIEW_TYPE_TLDRAW : VIEW_TYPE_MARKDOWN
 			plugin.updateViewMode(oppositeViewMode, leaf).catch(ErrorHandler.notice)
+		},
+	})
+
+	plugin.addCommand({
+		id: 'toggle-fullscreen',
+		name: 'Toggle fullscreen',
+		checkCallback: (checking) => {
+			const view = plugin.app.workspace.getActiveViewOfType(FileView)
+			const isDrawing =
+				!!view && [VIEW_TYPE_TLDRAW, VIEW_TYPE_TLDRAW_READ_ONLY].includes(view.getViewType())
+			if (checking) return isDrawing || isFullscreen(activeDocument)
+			// Always offer a way out, even if focus has moved off the drawing.
+			if (!view || !isDrawing) return exitFullscreen(activeDocument)
+			toggleFullscreen(view.contentEl)
 		},
 	})
 
