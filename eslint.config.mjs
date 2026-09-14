@@ -63,7 +63,10 @@ export default [
 					moduleDirectory: ['node_modules', '.'],
 				},
 			},
-			'boundaries/files': [{ category: 'entry', pattern: 'src/main.ts' }],
+			'boundaries/files': [
+				{ category: 'entry', pattern: 'src/main.ts' },
+				{ category: 'gallery', pattern: 'src/**/*Gallery.tsx' },
+			],
 			'boundaries/elements': [
 				{ type: 'obsidian', pattern: 'src/obsidian', partialMatch: false },
 				{ type: 'tldraw', pattern: 'src/tldraw', partialMatch: false },
@@ -84,6 +87,10 @@ export default [
 					checkAllOrigins: true,
 					checkUnknownLocals: true,
 					policies: [
+						{
+							from: { file: { categories: 'gallery' } },
+							allow: { to: { module: { origin: 'local' } } },
+						},
 						// Externals are broadly allowed; targeted bans below override (last match wins).
 						{ allow: { to: { module: { origin: ['external', 'core'] } } } },
 						{ from: { element: { type: 'plugin' } }, allow: { to: { element: { type: '*' } } } },
