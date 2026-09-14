@@ -3,7 +3,7 @@ import { TldrawStoreIndexedDB } from 'src/tldraw/indexeddb-store'
 import { TLDataDocumentStore } from 'src/plugin/document/document'
 import { loadSnapshot } from 'tldraw'
 import TldrawPlugin from 'src/plugin/TldrawPlugin'
-import { VIEW_TYPE_TLDRAW } from 'src/plugin/constants'
+import { TLDRAW_ICON_NAME, VIEW_TYPE_TLDRAW } from 'src/plugin/constants'
 import { ErrorHandler } from 'src/plugin/error-handler'
 import { BaseTldrawFileView, DataUpdate } from './BaseTldrawFileView'
 import TldrawStoreExistsIndexedDBModal, {
@@ -103,6 +103,10 @@ export class EditableTldrawView extends EditableFileView {
 
 	override getViewType() {
 		return VIEW_TYPE_TLDRAW
+	}
+
+	override getIcon() {
+		return TLDRAW_ICON_NAME
 	}
 
 	override getDisplayText() {
