@@ -9,6 +9,7 @@
 		"scripts",
 		"eslint.config.mjs",
 		"vite.config.mts",
+		"gallery/vite.config.mts",
 		"vitest.config.mts",
 		"obsidian-plugin-toolkit.config.mts",
 		"wdio.conf.mts"

@@ -7,8 +7,11 @@ import { TldrawInObsidianPluginProvider } from 'src/plugin/app/contexts/plugin'
 import { useClickAwayListener } from 'src/plugin/app/hooks/useClickAwayListener'
 import { useTldrawAppEffects } from 'src/plugin/app/hooks/useTldrawAppHook'
 import TldrawPlugin from 'src/plugin/TldrawPlugin'
+import { ObsidianTLAssetStore } from 'src/plugin/assets/asset-store'
 import { TLDRAW_LICENSE_KEY } from 'src/tldraw/license'
 import { installObsidianLinkHandler } from 'src/plugin/uri/open-obsidian-link'
+import { createHotkeyOverrides } from 'src/plugin/app/components/HotkeyOverrides'
+import { createLinkLayer } from 'src/plugin/links/LinkLayer'
 import {
 	CREATE_PAGE_ACTION,
 	PLUGIN_ACTION_TOGGLE_ZOOM_LOCK,
@@ -24,6 +27,8 @@ import {
 import { getIsDarkMode } from 'src/plugin/theme'
 import { getViewport, saveViewport } from 'src/plugin/viewport-storage'
 import {
+	DefaultContextMenu,
+	DefaultContextMenuContent,
 	DefaultMainMenu,
 	DefaultPageMenu,
 	DefaultZoomMenu,
@@ -168,8 +173,56 @@ function PluginViewSubmenu() {
 	)
 }
 
+function PluginEditLinkMenuItem() {
+	const editor = useEditor()
+	const shouldDisplay = useValue(
+		'can edit link',
+		() => editor.getSelectedShapeIds().length > 0 && !editor.getIsReadonly(),
+		[editor]
+	)
+	if (!shouldDisplay) return null
+	return <TldrawUiMenuActionItem actionId="edit-link" />
+}
+
+function getAssetProxy(store?: TldrawAppStoreProps) {
+	const assets = store?.plugin?.store.props.assets
+	return assets instanceof ObsidianTLAssetStore ? assets.proxy : undefined
+}
+
+function createUiComponents(
+	plugin: TldrawPlugin,
+	filePath: string | undefined,
+	store: TldrawAppStoreProps | undefined,
+	otherComponents: TLComponents | undefined
+): TLComponents {
+	const LinkLayer = createLinkLayer({
+		plugin,
+		sourcePath: filePath ?? '',
+		proxy: getAssetProxy(store),
+	})
+	const HotkeyOverrides = createHotkeyOverrides(plugin)
+	const OtherInFront = otherComponents?.InFrontOfTheCanvas
+	// Views pass their own InFrontOfTheCanvas, so render the link layer alongside it.
+	const InFrontOfTheCanvas = () => (
+		<>
+			{OtherInFront && <OtherInFront />}
+			<LinkLayer />
+			<HotkeyOverrides />
+		</>
+	)
+	return { ...components, ...otherComponents, InFrontOfTheCanvas }
+}
+
 const components: TLComponents = {
 	Background: PaperBackground,
+	ContextMenu: (props) => (
+		<DefaultContextMenu {...props}>
+			<TldrawUiMenuGroup id="ptl-link">
+				<PluginEditLinkMenuItem />
+			</TldrawUiMenuGroup>
+			<DefaultContextMenuContent />
+		</DefaultContextMenu>
+	),
 	MainMenu: () => (
 		<DefaultMainMenu>
 			<LocalFileMenu />
@@ -265,10 +318,9 @@ const TldrawApp = ({
 		...uiOverrides(plugin, (...args) => onUiEventRef.current(...args)),
 		...otherUiOverrides,
 	})
-	const overridesUiComponentsRef = React.useRef({
-		...components,
-		...otherComponents,
-	})
+	const overridesUiComponentsRef = React.useRef(
+		createUiComponents(plugin, filePath, store, otherComponents)
+	)
 
 	const storeProps = React.useMemo(() => (!store ? undefined : getEditorStoreProps(store)), [store])
 
