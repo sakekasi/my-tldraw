@@ -48,6 +48,7 @@ import { hasTldrawFrontMatterKey, isTldrawFile } from 'src/plugin/document/detec
 import TldrawFileCreator from 'src/plugin/file/creator'
 import ViewModeManager from 'src/plugin/view-mode-manager'
 import { ErrorHandler } from 'src/plugin/error-handler'
+import { disposePdfServices } from 'src/obsidian/pdf/pdf-services'
 
 export default class TldrawPlugin extends Plugin {
 	#instance?: TldrawInObsidianPluginInstance
@@ -97,6 +98,9 @@ export default class TldrawPlugin extends Plugin {
 
 		// Lets the Page preview core plugin show previews when hovering links on shapes.
 		this.registerHoverLinkSource(VIEW_TYPE_TLDRAW, { display: 'tldraw', defaultMod: false })
+
+		// Close open PDF documents and the rendered-page cache when the plugin unloads.
+		this.register(disposePdfServices)
 
 		// settings:
 		await this.settingsManager.loadSettings()

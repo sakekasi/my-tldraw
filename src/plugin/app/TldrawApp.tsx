@@ -12,6 +12,8 @@ import { TLDRAW_LICENSE_KEY } from 'src/tldraw/license'
 import { installObsidianLinkHandler } from 'src/plugin/uri/open-obsidian-link'
 import { createHotkeyOverrides } from 'src/plugin/app/components/HotkeyOverrides'
 import { createLinkLayer } from 'src/plugin/links/LinkLayer'
+import { createPdfCropSync } from 'src/plugin/pdf/PdfCropSync'
+import { createPdfDropHandler } from 'src/plugin/pdf/PdfDropHandler'
 import {
 	CREATE_PAGE_ACTION,
 	PLUGIN_ACTION_TOGGLE_ZOOM_LOCK,
@@ -195,12 +197,11 @@ function createUiComponents(
 	store: TldrawAppStoreProps | undefined,
 	otherComponents: TLComponents | undefined
 ): TLComponents {
-	const LinkLayer = createLinkLayer({
-		plugin,
-		sourcePath: filePath ?? '',
-		proxy: getAssetProxy(store),
-	})
+	const proxy = getAssetProxy(store)
+	const LinkLayer = createLinkLayer({ plugin, sourcePath: filePath ?? '', proxy })
 	const HotkeyOverrides = createHotkeyOverrides(plugin)
+	const PdfCropSync = createPdfCropSync(plugin, proxy)
+	const PdfDropHandler = createPdfDropHandler(plugin, filePath ?? '')
 	const OtherInFront = otherComponents?.InFrontOfTheCanvas
 	// Views pass their own InFrontOfTheCanvas, so render the link layer alongside it.
 	const InFrontOfTheCanvas = () => (
@@ -208,6 +209,8 @@ function createUiComponents(
 			{OtherInFront && <OtherInFront />}
 			<LinkLayer />
 			<HotkeyOverrides />
+			<PdfCropSync />
+			<PdfDropHandler />
 		</>
 	)
 	return { ...components, ...otherComponents, InFrontOfTheCanvas }

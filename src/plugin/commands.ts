@@ -2,7 +2,9 @@ import { Editor, EditorPosition, Notice, TFile } from 'obsidian'
 import TldrawPlugin from 'src/plugin/TldrawPlugin'
 import { TldrawDocument } from 'src/plugin/audit/document'
 import { FILE_EXTENSION } from 'src/plugin/document/constants'
+import { FileSearchModal } from 'src/plugin/modals/FileSearchModal'
 import { linkEditorOpen } from 'src/tldraw/links/link-edit-state'
+import { importPdfIntoEditor } from 'src/plugin/pdf/import-pdf'
 import {
 	PANE_TARGETS,
 	PaneTarget,
@@ -187,6 +189,24 @@ export function registerCommands(plugin: TldrawPlugin) {
 			if (editor.getSelectedShapeIds().length === 0) return false
 			if (checking) return true
 			linkEditorOpen(editor).set(true)
+		},
+	})
+
+	plugin.addCommand({
+		id: 'insert-pdf-pages',
+		name: 'Insert PDF pages…',
+		checkCallback: (checking) => {
+			const editor = plugin.currTldrawEditor
+			if (!editor || editor.getIsReadonly()) return false
+			if (checking) return true
+			new FileSearchModal(plugin, {
+				extensions: ['pdf'],
+				onEmptyStateText: (searchPath) => `There are no PDFs in ${searchPath}`,
+				setSelection: (file) => {
+					if (!(file instanceof TFile)) return
+					void importPdfIntoEditor({ plugin, editor, file })
+				},
+			}).open()
 		},
 	})
 

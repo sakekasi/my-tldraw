@@ -42,38 +42,36 @@ function createProxy(fileData: string, blocks: BlockSpan[]) {
 }
 
 describe('ObsidianMarkdownFileTLAssetStoreProxy.removeBlockRef', () => {
-	const linkBlock = '[[img.png]]\n^abc123'
+	const id = 'f1a010e3-cb23-4ece-b27a-ae41e68fe222'
+	const linkBlock = `[[img.png]]\n^${id}`
 	const fileData = `intro\n${linkBlock}\noutro`
 	const start = 'intro\n'.length
 	const end = start + linkBlock.length
 
 	it('removes the linked block from the markdown file', async () => {
-		const { proxy, getData } = createProxy(fileData, [{ id: 'abc123', start, end }])
-		await proxy.removeBlockRef('obsidian.blockref.abc123')
+		const { proxy, getData } = createProxy(fileData, [{ id, start, end }])
+		await proxy.removeBlockRef(`obsidian.blockref.${id}`)
 		expect(getData()).toBe('intro\n\noutro')
 	})
 
-	it('ignores block refs that do not exist in the metadata', async () => {
-		const { proxy, getData } = createProxy(fileData, [{ id: 'abc123', start, end }])
+	it('ignores missing block refs', async () => {
+		const { proxy, getData } = createProxy(fileData, [{ id, start, end }])
 		await proxy.removeBlockRef('obsidian.blockref.doesnotexist')
 		expect(getData()).toBe(fileData)
 	})
 
-	/**
-	 * refactor-bugs #3: the verification guard reads
-	 * `!deleted.endsWith(...) && deleted.length === range.end - range.start`.
-	 * Since deleteRangesFromText always deletes exactly the given range, the
-	 * length clause is redundant — this test pins down whether the endsWith
-	 * verification actually fires on metadata that points at the wrong text.
-	 */
-	it('rejects when the block metadata does not point at the block ref', async () => {
-		// the block span covers only the link, not the trailing ^abc123
-		const { proxy } = createProxy(fileData, [
-			{ id: 'abc123', start, end: start + '[[img.png]]'.length },
-		])
-		await expect(proxy.removeBlockRef('obsidian.blockref.abc123')).rejects.toThrow(
-			'Unable to remove asset block ref'
-		)
+	it('removes the matching link even when cached offsets point at other text', async () => {
+		const prefix = 'Notes added since the last metadata update.\n'
+		const { proxy, getData } = createProxy(prefix + fileData, [{ id, start, end }])
+		await proxy.removeBlockRef(`obsidian.blockref.${id}`)
+		expect(getData()).toBe(prefix + 'intro\n\noutro')
+	})
+
+	it('preserves user block ids that are not UUIDs', async () => {
+		const notes = '[[img.png]]\n^abc123'
+		const { proxy, getData } = createProxy(notes, [{ id: 'abc123', start: 0, end: notes.length }])
+		await proxy.removeBlockRef('obsidian.blockref.abc123')
+		expect(getData()).toBe(notes)
 	})
 })
 
