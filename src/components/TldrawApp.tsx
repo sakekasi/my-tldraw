@@ -9,6 +9,8 @@ import { useTldrawAppEffects } from 'src/hooks/useTldrawAppHook'
 import TldrawPlugin from 'src/main'
 import { ObsidianTLAssetStore } from 'src/tldraw/asset-store'
 import { TLDRAW_LICENSE_KEY } from 'src/tldraw/license'
+import { createCameraBookmarkHotkeys } from 'src/tldraw/camera-bookmarks/CameraBookmarkHotkeys'
+import { CameraBookmarkNavigationPanel } from 'src/tldraw/camera-bookmarks/CameraBookmarkNavigationPanel'
 import { createHotkeyOverrides } from 'src/tldraw/HotkeyOverrides'
 import { createLinkLayer } from 'src/tldraw/links/LinkLayer'
 import { createPdfCropSync } from 'src/tldraw/pdf/PdfCropSync'
@@ -236,6 +238,7 @@ const components: TLComponents = {
 		</DefaultMainMenu>
 	),
 	TopPanel: FullscreenExitPanel,
+	NavigationPanel: CameraBookmarkNavigationPanel,
 	KeyboardShortcutsDialog: PluginKeyboardShortcutsDialog,
 	QuickActions: PluginQuickActions,
 	ZoomMenu: () => (
@@ -319,6 +322,7 @@ const TldrawApp = ({
 			const proxy = getAssetProxy(store)
 			const LinkLayer = createLinkLayer({ plugin, sourcePath: filePath ?? '', proxy })
 			const HotkeyOverrides = createHotkeyOverrides(plugin)
+			const CameraBookmarkHotkeys = createCameraBookmarkHotkeys(plugin)
 			const PdfCropSync = createPdfCropSync(plugin, proxy)
 			const PdfDropHandler = createPdfDropHandler(plugin, filePath ?? '')
 			const OtherInFront = otherComponents?.InFrontOfTheCanvas
@@ -331,6 +335,7 @@ const TldrawApp = ({
 					{OtherInFront && <OtherInFront />}
 					<LinkLayer />
 					<HotkeyOverrides />
+					<CameraBookmarkHotkeys />
 					<PdfCropSync />
 					<PdfDropHandler />
 				</>

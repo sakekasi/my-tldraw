@@ -1,0 +1,77 @@
+/* StarCraft-style camera bookmark chips, sitting directly above the minimap. */
+
+/*
+	tldraw pins .tlui-navigation-panel with `position: absolute; left: 0` to escape the centred
+	bottom row. Our wrapper takes over that pinning so the chips can stack above the minimap, and
+	the panel itself goes back into flow inside it.
+*/
+.ptl-navigation-panel {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 4px;
+	position: absolute;
+	left: 0;
+	z-index: var(--tl-layer-panels);
+	pointer-events: none;
+}
+
+.tl-container[dir='rtl'] .ptl-navigation-panel {
+	left: auto;
+	right: 0;
+	align-items: flex-end;
+}
+
+.ptl-navigation-panel .tlui-navigation-panel {
+	position: relative;
+	left: auto;
+	right: auto;
+}
+
+.ptl-camera-bookmarks {
+	display: flex;
+	gap: 4px;
+	padding: 4px;
+	margin-left: 8px;
+	pointer-events: all;
+	background: var(--tl-color-panel);
+	box-shadow: var(--tl-shadow-2);
+	border-radius: 9px;
+	user-select: none;
+	-webkit-user-select: none;
+}
+
+/* OVERRIDING Obsidian's button:not(.clickable-icon), which would repaint the chips. */
+.ptl-camera-bookmarks .ptl-camera-bookmark {
+	all: unset;
+	box-sizing: border-box;
+	display: grid;
+	place-items: center;
+	width: 22px;
+	height: 22px;
+	border-radius: 6px;
+	cursor: pointer;
+	font-size: 11px;
+	font-weight: 600;
+	font-family: inherit;
+	color: color-mix(in srgb, var(--tl-color-text-1) 40%, transparent);
+	border: 1px dashed color-mix(in srgb, var(--tl-color-text-1) 25%, transparent);
+	background: transparent;
+}
+
+.ptl-camera-bookmarks .ptl-camera-bookmark.is-set {
+	color: var(--tl-color-text-1);
+	border: 1px solid transparent;
+	background: color-mix(in srgb, var(--tl-color-text) 8%, transparent);
+}
+
+.ptl-camera-bookmarks .ptl-camera-bookmark:hover {
+	color: var(--tl-color-text-1);
+	background: color-mix(in srgb, var(--tl-color-selected) 18%, transparent);
+}
+
+.ptl-camera-bookmarks .ptl-camera-bookmark:disabled {
+	cursor: default;
+	opacity: 0.5;
+	background: transparent;
+}
