@@ -62,7 +62,11 @@
 	z-index: 1;
 	top: 8px;
 	left: 8px;
-	bottom: 8px;
+	/*
+		The navigation panel (bookmark chips, minimap, zoom) is absolutely positioned and reaches up
+		into this row, so stop above it rather than behind it.
+	*/
+	bottom: calc(8px + var(--ptl-navigation-overhang, 0px));
 	display: flex;
 	flex-direction: column;
 	overflow: hidden;

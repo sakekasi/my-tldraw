@@ -8,18 +8,22 @@
 .ptl-navigation-panel {
 	display: flex;
 	flex-direction: column;
-	align-items: flex-start;
-	gap: 4px;
+	align-items: stretch;
+	width: min-content;
 	position: absolute;
 	left: 0;
 	z-index: var(--tl-layer-panels);
 	pointer-events: none;
+	/* The panel surface tldraw normally paints with .tlui-navigation-panel::before. */
+	background-color: var(--tl-color-low);
+	border-top-right-radius: var(--tl-radius-4);
 }
 
 .tl-container[dir='rtl'] .ptl-navigation-panel {
 	left: auto;
 	right: 0;
-	align-items: flex-end;
+	border-top-right-radius: 0;
+	border-top-left-radius: var(--tl-radius-4);
 }
 
 .ptl-navigation-panel .tlui-navigation-panel {
@@ -28,15 +32,18 @@
 	right: auto;
 }
 
+/* The wrapper draws the surface now, so the panel's own backdrop would double up. */
+.ptl-navigation-panel .tlui-navigation-panel::before {
+	display: none;
+}
+
+/* Matches the minimap's own padding, so the chips read as the panel's top row. */
 .ptl-camera-bookmarks {
 	display: flex;
 	gap: 4px;
-	padding: 4px;
-	margin-left: 8px;
+	padding: var(--tl-space-3);
+	padding-bottom: var(--tl-space-2);
 	pointer-events: all;
-	background: var(--tl-color-panel);
-	box-shadow: var(--tl-shadow-2);
-	border-radius: 9px;
 	user-select: none;
 	-webkit-user-select: none;
 }
@@ -62,7 +69,8 @@
 .ptl-camera-bookmarks .ptl-camera-bookmark.is-set {
 	color: var(--tl-color-text-1);
 	border: 1px solid transparent;
-	background: color-mix(in srgb, var(--tl-color-text) 8%, transparent);
+	background: var(--tl-color-panel);
+	box-shadow: var(--tl-shadow-1);
 }
 
 .ptl-camera-bookmarks .ptl-camera-bookmark:hover {
