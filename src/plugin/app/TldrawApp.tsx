@@ -9,6 +9,8 @@ import { useTldrawAppEffects } from 'src/plugin/app/hooks/useTldrawAppHook'
 import TldrawPlugin from 'src/plugin/TldrawPlugin'
 import { ObsidianTLAssetStore } from 'src/plugin/assets/asset-store'
 import { TLDRAW_LICENSE_KEY } from 'src/tldraw/license'
+import { createCameraBookmarkHotkeys } from 'src/plugin/camera-bookmarks/CameraBookmarkHotkeys'
+import { CameraBookmarkNavigationPanel } from 'src/tldraw/camera-bookmarks/CameraBookmarkNavigationPanel'
 import { installObsidianLinkHandler } from 'src/plugin/uri/open-obsidian-link'
 import { createHotkeyOverrides } from 'src/plugin/app/components/HotkeyOverrides'
 import { createLinkLayer } from 'src/plugin/links/LinkLayer'
@@ -225,6 +227,7 @@ function createUiComponents(
 	const proxy = getAssetProxy(store)
 	const LinkLayer = createLinkLayer({ plugin, sourcePath: filePath ?? '', proxy })
 	const HotkeyOverrides = createHotkeyOverrides(plugin)
+	const CameraBookmarkHotkeys = createCameraBookmarkHotkeys(plugin)
 	const PdfCropSync = createPdfCropSync(plugin, proxy)
 	const PdfDropHandler = createPdfDropHandler(plugin, filePath ?? '')
 	const OtherInFront = otherComponents?.InFrontOfTheCanvas
@@ -237,6 +240,7 @@ function createUiComponents(
 			{OtherInFront && <OtherInFront />}
 			<LinkLayer />
 			<HotkeyOverrides />
+			<CameraBookmarkHotkeys />
 			<PdfCropSync />
 			<PdfDropHandler />
 		</>
@@ -267,6 +271,7 @@ const components: TLComponents = {
 		</DefaultMainMenu>
 	),
 	TopPanel: FullscreenExitPanel,
+	NavigationPanel: CameraBookmarkNavigationPanel,
 	KeyboardShortcutsDialog: PluginKeyboardShortcutsDialog,
 	QuickActions: PluginQuickActions,
 	ZoomMenu: () => (
