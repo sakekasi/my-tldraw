@@ -91,7 +91,7 @@ export default function CameraBookmarksGallery() {
 		<>
 			<GallerySection
 				title="Some slots set"
-				description="Slots 1 and 3 point at far apart boards, the rest are empty. Try: hover a filled chip to peek (the minimap viewport moves; leaving restores your view), click to jump, shift-click to clear, click an empty chip to save the current view. Keyboard: click the canvas first, then Mod+1..5 to save and 1..5 to return."
+				description="Slots 1 and 3 point at far apart boards, the rest are empty. Try: hover a filled chip to peek (the minimap viewport moves; leaving restores your view), click to jump, shift-click to clear, click an empty chip to save the current view. Keyboard: click the canvas first, then Ctrl+1..5 to save and 1..5 to return."
 			>
 				<BookmarkStory
 					preset={{ 1: { x: 0, y: 0, z: 1 }, 3: { x: -4800, y: -1600, z: 0.5 } }}

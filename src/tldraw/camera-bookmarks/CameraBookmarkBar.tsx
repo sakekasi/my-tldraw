@@ -3,12 +3,10 @@ import { useEditor } from 'tldraw'
 import { BOOKMARK_SLOTS, BookmarkSlot } from './bookmarks'
 import { useCameraBookmarks } from './use-camera-bookmarks'
 
-const MOD_LABEL = navigator.platform.toLowerCase().includes('mac') ? 'Cmd' : 'Ctrl'
-
 function chipTitle(slot: BookmarkSlot, isSet: boolean, isReadonly: boolean) {
 	if (isSet) return `Go to camera ${slot} (${slot}) — shift-click to clear`
 	if (isReadonly) return `Camera ${slot} is empty`
-	return `Save this view to camera ${slot} (${MOD_LABEL}+${slot})`
+	return `Save this view to camera ${slot} (Ctrl+${slot})`
 }
 
 /**

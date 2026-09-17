@@ -13,8 +13,9 @@ function isTypingInto(target: EventTarget | null) {
 }
 
 /**
- * StarCraft-style camera bookmarks: Mod+1..5 saves the current camera, a bare 1..5 returns to it.
- * Bare digits are unused by tldraw, whose tools are all letter keys.
+ * StarCraft-style camera bookmarks: Ctrl+1..5 saves the current camera, a bare 1..5 returns to it.
+ * Bare digits are unused by tldraw, whose tools are all letter keys. Cmd also saves, but only where
+ * it reaches us: Chrome reserves Cmd+1..9 for switching tabs, so the gallery never sees those.
  */
 export function CameraBookmarkHotkeys() {
 	const editor = useEditor()
@@ -27,15 +28,16 @@ export function CameraBookmarkHotkeys() {
 		const doc = container.ownerDocument
 
 		const onKeyDown = (e: KeyboardEvent) => {
-			if (e.repeat || e.altKey || e.shiftKey) return
-			// tldraw's own `isFocused` is only tracked when it manages focus (autoFocus), so go by
-			// where the DOM focus actually is.
-			if (!container.contains(doc.activeElement)) return
-			if (editor.getEditingShapeId() !== null) return
-			if (isTypingInto(e.target)) return
-
 			const slot = slotForKey(e.key)
 			if (!slot) return
+
+			if (e.repeat || e.altKey || e.shiftKey) return
+			// tldraw's own `isFocused` is only tracked when it manages focus (autoFocus), so go by
+			// the DOM: the canvas counts as targeted unless something else holds focus.
+			const active = doc.activeElement
+			if (active && active !== doc.body && !container.contains(active)) return
+			if (editor.getEditingShapeId() !== null) return
+			if (isTypingInto(e.target)) return
 
 			e.preventDefault()
 			e.stopPropagation()
@@ -63,7 +65,12 @@ export function createCameraBookmarkHotkeys(plugin: TldrawPlugin): ComponentType
 			if (!isFocused) return
 			return overrideObsidianHotkeys(
 				plugin.app,
-				dedupeHotkeys(BOOKMARK_SLOTS.map((slot) => ({ modifiers: ['Mod'], key: String(slot) })))
+				dedupeHotkeys(
+					BOOKMARK_SLOTS.flatMap((slot) => [
+						{ modifiers: ['Ctrl' as const], key: String(slot) },
+						{ modifiers: ['Mod' as const], key: String(slot) },
+					])
+				)
 			)
 		}, [isFocused])
 
