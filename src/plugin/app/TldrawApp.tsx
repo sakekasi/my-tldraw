@@ -15,6 +15,7 @@ import { installObsidianLinkHandler } from 'src/plugin/uri/open-obsidian-link'
 import { createHotkeyOverrides } from 'src/plugin/app/components/HotkeyOverrides'
 import { createLinkLayer } from 'src/plugin/links/LinkLayer'
 import { createPdfCropSync } from 'src/plugin/pdf/PdfCropSync'
+import { LabelColorSync } from 'src/tldraw/styles/LabelColorSync'
 import { OutlinePanel } from 'src/tldraw/outline/OutlinePanel'
 import { getShapeVisibility } from 'src/tldraw/outline/visibility'
 import { createPdfDropHandler } from 'src/plugin/pdf/PdfDropHandler'
@@ -242,6 +243,7 @@ function createUiComponents(
 			<HotkeyOverrides />
 			<CameraBookmarkHotkeys />
 			<PdfCropSync />
+			<LabelColorSync />
 			<PdfDropHandler />
 		</>
 	)
