@@ -1,4 +1,4 @@
-import { App, HoverParent, Notice, TFile } from 'obsidian'
+import { App, HoverParent, Notice, Platform, TFile } from 'obsidian'
 import { exitFullscreen } from 'src/obsidian/fullscreen'
 import { ObsidianMarkdownFileTLAssetStoreProxy } from 'src/tldraw/asset-store'
 import { VIEW_TYPE_TLDRAW } from 'src/utils/constants'
@@ -49,10 +49,24 @@ export function toEditableLinkText(resolved: ResolvedShapeLink | undefined, sour
 	return `[[${path}]]`
 }
 
+/**
+ * Electron's `window.open` only reliably forwards http(s) to the OS, so custom schemes
+ * (`zotero://`, `things://`, …) go through `shell.openExternal` on desktop.
+ */
+function openExternalUrl(url: string) {
+	if (!Platform.isDesktopApp || /^https?:\/\//i.test(url)) {
+		window.open(url, '_blank')
+		return
+	}
+	// eslint-disable-next-line @typescript-eslint/no-require-imports
+	const { shell } = require('electron') as { shell: { openExternal(url: string): Promise<void> } }
+	void shell.openExternal(url)
+}
+
 export async function openShapeLink(app: App, resolved: ResolvedShapeLink, newTab: boolean) {
 	switch (resolved.kind) {
 		case 'external':
-			window.open(resolved.url, '_blank')
+			openExternalUrl(resolved.url)
 			return
 		case 'unresolved':
 			new Notice(`Can't find "${resolved.linktext}" in this vault.`)

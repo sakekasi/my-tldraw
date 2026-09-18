@@ -2,6 +2,7 @@ import { prepareFuzzySearch } from 'obsidian'
 import * as React from 'react'
 import { KeyboardEvent, useEffect, useMemo, useRef, useState } from 'react'
 import { formatShapeSubpath, ShapeOption, shapeOptionTitle } from './shape-ref'
+import { URL_PATTERN } from 'src/obsidian/links/link-ref'
 
 export interface LinkTargetOption {
 	path: string
@@ -31,8 +32,6 @@ export interface LinkPopoverProps {
 type Suggestion = { kind: 'file'; key: string; file: LinkTargetOption } | { kind: 'shape'; key: string; option: ShapeOption }
 
 type ShapeListState = { path: string; options: ShapeOption[]; loading: boolean }
-
-const URL_PATTERN = /^\w+:\/\//
 
 /** `[[path#sub|alias]]` → `path#sub`; anything else is returned trimmed. */
 export function unwrapWikilink(link: string) {
@@ -238,7 +237,7 @@ export function LinkPopover({
 
 			{isUrl && (
 				<div className="ptl-link-popover-hint">
-					Web link <span className="ptl-link-popover-muted">opens in your browser</span>
+					External link <span className="ptl-link-popover-muted">opens in its app</span>
 				</div>
 			)}
 
