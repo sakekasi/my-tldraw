@@ -2,6 +2,7 @@ import * as React from 'react'
 import { TldrawUiMenuActionItem, TldrawUiMenuContextProvider, TldrawUiToolbar, useEditor, useValue } from 'tldraw'
 import { LabelledSection } from '../style-panel/LabelledSection'
 import { PLUGIN_ACTION_TIDY_UP } from './arrange'
+import { SpacingSection } from './SpacingSection'
 
 /** Align across, then align down — the two rows of Figma's alignment cluster. */
 const ALIGN_ROWS = [
@@ -44,6 +45,7 @@ export function ArrangeSections() {
 					<TldrawUiMenuActionItem actionId={PLUGIN_ACTION_TIDY_UP} />
 				</TldrawUiToolbar>
 			</LabelledSection>
+			<SpacingSection />
 		</TldrawUiMenuContextProvider>
 	)
 }

@@ -43,3 +43,54 @@
 .ptl-arrange__row button.tlui-button:hover {
 	background-color: var(--tl-color-muted-2);
 }
+
+/* Figma's spacing fields: an icon and a number in a soft, rounded well. */
+.ptl-spacing__row {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	gap: var(--tl-space-2);
+	padding: var(--tl-space-2) var(--tl-space-3) var(--tl-space-3) var(--tl-space-4);
+}
+
+.ptl-spacing__field {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	min-width: 0;
+	height: 28px;
+	padding: 0 8px;
+	border-radius: 6px;
+	background-color: var(--tl-color-muted-2);
+	box-shadow: inset 0 0 0 1px transparent;
+	color: var(--tl-color-text-3);
+	cursor: text;
+}
+
+.ptl-spacing__field:focus-within {
+	box-shadow: inset 0 0 0 1px var(--tl-color-selected);
+}
+
+.ptl-spacing__icon {
+	display: flex;
+	flex-shrink: 0;
+}
+
+/* OVERRIDING Obsidian's input styling, which adds its own border, padding and height. */
+.tlui-style-panel input.ptl-spacing__input {
+	flex: 1;
+	min-width: 0;
+	height: 100%;
+	padding: 0;
+	border: none;
+	outline: none;
+	background: transparent;
+	box-shadow: none;
+	font: inherit;
+	font-size: 12px;
+	font-variant-numeric: tabular-nums;
+	color: var(--tl-color-text-1);
+}
+
+.tlui-style-panel input.ptl-spacing__input::placeholder {
+	color: var(--tl-color-text-3);
+}

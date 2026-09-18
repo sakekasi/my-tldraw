@@ -20,7 +20,7 @@ export interface TidyResult {
 }
 
 /** Positions closer than this are treated as unchanged, so we don't churn the store. */
-const EPSILON = 0.01
+export const EPSILON = 0.01
 
 function median(values: number[]) {
 	if (values.length === 0) return undefined
@@ -44,7 +44,7 @@ function tightestGap(gaps: number[], fallback: number) {
  * the row's typical height of each other — the same "does this look like a row?" judgement
  * you'd make by eye.
  */
-function clusterRows(boxes: TidyBox[]): TidyBox[][] {
+export function clusterRows(boxes: TidyBox[]): TidyBox[][] {
 	const byCentreY = [...boxes].sort((a, b) => a.y + a.h / 2 - (b.y + b.h / 2))
 
 	return byCentreY.reduce<TidyBox[][]>((rows, box) => {
@@ -62,7 +62,7 @@ function clusterRows(boxes: TidyBox[]): TidyBox[][] {
 }
 
 /** Gaps between consecutive items along one axis, ignoring overlaps (which have no gap). */
-function gapsBetween(edges: { start: number; size: number }[]) {
+export function gapsBetween(edges: { start: number; size: number }[]) {
 	return edges
 		.slice(1)
 		.map((edge, i) => edge.start - (edges[i].start + edges[i].size))
