@@ -14,6 +14,7 @@ import { CameraBookmarkNavigationPanel } from 'src/tldraw/camera-bookmarks/Camer
 import { createHotkeyOverrides } from 'src/tldraw/HotkeyOverrides'
 import { createLinkLayer } from 'src/tldraw/links/LinkLayer'
 import { createPdfCropSync } from 'src/tldraw/pdf/PdfCropSync'
+import { LabelColorSync } from 'src/tldraw/styles/LabelColorSync'
 import { OutlinePanel } from 'src/tldraw/outline/OutlinePanel'
 import { getShapeVisibility } from 'src/tldraw/outline/visibility'
 import { createPdfDropHandler } from 'src/tldraw/pdf/PdfDropHandler'
@@ -337,6 +338,7 @@ const TldrawApp = ({
 					<HotkeyOverrides />
 					<CameraBookmarkHotkeys />
 					<PdfCropSync />
+					<LabelColorSync />
 					<PdfDropHandler />
 				</>
 			)
