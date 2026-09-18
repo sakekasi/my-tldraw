@@ -27,13 +27,33 @@ function draggedVaultFiles(plugin: TldrawPlugin): TFile[] {
 	return []
 }
 
+const MEDIA_MIME_TYPES: Record<string, string> = {
+	png: 'image/png',
+	jpg: 'image/jpeg',
+	jpeg: 'image/jpeg',
+	gif: 'image/gif',
+	webp: 'image/webp',
+	avif: 'image/avif',
+	svg: 'image/svg+xml',
+	apng: 'image/apng',
+	mp4: 'video/mp4',
+	webm: 'video/webm',
+	mov: 'video/quicktime',
+}
+
+async function readVaultFile(plugin: TldrawPlugin, file: TFile) {
+	const data = await plugin.app.vault.readBinary(file)
+	return new File([data], file.name, { type: MEDIA_MIME_TYPES[file.extension.toLowerCase()] })
+}
+
 function runInOrder<T>(items: T[], run: (item: T) => Promise<unknown>) {
 	return items.reduce<Promise<unknown>>((chain, item) => chain.then(() => run(item)), Promise.resolve())
 }
 
 /**
  * Dropping a PDF, from the file explorer or from outside Obsidian, opens the import modal
- * instead of adding the file itself. Other files keep tldraw's usual handling.
+ * instead of adding the file itself. Images and videos dragged from the file explorer are read
+ * from the vault and added as media. Other files keep tldraw's usual handling.
  */
 export function createPdfDropHandler(plugin: TldrawPlugin, sourcePath: string): ComponentType {
 	return function PdfDropHandler() {
@@ -63,13 +83,21 @@ export function createPdfDropHandler(plugin: TldrawPlugin, sourcePath: string): 
 			// or Obsidian treat the drop as text.
 			const container = editor.getContainer()
 			const onDrop = (evt: DragEvent) => {
-				const pdfs = draggedVaultFiles(plugin).filter((file) => file.extension === 'pdf')
-				if (pdfs.length === 0 || editor.getIsReadonly()) return
+				const dragged = draggedVaultFiles(plugin)
+				const pdfs = dragged.filter((file) => file.extension.toLowerCase() === 'pdf')
+				const media = dragged.filter((file) => file.extension.toLowerCase() in MEDIA_MIME_TYPES)
+				if ((pdfs.length === 0 && media.length === 0) || editor.getIsReadonly()) return
 
 				evt.preventDefault()
 				evt.stopPropagation()
 				const point = editor.screenToPage({ x: evt.clientX, y: evt.clientY })
-				void runInOrder(pdfs, (file) => importPdfIntoEditor({ plugin, editor, file, point }))
+				void (async () => {
+					if (media.length > 0) {
+						const files = await Promise.all(media.map((file) => readVaultFile(plugin, file)))
+						await editor.putExternalContent({ type: 'files', files, point })
+					}
+					await runInOrder(pdfs, (file) => importPdfIntoEditor({ plugin, editor, file, point }))
+				})()
 			}
 			container.addEventListener('drop', onDrop, true)
 
