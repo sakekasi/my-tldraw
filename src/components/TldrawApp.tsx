@@ -213,6 +213,26 @@ function PluginEditLinkMenuItem() {
 	return <TldrawUiMenuActionItem actionId="edit-link" />
 }
 
+/** Zooms the camera to fit the selection; right-clicking an outline row lands here too. */
+function GoToSelectionMenuItem() {
+	const editor = useEditor()
+	const hasSelection = useValue('has selection', () => editor.getSelectedShapeIds().length > 0, [
+		editor,
+	])
+	if (!hasSelection) return null
+	return (
+		<TldrawUiMenuItem
+			id="go-to-selection"
+			label="Go to selection"
+			kbd="shift+2"
+			readonlyOk
+			onSelect={() => {
+				editor.zoomToSelection({ animation: { duration: editor.options.animationMediumMs } })
+			}}
+		/>
+	)
+}
+
 /**
  * Tidy up, the one arrange operation tldraw doesn't ship. On mobile, where the style panel
  * hides inside a popover, this is the only way to reach it.
@@ -245,6 +265,9 @@ const components: TLComponents = {
 		<DefaultContextMenu {...props}>
 			<TldrawUiMenuGroup id="ptl-link">
 				<PluginEditLinkMenuItem />
+			</TldrawUiMenuGroup>
+			<TldrawUiMenuGroup id="ptl-navigate">
+				<GoToSelectionMenuItem />
 			</TldrawUiMenuGroup>
 			<PluginArrangeMenuGroup />
 			<DefaultContextMenuContent />
