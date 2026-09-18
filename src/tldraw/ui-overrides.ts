@@ -2,6 +2,7 @@ import { Platform } from 'obsidian'
 import TldrawPlugin from 'src/main'
 import { getViewContentEl, toggleFullscreen } from 'src/obsidian/fullscreen'
 import { customFontTranslations } from 'src/tldraw/custom-fonts'
+import { PLUGIN_ACTION_TIDY_UP, tidyUpShapes } from 'src/tldraw/arrange/arrange'
 import { linkEditorOpen } from 'src/tldraw/links/link-edit-state'
 import {
 	downloadBlob,
@@ -91,6 +92,21 @@ export function uiOverrides(plugin: TldrawPlugin): TLUiOverrides {
 					editor.markHistoryStoppingPoint('create-page')
 					editor.createPage({ name, id })
 					editor.setCurrentPage(id)
+				},
+			}
+
+			// Figma-style arrange. Align and distribute already ship with tldraw
+			// (alt+A/D/W/S/H/V, alt+shift+H/V); tidy up is the one it doesn't have.
+			actions[PLUGIN_ACTION_TIDY_UP] = {
+				id: PLUGIN_ACTION_TIDY_UP,
+				label: {
+					default: 'Tidy up',
+				},
+				icon: PLUGIN_ACTION_TIDY_UP,
+				// alt+t is tldraw's "toggle transparent", so tidy up takes the shifted variant.
+				kbd: 'alt+shift+t',
+				onSelect() {
+					tidyUpShapes(editor)
 				},
 			}
 
