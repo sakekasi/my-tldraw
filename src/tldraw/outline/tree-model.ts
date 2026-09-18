@@ -5,6 +5,8 @@
  * Rows are displayed topmost-first (highest z-index at the top), matching Figma.
  */
 
+import { pickHeadline } from '../group-headline'
+
 export interface OutlineShape {
 	id: string
 	type: string
@@ -13,6 +15,9 @@ export interface OutlineShape {
 	index: string
 	name?: string
 	text?: string
+	/** Font size and scale, used to find a group's headline child. */
+	size?: string
+	scale?: number
 	isLocked: boolean
 	isHidden: boolean
 }
@@ -20,7 +25,14 @@ export interface OutlineShape {
 export interface OutlineNode {
 	shape: OutlineShape
 	label: string
+	/** Dimmed secondary text, e.g. "Group 3" for a group labelled after its headline child. */
+	suffix?: string
 	children: OutlineNode[]
+}
+
+export interface ShapeLabel {
+	label: string
+	suffix?: string
 }
 
 export interface OutlineRow {
@@ -67,40 +79,53 @@ function textLabel(text: string | undefined) {
 	return firstLine.length > 40 ? `${firstLine.slice(0, 40)}…` : firstLine
 }
 
+function groupByParent(shapes: OutlineShape[]) {
+	return shapes.reduce((acc, shape) => {
+		const list = acc.get(shape.parentId) ?? []
+		list.push(shape)
+		acc.set(shape.parentId, list)
+		return acc
+	}, new Map<string, OutlineShape[]>())
+}
+
 /**
  * Computes a label for every shape. Named shapes use their name, text shapes their first
  * line, and the rest get "Type N" numbered by z-order within the page (bottom-most is 1).
+ * An unnamed group whose children include one uniquely largest text is labelled with that
+ * text, keeping "Group N" as a suffix.
  */
-export function labelShapes(shapes: OutlineShape[]): Map<string, string> {
+export function labelShapes(
+	shapes: OutlineShape[],
+	byParent = groupByParent(shapes)
+): Map<string, ShapeLabel> {
 	const sorted = [...shapes].sort(compareIndex)
 	const counters = new Map<string, number>()
 	return new Map(
-		sorted.map((shape) => {
+		sorted.map((shape): [string, ShapeLabel] => {
 			const explicit = shape.name?.trim() || textLabel(shape.text)
-			if (explicit) return [shape.id, explicit]
+			if (explicit) return [shape.id, { label: explicit }]
 			const n = (counters.get(shape.type) ?? 0) + 1
 			counters.set(shape.type, n)
-			return [shape.id, `${typeLabel(shape.type)} ${n}`]
+			const numbered = `${typeLabel(shape.type)} ${n}`
+			if (shape.type !== 'group') return [shape.id, { label: numbered }]
+			const headline = textLabel(pickHeadline(byParent.get(shape.id) ?? []))
+			if (!headline) return [shape.id, { label: numbered }]
+			return [shape.id, { label: headline, suffix: numbered }]
 		})
 	)
 }
 
 /** Builds the nested tree for one page, children sorted topmost-first. */
 export function buildTree(shapes: OutlineShape[], pageId: string): OutlineNode[] {
-	const labels = labelShapes(shapes)
-	const byParent = shapes.reduce((acc, shape) => {
-		const list = acc.get(shape.parentId) ?? []
-		list.push(shape)
-		acc.set(shape.parentId, list)
-		return acc
-	}, new Map<string, OutlineShape[]>())
+	const byParent = groupByParent(shapes)
+	const labels = labelShapes(shapes, byParent)
 
 	const build = (parentId: string): OutlineNode[] =>
 		[...(byParent.get(parentId) ?? [])]
 			.sort((a, b) => compareIndex(b, a))
 			.map((shape) => ({
 				shape,
-				label: labels.get(shape.id) ?? shape.type,
+				...(labels.get(shape.id) ?? { label: shape.type }),
 				children: build(shape.id),
 			}))
 
@@ -112,7 +137,7 @@ export function buildTree(shapes: OutlineShape[], pageId: string): OutlineNode[]
  * buried past the label's 40-character cut still matches.
  */
 function searchText(node: OutlineNode): string {
-	return [node.label, node.shape.name, node.shape.text].filter(Boolean).join('\n').toLowerCase()
+	return [node.label, node.suffix, node.shape.name, node.shape.text].filter(Boolean).join('\n').toLowerCase()
 }
 
 function matchesFilter(node: OutlineNode, needle: string): boolean {

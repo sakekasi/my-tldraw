@@ -8,6 +8,12 @@ function shapeText(editor: Editor, shape: TLShape) {
 	return editor.getShapeUtil(shape).getText(shape)
 }
 
+function fontSize(shape: TLShape): Pick<OutlineShape, 'size' | 'scale'> {
+	const props = shape.props as { size?: unknown; scale?: unknown }
+	if (typeof props.size !== 'string') return {}
+	return { size: props.size, scale: typeof props.scale === 'number' ? props.scale : undefined }
+}
+
 export function toOutlineShape(editor: Editor, shape: TLShape): OutlineShape {
 	return {
 		id: shape.id,
@@ -16,6 +22,7 @@ export function toOutlineShape(editor: Editor, shape: TLShape): OutlineShape {
 		index: shape.index,
 		name: typeof shape.meta.name === 'string' ? shape.meta.name : undefined,
 		text: shapeText(editor, shape),
+		...fontSize(shape),
 		isLocked: shape.isLocked,
 		isHidden: isShapeFlaggedHidden(shape),
 	}

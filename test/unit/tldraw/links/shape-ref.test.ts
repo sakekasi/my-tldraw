@@ -28,6 +28,18 @@ describe('shapeOptionsFromSnapshot', () => {
 		expect(byId['shape:plainFrame']).toMatchObject({ label: 'Only title', kind: 'frame' })
 	})
 
+	it('labels an unnamed group after its uniquely largest child', () => {
+		const text = (t: string, size: string) => ({ props: { size, richText: { content: [{ text: t }] } } })
+		const options = shapeOptionsFromSnapshot([
+			page,
+			record('group', 'group', 'page:1'),
+			record('title', 'geo', 'shape:group', text('Thesis proposal', 'xl')),
+			record('body', 'geo', 'shape:group', text('intro', 'm')),
+		])
+		const group = options.find((o) => o.id === 'shape:group')
+		expect(group).toMatchObject({ label: 'Thesis proposal', kind: 'shape' })
+	})
+
 	it('marks hidden shapes and everything inside a hidden parent', () => {
 		const options = shapeOptionsFromSnapshot([
 			page,
