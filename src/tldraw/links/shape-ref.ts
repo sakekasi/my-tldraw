@@ -2,6 +2,7 @@
 // its `shape:` prefix. Kept free of `obsidian` imports so it can be used from the gallery.
 
 import { Editor, TLShape, TLShapeId } from 'tldraw'
+import { HeadlineCandidate, pickHeadline } from '../group-headline'
 
 const SHAPE_PREFIX = 'shape:'
 const SHAPE_SUBPATH_PATTERN = /^#\^([\w-]+)$/
@@ -36,13 +37,21 @@ export function shapeOptionTitle(option: ShapeOption) {
 
 type ShapeLike = Pick<TLShape, 'id' | 'type'> & { props?: unknown; meta?: Record<string, unknown> }
 
-function toOption(shape: ShapeLike, pageId: string, text: string | undefined, isHidden: boolean): ShapeOption {
+function toOption(
+	shape: ShapeLike,
+	pageId: string,
+	text: string | undefined,
+	isHidden: boolean,
+	headline?: string
+): ShapeOption {
 	const base = { id: shape.id, pageId, type: shape.type, isHidden }
 	// A name given in the outline panel wins over everything else.
 	const given = typeof shape.meta?.name === 'string' ? shape.meta.name.trim() : ''
 	if (given) return { ...base, label: given, kind: shape.type === 'frame' ? 'frame' : 'shape' }
 	const frameName = shape.type === 'frame' ? (shape.props as { name?: string } | undefined)?.name?.trim() : undefined
 	if (frameName) return { ...base, label: frameName, kind: 'frame' }
+	// An unnamed group goes by its uniquely largest child's text.
+	if (headline) return { ...base, label: headline.replace(/\s+/g, ' '), kind: 'shape' }
 	const label = text?.trim().replace(/\s+/g, ' ') ?? ''
 	return { ...base, label, kind: label === '' ? 'shape' : 'text' }
 }
@@ -50,13 +59,30 @@ function toOption(shape: ShapeLike, pageId: string, text: string | undefined, is
 export function shapeOptionsFromEditor(editor: Editor): ShapeOption[] {
 	const isHidden = (shape: TLShape) =>
 		[shape, ...editor.getShapeAncestors(shape)].some((s) => s.meta.hidden === true)
+	const childCandidates = (id: TLShapeId): HeadlineCandidate[] =>
+		editor
+			.getSortedChildIdsForParent(id)
+			.map((childId) => editor.getShape(childId))
+			.filter((child): child is TLShape => !!child)
+			.map((child) => {
+				const props = child.props as { size?: unknown; scale?: unknown }
+				return { text: editor.getShapeUtil(child).getText(child), size: props.size, scale: props.scale }
+			})
 	return editor
 		.getPages()
 		.flatMap((page) =>
 			[...editor.getPageShapeIds(page.id)]
 				.map((id) => editor.getShape(id))
 				.filter((shape): shape is TLShape => !!shape)
-				.map((shape) => toOption(shape, page.id, editor.getShapeUtil(shape).getText(shape), isHidden(shape)))
+				.map((shape) =>
+					toOption(
+						shape,
+						page.id,
+						editor.getShapeUtil(shape).getText(shape),
+						isHidden(shape),
+						shape.type === 'group' ? pickHeadline(childCandidates(shape.id)) : undefined
+					)
+				)
 		)
 }
 
@@ -123,11 +149,25 @@ export function shapeOptionsFromSnapshot(raw: unknown): ShapeOption[] {
 		return parent?.typeName === 'shape' && isHidden(parent)
 	}
 
-	return records
-		.filter((r) => r.typeName === 'shape')
-		.map((r) => {
-			const props = r.props ?? {}
-			const text = typeof props.text === 'string' ? props.text : plainText(props.richText)
-			return toOption(r as unknown as ShapeLike, pageOf(r), text, isHidden(r))
-		})
+	const shapes = records.filter((r) => r.typeName === 'shape')
+	const textOf = (r: RawRecord) => {
+		const props = r.props ?? {}
+		return typeof props.text === 'string' ? props.text : plainText(props.richText)
+	}
+	const headlineOf = (group: RawRecord) =>
+		pickHeadline(
+			shapes
+				.filter((r) => r.parentId === group.id)
+				.map((r) => ({ text: textOf(r), size: r.props?.size, scale: r.props?.scale }))
+		)
+
+	return shapes.map((r) =>
+		toOption(
+			r as unknown as ShapeLike,
+			pageOf(r),
+			textOf(r),
+			isHidden(r),
+			r.type === 'group' ? headlineOf(r) : undefined
+		)
+	)
 }

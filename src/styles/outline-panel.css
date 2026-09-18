@@ -269,6 +269,12 @@
 	text-overflow: ellipsis;
 }
 
+.ptl-outline-row__suffix {
+	padding-left: 6px;
+	font-size: 0.9em;
+	color: var(--tl-color-text-3);
+}
+
 .ptl-outline-row.is-hidden .ptl-outline-row__label,
 .ptl-outline-row.is-hidden .ptl-outline-row__type {
 	opacity: 0.4;

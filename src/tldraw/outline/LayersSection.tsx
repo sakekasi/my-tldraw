@@ -490,7 +490,7 @@ function LayerRow({
 	dropZone,
 	...on
 }: LayerRowProps) {
-	const { shape, label } = row.node
+	const { shape, label, suffix } = row.node
 	const className = [
 		'ptl-outline-row',
 		isSelected && 'is-selected',
@@ -545,7 +545,10 @@ function LayerRow({
 			{isRenaming ? (
 				<RenameInput initial={label} onCommit={on.onRenameCommit} onCancel={on.onRenameCancel} />
 			) : (
-				<span className="ptl-outline-row__label">{label}</span>
+				<span className="ptl-outline-row__label">
+					{label}
+					{suffix && <span className="ptl-outline-row__suffix">{suffix}</span>}
+				</span>
 			)}
 			<span className="ptl-outline-row__actions" hidden={isReadonly}>
 				<IconButton

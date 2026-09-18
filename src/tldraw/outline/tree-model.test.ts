@@ -38,12 +38,51 @@ const SHAPES = [
 
 describe('labelShapes', () => {
 	it('prefers name, then text, then numbered type by z-order', () => {
-		const labels = labelShapes(SHAPES)
+		const labels = new Map([...labelShapes(SHAPES)].map(([id, l]) => [id, l.label]))
 		expect(labels.get('frame')).toBe('pipeline v1')
 		expect(labels.get('text')).toBe('hello world')
 		expect(labels.get('rect')).toBe('Shape 1')
 		expect(['Line 1', 'Line 2', 'Line 3']).toContain(labels.get('line1'))
 		expect(new Set(['line1', 'line2', 'line3'].map((id) => labels.get(id))).size).toBe(3)
+	})
+})
+
+describe('group headline', () => {
+	const text = (id: string, index: string, parentId: string, t: string, size: string, extra = {}) =>
+		shape(id, 'geo', index, parentId, { text: t, size, ...extra })
+
+	it('labels an unnamed group after its uniquely largest child', () => {
+		const labels = labelShapes([
+			shape('g', 'group', 'a1'),
+			text('a', 'a1', 'g', 'Thesis proposal', 'xl'),
+			text('b', 'a2', 'g', 'intro', 'm'),
+			text('c', 'a3', 'g', 'methods', 'm'),
+		])
+		expect(labels.get('g')).toEqual({ label: 'Thesis proposal', suffix: 'Group 1' })
+	})
+
+	it('counts scale, and keeps the plain label on a tie', () => {
+		const tie = labelShapes([
+			shape('g', 'group', 'a1'),
+			text('a', 'a1', 'g', 'one', 'l'),
+			text('b', 'a2', 'g', 'two', 'm', { scale: 1.5 }),
+		])
+		expect(tie.get('g')).toEqual({ label: 'Group 1' })
+	})
+
+	it('prefers an explicit name and ignores grandchildren', () => {
+		const labels = labelShapes([
+			shape('named', 'group', 'a1', PAGE, { name: 'mine' }),
+			text('a', 'a1', 'named', 'big', 'xl'),
+			text('b', 'a2', 'named', 'small', 's'),
+			shape('outer', 'group', 'a2'),
+			shape('inner', 'group', 'a1', 'outer'),
+			text('c', 'a1', 'inner', 'big', 'xl'),
+			text('d', 'a2', 'inner', 'small', 's'),
+		])
+		expect(labels.get('named')).toEqual({ label: 'mine' })
+		expect(labels.get('outer')?.suffix).toBeUndefined()
+		expect(labels.get('inner')).toEqual({ label: 'big', suffix: 'Group 1' })
 	})
 })
 
@@ -70,7 +109,7 @@ describe('buildTree / flattenVisible', () => {
 	})
 
 	it('filter keeps ancestors and force-expands them', () => {
-		const labels = labelShapes(SHAPES)
+		const labels = new Map([...labelShapes(SHAPES)].map(([id, l]) => [id, l.label]))
 		const rows = flattenVisible(tree, new Set(), labels.get('line2'))
 		expect(rows.map((r) => r.id)).toEqual(['frame', 'group', 'line2'])
 	})

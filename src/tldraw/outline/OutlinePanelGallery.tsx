@@ -71,7 +71,32 @@ function seedPipeline(editor: Editor, name: string, x: number) {
 	}
 }
 
+/** An unnamed group whose one xl rectangle should become its outline label. */
+function seedHeadlineGroup(editor: Editor) {
+	const rich = (text: string) => ({
+		type: 'doc',
+		content: [{ type: 'paragraph', content: [{ type: 'text', text }] }],
+	})
+	const cards = [
+		{ text: 'Thesis proposal', size: 'xl' as const, y: 0, w: 380, h: 100 },
+		{ text: 'Related work', size: 'm' as const, y: 130, w: 180, h: 80 },
+		{ text: 'Timeline', size: 'm' as const, y: 130, w: 180, h: 80 },
+	].map((c, i) => ({
+		id: createShapeId(),
+		type: 'geo' as const,
+		x: -760 + (i === 2 ? 200 : 0),
+		y: c.y,
+		props: { w: c.w, h: c.h, geo: 'rectangle' as const, size: c.size, richText: rich(c.text) },
+	}))
+	editor.createShapes(cards)
+	editor.groupShapes(
+		cards.map((c) => c.id),
+		{ select: false }
+	)
+}
+
 function seedFigures(editor: Editor) {
+	seedHeadlineGroup(editor)
 	editor.createShape({
 		type: 'geo',
 		x: -260,
