@@ -2,7 +2,7 @@ import { Platform } from 'obsidian'
 import * as React from 'react'
 import { useEffect, useMemo } from 'react'
 import { createRoot } from 'react-dom/client'
-import { lockZoomIcon, tidyUpIcon } from 'src/assets/data-icons'
+import { lockZoomIcon, sizeExtraSmallIcon, tidyUpIcon } from 'src/assets/data-icons'
 import { TldrawInObsidianPluginProvider } from 'src/contexts/plugin'
 import { useClickAwayListener } from 'src/hooks/useClickAwayListener'
 import { useTldrawAppEffects } from 'src/hooks/useTldrawAppHook'
@@ -361,6 +361,7 @@ const TldrawApp = ({
 			...iconAssetUrls,
 			[PLUGIN_ACTION_TOGGLE_ZOOM_LOCK]: lockZoomIcon,
 			[PLUGIN_ACTION_TIDY_UP]: tidyUpIcon,
+			'size-extra-small': sizeExtraSmallIcon,
 		},
 	})
 	const overridesUi = React.useRef({

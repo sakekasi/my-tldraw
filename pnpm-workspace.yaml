@@ -3,3 +3,6 @@ allowBuilds:
   edgedriver: true
   esbuild: true
   geckodriver: true
+patchedDependencies:
+  '@tldraw/tlschema@5.4.2': patches/@tldraw__tlschema@5.4.2.patch
+  tldraw@5.4.2: patches/tldraw@5.4.2.patch
