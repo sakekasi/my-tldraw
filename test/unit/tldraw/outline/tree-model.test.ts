@@ -61,6 +61,16 @@ describe('group headline', () => {
 		expect(labels.get('g')).toEqual({ label: 'Thesis proposal', suffix: 'Group 1' })
 	})
 
+	it('labels a group after its only text child', () => {
+		const labels = labelShapes([
+			shape('g', 'group', 'a1'),
+			text('a', 'a1', 'g', 'great figures', 'l'),
+			shape('inner', 'group', 'a2', 'g'),
+			shape('img', 'image', 'a1', 'inner'),
+		])
+		expect(labels.get('g')).toEqual({ label: 'great figures', suffix: 'Group 1' })
+	})
+
 	it('counts scale, and keeps the plain label on a tie', () => {
 		const tie = labelShapes([
 			shape('g', 'group', 'a1'),
