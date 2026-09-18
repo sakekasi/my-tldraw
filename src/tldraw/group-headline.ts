@@ -5,13 +5,13 @@
 
 export interface HeadlineCandidate {
 	text?: string
-	/** tldraw font size: 's' | 'm' | 'l' | 'xl'. */
+	/** tldraw font size: 'xs' | 's' | 'm' | 'l' | 'xl'. */
 	size?: unknown
 	scale?: unknown
 }
 
 // Only the relative order matters.
-const SIZE_RANK: Record<string, number> = { s: 1, m: 2, l: 3, xl: 4 }
+const SIZE_RANK: Record<string, number> = { xs: 0, s: 1, m: 2, l: 3, xl: 4 }
 
 /** The text of the uniquely largest child, or undefined when no child has text or the largest is a tie. */
 export function pickHeadline(children: HeadlineCandidate[]): string | undefined {

@@ -2,7 +2,7 @@ import { Platform } from 'obsidian'
 import * as React from 'react'
 import { useEffect, useMemo } from 'react'
 import { createRoot } from 'react-dom/client'
-import { lockZoomIcon, tidyUpIcon } from 'src/assets/data-icons'
+import { lockZoomIcon, sizeExtraSmallIcon, tidyUpIcon } from 'src/assets/data-icons'
 import { TldrawInObsidianPluginProvider } from 'src/plugin/app/contexts/plugin'
 import { useClickAwayListener } from 'src/plugin/app/hooks/useClickAwayListener'
 import { useTldrawAppEffects } from 'src/plugin/app/hooks/useTldrawAppHook'
@@ -396,6 +396,7 @@ const TldrawApp = ({
 			...iconAssetUrls,
 			[PLUGIN_ACTION_TOGGLE_ZOOM_LOCK]: lockZoomIcon,
 			[PLUGIN_ACTION_TIDY_UP]: tidyUpIcon,
+			'size-extra-small': sizeExtraSmallIcon,
 		},
 	})
 	// The overrides are created once, so route UI events through a ref to reach the latest handler.

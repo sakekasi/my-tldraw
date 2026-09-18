@@ -5,9 +5,10 @@ settings:
   excludeLinksFromLockfile: false
 
 patchedDependencies:
+  '@tldraw/tlschema@5.6.0': 63b533cf52f12165b13f91465fe3b5cee0d0ed3904bd97731f38f6aeb1af12bc
   '@tldraw/validate@5.6.0': ba1be6b750a3bfcb7b7c54da6855f088d4cca1c4de61834d2ba2dcc3cc320477
   react-dom@19.3.1: 475b98f81b0ac9710cb476fccbae65c6ebea6f0c2ea9fd2b912b248758ab1532
-  tldraw@5.6.0: c8e5b9279c6d385ad7e878c002efc5f48ea3bd1a807eba723a979b9f8dd4e74e
+  tldraw@5.6.0: 3892e3fa88a1baf6a07e2766e1dd00cb3da4740ca0e6257e700cdd0e9759f616
 
 importers:
 
@@ -27,7 +28,7 @@ importers:
         version: 19.3.1(patch_hash=475b98f81b0ac9710cb476fccbae65c6ebea6f0c2ea9fd2b912b248758ab1532)(react@19.3.1)
       tldraw:
         specifier: ^5.6.0
-        version: 5.6.0(patch_hash=c8e5b9279c6d385ad7e878c002efc5f48ea3bd1a807eba723a979b9f8dd4e74e)(@floating-ui/dom@1.8.0)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(patch_hash=475b98f81b0ac9710cb476fccbae65c6ebea6f0c2ea9fd2b912b248758ab1532)(react@19.3.1))(react@19.3.1)
+        version: 5.6.0(patch_hash=3892e3fa88a1baf6a07e2766e1dd00cb3da4740ca0e6257e700cdd0e9759f616)(@floating-ui/dom@1.8.0)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(patch_hash=475b98f81b0ac9710cb476fccbae65c6ebea6f0c2ea9fd2b912b248758ab1532)(react@19.3.1))(react@19.3.1)
       zustand:
         specifier: ^5.0.14
         version: 5.0.16(@types/react@19.3.0)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))
@@ -7544,7 +7545,7 @@ snapshots:
       '@tldraw/state': 5.6.0
       '@tldraw/state-react': 5.6.0(react-dom@19.3.1(patch_hash=475b98f81b0ac9710cb476fccbae65c6ebea6f0c2ea9fd2b912b248758ab1532)(react@19.3.1))(react@19.3.1)
       '@tldraw/store': 5.6.0(react@19.3.1)
-      '@tldraw/tlschema': 5.6.0(react-dom@19.3.1(patch_hash=475b98f81b0ac9710cb476fccbae65c6ebea6f0c2ea9fd2b912b248758ab1532)(react@19.3.1))(react@19.3.1)
+      '@tldraw/tlschema': 5.6.0(patch_hash=63b533cf52f12165b13f91465fe3b5cee0d0ed3904bd97731f38f6aeb1af12bc)(react-dom@19.3.1(patch_hash=475b98f81b0ac9710cb476fccbae65c6ebea6f0c2ea9fd2b912b248758ab1532)(react@19.3.1))(react@19.3.1)
       '@tldraw/utils': 5.6.0
       '@tldraw/validate': 5.6.0(patch_hash=ba1be6b750a3bfcb7b7c54da6855f088d4cca1c4de61834d2ba2dcc3cc320477)
       classnames: 2.5.1
@@ -7576,7 +7577,7 @@ snapshots:
       '@tldraw/utils': 5.6.0
       react: 19.3.1
 
-  '@tldraw/tlschema@5.6.0(react-dom@19.3.1(patch_hash=475b98f81b0ac9710cb476fccbae65c6ebea6f0c2ea9fd2b912b248758ab1532)(react@19.3.1))(react@19.3.1)':
+  '@tldraw/tlschema@5.6.0(patch_hash=63b533cf52f12165b13f91465fe3b5cee0d0ed3904bd97731f38f6aeb1af12bc)(react-dom@19.3.1(patch_hash=475b98f81b0ac9710cb476fccbae65c6ebea6f0c2ea9fd2b912b248758ab1532)(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@tldraw/state': 5.6.0
       '@tldraw/store': 5.6.0(react@19.3.1)
@@ -11168,7 +11169,7 @@ snapshots:
 
   tinyrainbow@3.2.0: {}
 
-  tldraw@5.6.0(patch_hash=c8e5b9279c6d385ad7e878c002efc5f48ea3bd1a807eba723a979b9f8dd4e74e)(@floating-ui/dom@1.8.0)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(patch_hash=475b98f81b0ac9710cb476fccbae65c6ebea6f0c2ea9fd2b912b248758ab1532)(react@19.3.1))(react@19.3.1):
+  tldraw@5.6.0(patch_hash=3892e3fa88a1baf6a07e2766e1dd00cb3da4740ca0e6257e700cdd0e9759f616)(@floating-ui/dom@1.8.0)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(patch_hash=475b98f81b0ac9710cb476fccbae65c6ebea6f0c2ea9fd2b912b248758ab1532)(react@19.3.1))(react@19.3.1):
     dependencies:
       '@tiptap/core': 3.32.0(@tiptap/pm@3.32.0)
       '@tiptap/extension-code': 3.32.0(@tiptap/core@3.32.0(@tiptap/pm@3.32.0))
@@ -11182,7 +11183,7 @@ snapshots:
       '@tldraw/editor': 5.6.0(@floating-ui/dom@1.8.0)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(patch_hash=475b98f81b0ac9710cb476fccbae65c6ebea6f0c2ea9fd2b912b248758ab1532)(react@19.3.1))(react@19.3.1)
       '@tldraw/state': 5.6.0
       '@tldraw/store': 5.6.0(react@19.3.1)
-      '@tldraw/tlschema': 5.6.0(react-dom@19.3.1(patch_hash=475b98f81b0ac9710cb476fccbae65c6ebea6f0c2ea9fd2b912b248758ab1532)(react@19.3.1))(react@19.3.1)
+      '@tldraw/tlschema': 5.6.0(patch_hash=63b533cf52f12165b13f91465fe3b5cee0d0ed3904bd97731f38f6aeb1af12bc)(react-dom@19.3.1(patch_hash=475b98f81b0ac9710cb476fccbae65c6ebea6f0c2ea9fd2b912b248758ab1532)(react@19.3.1))(react@19.3.1)
       classnames: 2.5.1
       idb: 7.1.1
       lz-string: 1.5.0

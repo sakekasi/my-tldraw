@@ -7,3 +7,4 @@ patchedDependencies:
   '@tldraw/validate@5.6.0': patches/@tldraw__validate@5.6.0.patch
   'react-dom@19.3.1': patches/react-dom@19.3.1.patch
   'tldraw@5.6.0': patches/tldraw@5.6.0.patch
+  '@tldraw/tlschema@5.6.0': patches/@tldraw__tlschema@5.6.0.patch

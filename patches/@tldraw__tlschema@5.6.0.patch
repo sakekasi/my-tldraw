@@ -1,0 +1,51 @@
+diff --git a/dist-cjs/index.d.ts b/dist-cjs/index.d.ts
+index 63c8202910a7e32a1d6c2ce156cd5b725e5b2561..0ebf1c8013fdad0a71a0ab37615f2a8f906370ea 100644
+--- a/dist-cjs/index.d.ts
++++ b/dist-cjs/index.d.ts
+@@ -1717,7 +1717,7 @@ export declare const defaultShapeSchemas: {
+  *
+  * @public
+  */
+-export declare const DefaultSizeStyle: EnumStyleProp<"l" | "m" | "s" | "xl">;
++export declare const DefaultSizeStyle: EnumStyleProp<"l" | "m" | "s" | "xl" | "xs">;
+ 
+ /**
+  * Default text alignment style property used by tldraw text shapes.
+diff --git a/dist-cjs/styles/TLSizeStyle.js b/dist-cjs/styles/TLSizeStyle.js
+index f8f685a05c1dab1bc8be47238ffab67416a1cec9..54170ae57b7292916d7f4cc6b09e00675af7075e 100644
+--- a/dist-cjs/styles/TLSizeStyle.js
++++ b/dist-cjs/styles/TLSizeStyle.js
+@@ -24,6 +24,6 @@ module.exports = __toCommonJS(TLSizeStyle_exports);
+ var import_StyleProp = require("./StyleProp");
+ const DefaultSizeStyle = import_StyleProp.StyleProp.defineEnum("tldraw:size", {
+   defaultValue: "m",
+-  values: ["s", "m", "l", "xl"]
++  values: ["xs", "s", "m", "l", "xl"]
+ });
+ //# sourceMappingURL=TLSizeStyle.js.map
+diff --git a/dist-esm/index.d.mts b/dist-esm/index.d.mts
+index 63c8202910a7e32a1d6c2ce156cd5b725e5b2561..0ebf1c8013fdad0a71a0ab37615f2a8f906370ea 100644
+--- a/dist-esm/index.d.mts
++++ b/dist-esm/index.d.mts
+@@ -1717,7 +1717,7 @@ export declare const defaultShapeSchemas: {
+  *
+  * @public
+  */
+-export declare const DefaultSizeStyle: EnumStyleProp<"l" | "m" | "s" | "xl">;
++export declare const DefaultSizeStyle: EnumStyleProp<"l" | "m" | "s" | "xl" | "xs">;
+ 
+ /**
+  * Default text alignment style property used by tldraw text shapes.
+diff --git a/dist-esm/styles/TLSizeStyle.mjs b/dist-esm/styles/TLSizeStyle.mjs
+index f03651eb36755579953aa1f90160a80e8c6d3289..22cc45a156f0101784a5b595390d63577dc5dec2 100644
+--- a/dist-esm/styles/TLSizeStyle.mjs
++++ b/dist-esm/styles/TLSizeStyle.mjs
+@@ -1,7 +1,7 @@
+ import { StyleProp } from "./StyleProp.mjs";
+ const DefaultSizeStyle = StyleProp.defineEnum("tldraw:size", {
+   defaultValue: "m",
+-  values: ["s", "m", "l", "xl"]
++  values: ["xs", "s", "m", "l", "xl"]
+ });
+ export {
+   DefaultSizeStyle
