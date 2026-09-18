@@ -1,8 +1,8 @@
 import { prepareFuzzySearch } from 'obsidian'
 import * as React from 'react'
 import { KeyboardEvent, useEffect, useMemo, useRef, useState } from 'react'
-import { formatShapeSubpath, ShapeOption, shapeOptionTitle } from './shape-ref'
 import { URL_PATTERN } from 'src/obsidian/links/link-ref'
+import { formatShapeSubpath, ShapeOption, shapeOptionRank, shapeOptionTitle } from './shape-ref'
 
 export interface LinkTargetOption {
 	path: string
@@ -29,7 +29,9 @@ export interface LinkPopoverProps {
 	maxSuggestions?: number
 }
 
-type Suggestion = { kind: 'file'; key: string; file: LinkTargetOption } | { kind: 'shape'; key: string; option: ShapeOption }
+type Suggestion =
+	| { kind: 'file'; key: string; file: LinkTargetOption }
+	| { kind: 'shape'; key: string; option: ShapeOption }
 
 type ShapeListState = { path: string; options: ShapeOption[]; loading: boolean }
 
@@ -56,19 +58,30 @@ function folderOf(path: string) {
 	return slash === -1 ? '' : path.slice(0, slash)
 }
 
-function fuzzyFilter<T>(items: T[], query: string, textOf: (item: T) => string, limit: number) {
-	if (query === '') return items.slice(0, limit)
+function fuzzyFilter<T>(
+	items: T[],
+	query: string,
+	textOf: (item: T) => string,
+	limit: number,
+	rankOf: (item: T) => number = () => 0
+) {
+	if (query === '') return [...items].sort((a, b) => rankOf(a) - rankOf(b)).slice(0, limit)
 	const search = prepareFuzzySearch(query)
 	return items
 		.map((item) => ({ item, match: search(textOf(item)) }))
-		.filter((entry): entry is { item: T; match: NonNullable<typeof entry.match> } => entry.match !== null)
-		.sort((a, b) => b.match.score - a.match.score)
+		.filter(
+			(entry): entry is { item: T; match: NonNullable<typeof entry.match> } => entry.match !== null
+		)
+		.sort((a, b) => rankOf(a.item) - rankOf(b.item) || b.match.score - a.match.score)
 		.slice(0, limit)
 		.map((entry) => entry.item)
 }
 
 /** Loads (and caches) the shapes for the path before `#`. */
-function useShapeOptions(path: string | undefined, getShapeOptions: LinkPopoverProps['getShapeOptions']) {
+function useShapeOptions(
+	path: string | undefined,
+	getShapeOptions: LinkPopoverProps['getShapeOptions']
+) {
 	const cache = useRef(new Map<string, ShapeOption[]>())
 	const [state, setState] = useState<ShapeListState | undefined>(undefined)
 
@@ -102,14 +115,28 @@ function useShapeOptions(path: string | undefined, getShapeOptions: LinkPopoverP
 
 function LinkGlyph() {
 	return (
-		<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+		<svg
+			viewBox="0 0 24 24"
+			width="16"
+			height="16"
+			fill="none"
+			stroke="currentColor"
+			strokeWidth="2"
+			strokeLinecap="round"
+			strokeLinejoin="round"
+			aria-hidden
+		>
 			<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
 			<path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
 		</svg>
 	)
 }
 
-const SHAPE_KIND_LABEL: Record<ShapeOption['kind'], string> = { text: 'text', frame: 'frame', shape: 'shape' }
+const SHAPE_KIND_LABEL: Record<ShapeOption['kind'], string> = {
+	text: 'text',
+	frame: 'frame',
+	shape: 'shape',
+}
 
 export function LinkPopover({
 	files,
@@ -120,12 +147,14 @@ export function LinkPopover({
 	onSave,
 	onRemove,
 	onCancel,
-	maxSuggestions = 6,
+	maxSuggestions = 100,
 }: LinkPopoverProps) {
 	const [text, setText] = useState(() => unwrapWikilink(initialLink ?? ''))
 	const [highlighted, setHighlighted] = useState(0)
 	// Suggestions hide after picking so Enter saves (and `#heading` can be typed).
-	const [suggesting, setSuggesting] = useState(() => unwrapWikilink(initialLink ?? '').endsWith('#'))
+	const [suggesting, setSuggesting] = useState(() =>
+		unwrapWikilink(initialLink ?? '').endsWith('#')
+	)
 	const previewed = useRef(false)
 	const inputRef = useRef<HTMLInputElement>(null)
 
@@ -138,14 +167,25 @@ export function LinkPopover({
 	const hash = text.indexOf('#')
 	const shapeMode = !isUrl && hash !== -1 && getShapeOptions !== undefined
 	const shapePath = shapeMode ? text.slice(0, hash).trim() : undefined
-	const shapeQuery = shapeMode ? text.slice(hash + 1).replace(/^\^/, '').trim() : ''
+	const shapeQuery = shapeMode
+		? text
+				.slice(hash + 1)
+				.replace(/^\^/, '')
+				.trim()
+		: ''
 	const shapeList = useShapeOptions(suggesting ? shapePath : undefined, getShapeOptions)
 
 	const suggestions = useMemo((): Suggestion[] => {
 		if (!suggesting || isUrl) return []
 		if (shapeMode) {
 			const options = shapeList?.options ?? []
-			return fuzzyFilter(options, shapeQuery, shapeOptionTitle, maxSuggestions).map((option) => ({
+			return fuzzyFilter(
+				options,
+				shapeQuery,
+				shapeOptionTitle,
+				maxSuggestions,
+				shapeOptionRank
+			).map((option) => ({
 				kind: 'shape',
 				key: option.id,
 				option,
@@ -161,6 +201,10 @@ export function LinkPopover({
 	}, [text, suggesting, isUrl, shapeMode, shapeList, shapeQuery, files, maxSuggestions])
 
 	const current = suggestions[highlighted]
+	const listRef = useRef<HTMLUListElement>(null)
+	useEffect(() => {
+		listRef.current?.children[highlighted]?.scrollIntoView({ block: 'nearest' })
+	}, [highlighted])
 	useEffect(() => {
 		if (current?.kind !== 'shape' || shapePath !== '' || !onPreviewShape) return
 		previewed.current = true
@@ -212,7 +256,11 @@ export function LinkPopover({
 
 	const loadingShapes = suggesting && shapeMode && (shapeList === undefined || shapeList.loading)
 	const noShapeMatches =
-		suggesting && shapeMode && shapeList?.loading === false && shapeList.options.length > 0 && suggestions.length === 0
+		suggesting &&
+		shapeMode &&
+		shapeList?.loading === false &&
+		shapeList.options.length > 0 &&
+		suggestions.length === 0
 
 	return (
 		<div className="ptl-link-popover" role="dialog" aria-label="Edit link">
@@ -241,11 +289,15 @@ export function LinkPopover({
 				</div>
 			)}
 
-			{loadingShapes && <div className="ptl-link-popover-hint ptl-link-popover-muted">Loading shapes…</div>}
-			{noShapeMatches && <div className="ptl-link-popover-hint ptl-link-popover-muted">No matching shapes</div>}
+			{loadingShapes && (
+				<div className="ptl-link-popover-hint ptl-link-popover-muted">Loading shapes…</div>
+			)}
+			{noShapeMatches && (
+				<div className="ptl-link-popover-hint ptl-link-popover-muted">No matching shapes</div>
+			)}
 
 			{suggestions.length > 0 && (
-				<ul className="ptl-link-popover-suggestions" role="listbox">
+				<ul ref={listRef} className="ptl-link-popover-suggestions" role="listbox">
 					{suggestions.map((suggestion, i) => (
 						<li
 							key={suggestion.key}
@@ -304,7 +356,11 @@ export function LinkPopover({
 				<button className="ptl-link-popover-button" onClick={cancel}>
 					Cancel
 				</button>
-				<button className="ptl-link-popover-button is-primary" disabled={toStoredLink(text) === ''} onClick={save}>
+				<button
+					className="ptl-link-popover-button is-primary"
+					disabled={toStoredLink(text) === ''}
+					onClick={save}
+				>
 					Save
 				</button>
 			</div>
