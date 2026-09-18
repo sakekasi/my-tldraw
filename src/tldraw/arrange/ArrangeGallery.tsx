@@ -74,6 +74,16 @@ const MIXED: Fixture[] = [
 	{ x: 300, y: 300, w: 260, h: 120 },
 ]
 
+/** An already-even 3x2 grid: both spacing fields show a number. */
+const EVEN_GRID: Fixture[] = [
+	{ x: 0, y: 0 },
+	{ x: 220, y: 0 },
+	{ x: 440, y: 0 },
+	{ x: 0, y: 200 },
+	{ x: 220, y: 200 },
+	{ x: 440, y: 200 },
+]
+
 function ArrangeStory({ fixtures }: { fixtures: Fixture[] }) {
 	const theme = useGalleryTheme()
 	const [editor, setEditor] = useState<Editor | null>(null)
@@ -161,6 +171,12 @@ export default function ArrangeGallery() {
 				description="Columns take the width of their widest shape and shorter shapes centre in their row band, so a grid of uneven cards still reads as a grid."
 			>
 				<ArrangeStory fixtures={MIXED} />
+			</GallerySection>
+			<GallerySection
+				title="Even grid"
+				description="Evenly spaced shapes show their gaps in the Spacing section: 40 across, 60 down. Type a new value (or use the arrow keys) to respace them. The scattered stories above show Mixed until you tidy them up."
+			>
+				<ArrangeStory fixtures={EVEN_GRID} />
 			</GallerySection>
 		</>
 	)

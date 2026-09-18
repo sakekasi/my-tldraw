@@ -1,4 +1,5 @@
 import { Editor, kickoutOccludedShapes, TLShape, TLShapeId, Vec } from 'tldraw'
+import { measureSpacing, setSpacing, Spacing, SpacingAxis } from './spacing'
 import { TidyBox, tidyUp, TidyResult } from './tidy-up'
 
 export const PLUGIN_ACTION_TIDY_UP = 'tidy-up'
@@ -84,4 +85,19 @@ export function tidyUpShapes(editor: Editor) {
 	if (entries.length < 2) return
 
 	applyMoves(editor, entries, tidyUp(toBoxes(entries), editor.options.adjacentShapeMargin), 'tidy up')
+}
+
+/** The gap between the selected shapes along each axis, as the spacing fields show it. */
+export function getSelectionSpacing(editor: Editor): Spacing {
+	return measureSpacing(toBoxes(layoutableShapes(editor, 'distribute')))
+}
+
+/** Set the gap between the selected shapes along one axis. */
+export function setSelectionSpacing(editor: Editor, axis: SpacingAxis, gap: number) {
+	if (editor.getIsReadonly()) return
+
+	const entries = layoutableShapes(editor, 'distribute')
+	if (entries.length < 2) return
+
+	applyMoves(editor, entries, setSpacing(toBoxes(entries), axis, Math.max(0, gap)), 'set spacing')
 }
