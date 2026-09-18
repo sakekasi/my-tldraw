@@ -78,6 +78,9 @@
 	list-style: none;
 	margin: 4px 0 0;
 	padding: 0;
+	/* About six rows visible; the rest scroll (arrow keys keep the highlight in view). */
+	max-height: 200px;
+	overflow-y: auto;
 }
 
 .ptl-link-popover-suggestion {

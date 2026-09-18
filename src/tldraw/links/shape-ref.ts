@@ -35,6 +35,13 @@ export function shapeOptionTitle(option: ShapeOption) {
 	return `${type} · ${option.id.slice(SHAPE_PREFIX.length, SHAPE_PREFIX.length + 6)}`
 }
 
+/** List order for shape suggestions: groups, then geo shapes and text, then everything else (arrows, images…). */
+export function shapeOptionRank(option: ShapeOption) {
+	if (option.type === 'group' || option.type === 'frame') return 0
+	if (option.type === 'geo' || option.type === 'text') return 1
+	return 2
+}
+
 type ShapeLike = Pick<TLShape, 'id' | 'type'> & { props?: unknown; meta?: Record<string, unknown> }
 
 function toOption(
@@ -48,7 +55,10 @@ function toOption(
 	// A name given in the outline panel wins over everything else.
 	const given = typeof shape.meta?.name === 'string' ? shape.meta.name.trim() : ''
 	if (given) return { ...base, label: given, kind: shape.type === 'frame' ? 'frame' : 'shape' }
-	const frameName = shape.type === 'frame' ? (shape.props as { name?: string } | undefined)?.name?.trim() : undefined
+	const frameName =
+		shape.type === 'frame'
+			? (shape.props as { name?: string } | undefined)?.name?.trim()
+			: undefined
 	if (frameName) return { ...base, label: frameName, kind: 'frame' }
 	// An unnamed group goes by its uniquely largest child's text.
 	if (headline) return { ...base, label: headline.replace(/\s+/g, ' '), kind: 'shape' }
@@ -66,24 +76,26 @@ export function shapeOptionsFromEditor(editor: Editor): ShapeOption[] {
 			.filter((child): child is TLShape => !!child)
 			.map((child) => {
 				const props = child.props as { size?: unknown; scale?: unknown }
-				return { text: editor.getShapeUtil(child).getText(child), size: props.size, scale: props.scale }
+				return {
+					text: editor.getShapeUtil(child).getText(child),
+					size: props.size,
+					scale: props.scale,
+				}
 			})
-	return editor
-		.getPages()
-		.flatMap((page) =>
-			[...editor.getPageShapeIds(page.id)]
-				.map((id) => editor.getShape(id))
-				.filter((shape): shape is TLShape => !!shape)
-				.map((shape) =>
-					toOption(
-						shape,
-						page.id,
-						editor.getShapeUtil(shape).getText(shape),
-						isHidden(shape),
-						shape.type === 'group' ? pickHeadline(childCandidates(shape.id)) : undefined
-					)
+	return editor.getPages().flatMap((page) =>
+		[...editor.getPageShapeIds(page.id)]
+			.map((id) => editor.getShape(id))
+			.filter((shape): shape is TLShape => !!shape)
+			.map((shape) =>
+				toOption(
+					shape,
+					page.id,
+					editor.getShapeUtil(shape).getText(shape),
+					isHidden(shape),
+					shape.type === 'group' ? pickHeadline(childCandidates(shape.id)) : undefined
 				)
-		)
+			)
+	)
 }
 
 /** Switch to the shape's page, select it, and zoom to fit it. Returns false if it doesn't exist. */
@@ -102,10 +114,14 @@ export function previewShape(editor: Editor, id: TLShapeId) {
 	if (pageId !== editor.getCurrentPageId()) editor.setCurrentPage(pageId)
 	const bounds = editor.getShapePageBounds(id)
 	if (!bounds) return
-	editor.zoomToBounds(bounds, { inset: 120, targetZoom: Math.min(1, editor.getZoomLevel()), animation: { duration: 160 } })
+	editor.zoomToBounds(bounds, {
+		inset: 120,
+		targetZoom: Math.min(1, editor.getZoomLevel()),
+		animation: { duration: 160 },
+	})
 }
 
-type RichTextNode ={ text?: unknown; content?: unknown }
+type RichTextNode = { text?: unknown; content?: unknown }
 
 function plainText(node: unknown): string {
 	if (!node || typeof node !== 'object') return ''
