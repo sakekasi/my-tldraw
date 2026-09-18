@@ -18,7 +18,8 @@ export type ParsedLink =
 			rect?: PdfRect
 	  }
 
-const URL_PATTERN = /^\w+:\/\//
+/** Any `scheme://` URL (RFC 3986 scheme chars), e.g. `https://`, `zotero://`, `x-devonthink-item://`. */
+export const URL_PATTERN = /^[a-z][a-z0-9+.-]*:\/\//i
 const WIKILINK_PATTERN = /^!?\[\[([^\]]*)\]\]$/
 const MARKDOWN_LINK_PATTERN = /^!?\[[^\]]*\]\(<?([^)>]*)>?\)$/
 
