@@ -107,8 +107,16 @@ export function buildTree(shapes: OutlineShape[], pageId: string): OutlineNode[]
 	return build(pageId)
 }
 
+/**
+ * Search text for one node: its row label plus the shape's own name and full text, so a word
+ * buried past the label's 40-character cut still matches.
+ */
+function searchText(node: OutlineNode): string {
+	return [node.label, node.shape.name, node.shape.text].filter(Boolean).join('\n').toLowerCase()
+}
+
 function matchesFilter(node: OutlineNode, needle: string): boolean {
-	if (node.label.toLowerCase().includes(needle)) return true
+	if (searchText(node).includes(needle)) return true
 	return node.children.some((child) => matchesFilter(child, needle))
 }
 

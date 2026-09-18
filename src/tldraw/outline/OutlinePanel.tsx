@@ -1,10 +1,10 @@
 import * as React from 'react'
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useLayoutEffect, useRef, useState } from 'react'
 import { TLPageId, useEditor, useTldrawUiComponents, useValue } from 'tldraw'
 import { IconButton, RenameInput } from './controls'
 import { Icon } from './icons'
 import { LayersSection } from './LayersSection'
-import { useOutlinePanelState } from './use-outline'
+import { useOutlinePanelState, useOutlineSearchHotkey } from './use-outline'
 
 const MIN_WIDTH = 200
 const MAX_WIDTH = 480
@@ -24,6 +24,15 @@ export function OutlinePanel({ title }: OutlinePanelProps) {
 	const [dragWidth, setDragWidth] = useState<number>()
 	const panelRef = useRef<HTMLDivElement>(null)
 	const width = dragWidth ?? state.width
+
+	// Cmd+F expands the panel and focuses the layer search. The counter re-triggers the search
+	// even when the section is already open, so repeated presses re-select what's typed.
+	const [searchRequest, setSearchRequest] = useState(0)
+	const requestSearch = useCallback(() => {
+		update({ collapsed: false })
+		setSearchRequest((n) => n + 1)
+	}, [update])
+	useOutlineSearchHotkey(editor, requestSearch)
 
 	// The open panel is absolutely positioned, so tldraw's helper buttons ("Back to content") in the
 	// same zone can't flow around it. Publish its width so CSS can push them clear.
@@ -58,7 +67,7 @@ export function OutlinePanel({ title }: OutlinePanelProps) {
 				</IconButton>
 			</header>
 			<PagesSection />
-			<LayersSection />
+			<LayersSection searchRequest={searchRequest} />
 			<div
 				className="ptl-outline-resize"
 				onPointerDown={(e) => {

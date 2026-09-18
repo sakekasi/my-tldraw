@@ -75,6 +75,12 @@ describe('buildTree / flattenVisible', () => {
 		expect(rows.map((r) => r.id)).toEqual(['frame', 'group', 'line2'])
 	})
 
+	it('filter matches text past the label, not just the label', () => {
+		// 'second line' is on the text shape's second line, so it never reaches the row label.
+		expect(flattenVisible(tree, new Set(), 'second line').map((r) => r.id)).toEqual(['text'])
+		expect(flattenVisible(tree, new Set(), 'nothing here')).toEqual([])
+	})
+
 	it('marks descendants of hidden shapes', () => {
 		const hidden = buildTree(
 			SHAPES.map((s) => (s.id === 'frame' ? { ...s, isHidden: true } : s)),
