@@ -1,0 +1,45 @@
+/*
+	Figma's align and arrange controls, and the small-caps headings over every style panel
+	section. See src/tldraw/style-panel/PluginStylePanel.tsx.
+*/
+
+/*
+	Each picker decides for itself whether it applies to the selection, so a section can come
+	out empty. tldraw already hides those; we hide their heading to match.
+*/
+.ptl-style-heading:has(+ .tlui-style-panel__section:empty) {
+	display: none;
+}
+
+/*
+	tldraw's own padding for these only applies inside a section, and ours is a sibling of one
+	(see LabelledSection.tsx for why).
+*/
+.tlui-style-panel .ptl-style-heading {
+	margin: 0;
+	padding: var(--tl-space-3) var(--tl-space-3) 0 var(--tl-space-4);
+	font-size: 12px;
+	font-weight: inherit;
+	line-height: inherit;
+	color: var(--tl-color-text-3);
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+}
+
+/* A row of arrange buttons, matching the padding of the pickers above it. */
+.ptl-arrange__row {
+	display: flex;
+	flex-direction: row;
+	align-items: center;
+	padding: 0 var(--tl-space-3);
+}
+
+/* OVERRIDING Obsidian's `button:not(.clickable-icon)`, which repaints tldraw's buttons. */
+.ptl-arrange__row button.tlui-button {
+	background-color: transparent;
+	box-shadow: none;
+}
+
+.ptl-arrange__row button.tlui-button:hover {
+	background-color: var(--tl-color-muted-2);
+}

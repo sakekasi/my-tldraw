@@ -2,13 +2,15 @@ import { Platform } from 'obsidian'
 import * as React from 'react'
 import { useEffect, useMemo } from 'react'
 import { createRoot } from 'react-dom/client'
-import { lockZoomIcon } from 'src/assets/data-icons'
+import { lockZoomIcon, tidyUpIcon } from 'src/assets/data-icons'
 import { TldrawInObsidianPluginProvider } from 'src/plugin/app/contexts/plugin'
 import { useClickAwayListener } from 'src/plugin/app/hooks/useClickAwayListener'
 import { useTldrawAppEffects } from 'src/plugin/app/hooks/useTldrawAppHook'
 import TldrawPlugin from 'src/plugin/TldrawPlugin'
 import { ObsidianTLAssetStore } from 'src/plugin/assets/asset-store'
 import { TLDRAW_LICENSE_KEY } from 'src/tldraw/license'
+import { PLUGIN_ACTION_TIDY_UP } from 'src/tldraw/arrange/arrange'
+import { PluginStylePanel } from 'src/tldraw/style-panel/PluginStylePanel'
 import { createCameraBookmarkHotkeys } from 'src/plugin/camera-bookmarks/CameraBookmarkHotkeys'
 import { CameraBookmarkNavigationPanel } from 'src/tldraw/camera-bookmarks/CameraBookmarkNavigationPanel'
 import { installObsidianLinkHandler } from 'src/plugin/uri/open-obsidian-link'
@@ -214,6 +216,27 @@ function PluginEditLinkMenuItem() {
 	return <TldrawUiMenuActionItem actionId="edit-link" />
 }
 
+/**
+ * Tidy up, the one arrange operation tldraw doesn't ship. On mobile, where the style panel
+ * hides inside a popover, this is the only way to reach it.
+ */
+function PluginArrangeMenuGroup() {
+	const editor = useEditor()
+	const canArrange = useValue(
+		'can arrange shapes',
+		() => !editor.getIsReadonly() && editor.getSelectedShapeIds().length > 1,
+		[editor]
+	)
+
+	if (!canArrange) return null
+
+	return (
+		<TldrawUiMenuGroup id="ptl-arrange">
+			<TldrawUiMenuActionItem actionId={PLUGIN_ACTION_TIDY_UP} />
+		</TldrawUiMenuGroup>
+	)
+}
+
 function getAssetProxy(store?: TldrawAppStoreProps) {
 	const assets = store?.plugin?.store.props.assets
 	return assets instanceof ObsidianTLAssetStore ? assets.proxy : undefined
@@ -257,6 +280,7 @@ const components: TLComponents = {
 			<TldrawUiMenuGroup id="ptl-link">
 				<PluginEditLinkMenuItem />
 			</TldrawUiMenuGroup>
+			<PluginArrangeMenuGroup />
 			<DefaultContextMenuContent />
 		</DefaultContextMenu>
 	),
@@ -272,6 +296,7 @@ const components: TLComponents = {
 			<PreferencesGroup />
 		</DefaultMainMenu>
 	),
+	StylePanel: PluginStylePanel,
 	TopPanel: FullscreenExitPanel,
 	NavigationPanel: CameraBookmarkNavigationPanel,
 	KeyboardShortcutsDialog: PluginKeyboardShortcutsDialog,
@@ -347,6 +372,7 @@ const TldrawApp = ({
 			...plugin.getIconOverrides(),
 			...iconAssetUrls,
 			[PLUGIN_ACTION_TOGGLE_ZOOM_LOCK]: lockZoomIcon,
+			[PLUGIN_ACTION_TIDY_UP]: tidyUpIcon,
 		},
 	})
 	// The overrides are created once, so route UI events through a ref to reach the latest handler.
