@@ -13,7 +13,7 @@ export interface HeadlineCandidate {
 // Only the relative order matters.
 const SIZE_RANK: Record<string, number> = { s: 1, m: 2, l: 3, xl: 4 }
 
-/** The text of the uniquely largest child, or undefined when there are fewer than two or a tie. */
+/** The text of the uniquely largest child, or undefined when no child has text or the largest is a tie. */
 export function pickHeadline(children: HeadlineCandidate[]): string | undefined {
 	const weighted = children
 		.filter((c) => !!c.text?.trim() && typeof c.size === 'string' && c.size in SIZE_RANK)
@@ -21,7 +21,7 @@ export function pickHeadline(children: HeadlineCandidate[]): string | undefined 
 			text: c.text!.trim(),
 			weight: SIZE_RANK[c.size as string] * (typeof c.scale === 'number' ? c.scale : 1),
 		}))
-	if (weighted.length < 2) return undefined
+	if (weighted.length === 0) return undefined
 	const max = weighted.reduce((m, c) => Math.max(m, c.weight), 0)
 	const top = weighted.filter((c) => c.weight === max)
 	if (top.length !== 1) return undefined
