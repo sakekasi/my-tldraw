@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from 'react'
+import { useCallback, useEffect, useMemo } from 'react'
 import { Editor, TLShape, useValue } from 'tldraw'
 import { OutlineShape } from './tree-model'
 import { isShapeFlaggedHidden } from './visibility'
@@ -72,4 +72,32 @@ export function useOutlinePanelState(editor: Editor) {
 	)
 
 	return [state, update] as const
+}
+
+/**
+ * Cmd/Ctrl+F opens the panel's layer search. Listens on the document rather than the tldraw
+ * container: the DOM focus may sit on the body while the editor counts as focused, the same
+ * way {@link CameraBookmarkHotkeys} does it.
+ */
+export function useOutlineSearchHotkey(editor: Editor, onRequest: () => void) {
+	useEffect(() => {
+		const container = editor.getContainer()
+		const doc = container.ownerDocument
+
+		const onKeyDown = (e: KeyboardEvent) => {
+			if (e.key !== 'f' && e.key !== 'F') return
+			if (!(e.metaKey || e.ctrlKey) || e.altKey || e.shiftKey) return
+			const active = doc.activeElement
+			if (active && active !== doc.body && !container.contains(active)) return
+			// Editing a shape's text: leave Cmd+F to the text editor / browser.
+			if (editor.getEditingShapeId() !== null) return
+
+			e.preventDefault()
+			e.stopPropagation()
+			onRequest()
+		}
+
+		doc.addEventListener('keydown', onKeyDown, { capture: true })
+		return () => doc.removeEventListener('keydown', onKeyDown, { capture: true })
+	}, [editor, onRequest])
 }

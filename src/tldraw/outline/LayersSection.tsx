@@ -67,7 +67,12 @@ function openCanvasContextMenu(editor: Editor, clientX: number, clientY: number)
 	)
 }
 
-export function LayersSection() {
+export interface LayersSectionProps {
+	/** Bumped when something outside asks to search (Cmd+F); 0 means never asked. */
+	searchRequest?: number
+}
+
+export function LayersSection({ searchRequest = 0 }: LayersSectionProps) {
 	const editor = useEditor()
 	const { shapes, pageId } = useOutlineShapes(editor)
 	const tree = useMemo(() => buildTree(shapes, pageId), [shapes, pageId])
@@ -116,6 +121,15 @@ export function LayersSection() {
 	const [drop, setDrop] = useState<{ id: string; zone: DropZone }>()
 	const dragIdsRef = useRef<ReadonlySet<string>>(new Set())
 	const listRef = useRef<HTMLDivElement>(null)
+	const searchRef = useRef<HTMLInputElement>(null)
+
+	// Cmd+F: open the search box, or re-select it if it is already open. When it opens, the input
+	// mounts with autoFocus, so there is nothing to focus here.
+	useEffect(() => {
+		if (!searchRequest) return
+		setIsSearching(true)
+		searchRef.current?.select()
+	}, [searchRequest])
 	const pendingScrollRef = useRef<string | undefined>(undefined)
 
 	// Canvas → tree: reveal and scroll to the selection.
@@ -354,6 +368,7 @@ export function LayersSection() {
 			<div className="ptl-outline-section__header">
 				{isSearching ? (
 					<input
+						ref={searchRef}
 						className="ptl-outline-search"
 						autoFocus
 						value={filter}

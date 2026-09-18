@@ -27,7 +27,11 @@ export function createHotkeyOverrides(plugin: TldrawPlugin): ComponentType {
 				.flatMap((item) => (item.kbd ? kbdToHotkeys(item.kbd) : []))
 				.filter((hotkey) => hotkey.modifiers.length > 0)
 
-			return overrideObsidianHotkeys(plugin.app, dedupeHotkeys(hotkeys))
+			// Mod+F isn't a tldraw action: it opens the outline panel's layer search, so claim it
+			// from Obsidian's own search-in-file hotkey too.
+			const outlineSearch = { modifiers: ['Mod' as const], key: 'f' }
+
+			return overrideObsidianHotkeys(plugin.app, dedupeHotkeys([...hotkeys, outlineSearch]))
 		}, [isFocused, actions, tools])
 
 		return null
