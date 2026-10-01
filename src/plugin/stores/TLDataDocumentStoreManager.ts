@@ -82,6 +82,12 @@ type InstanceInfo = StoreInstanceInfo<InstanceData>
  */
 export default class TLDataDocumentStoreManager {
 	private storesManager = new TldrawStoresManager<MainData, InstanceData>()
+	/**
+	 * Recent file contents this plugin wrote itself, per file path. Concurrent writes (e.g. several
+	 * pasted images uploading at once) fire `modify` events that can arrive after a newer write,
+	 * and must not be mistaken for external edits that reload an older drawing.
+	 */
+	private ownWrites = new Map<string, string[]>()
 
 	constructor(public readonly plugin: TldrawPlugin) {}
 
@@ -366,6 +372,7 @@ export default class TLDataDocumentStoreManager {
 		data: string
 	) {
 		if (storeGroup.main.data.fileData === data) return
+		if (this.ownWrites.get(storeGroup.main.data.tFile.path)?.includes(data)) return
 		this.propagateData(workspace, storeGroup, data, true)
 	}
 
@@ -402,6 +409,8 @@ export default class TLDataDocumentStoreManager {
 			}
 		}
 
+		if (!isExternal) this.recordOwnWrite(storeGroup.main.data.tFile.path, data)
+
 		storeGroup.main.data.fileData = data
 		for (const instance of storeGroup.instances) {
 			instance.source.data.onUpdatedData(data)
@@ -410,6 +419,11 @@ export default class TLDataDocumentStoreManager {
 		if (!isExternal) {
 			workspace.onQuickPreview(storeGroup.main.data.tFile, data)
 		}
+	}
+
+	private recordOwnWrite(path: string, data: string) {
+		const recent = [...(this.ownWrites.get(path) ?? []), data].slice(-maxRecordedOwnWrites)
+		this.ownWrites.set(path, recent)
 	}
 
 	private processFormatInitialData(format: Format, data: string) {
@@ -445,6 +459,8 @@ export default class TLDataDocumentStoreManager {
 		})
 	}
 }
+
+const maxRecordedOwnWrites = 32
 
 function isShapeOfType<T extends TLUnknownShape>(
 	shape: TLUnknownShape,
