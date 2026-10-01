@@ -35,3 +35,15 @@ take inspiration from the apple print dialog for importing PDFs
 ![](../images/apple-print-screen.png)
 - include thumbnails I can click on to turn pages on/off
 - include a radio button like the 'pages' section that lets you choose all, range, selection. also include a free-form import that i can type pages and ranges into as a fourth radio button.
+
+## arranging items
+
+Arranging items should support all functionality that figma supports as shown in this screenshot:
+
+![](../images/figma-arrange.png)
+- alignment (vertical + horizontal)
+- distribute (vertical + horizontal)
+- tidy up (arrange items in a grid)
+
+when selection has even spacing, show spacing controls like these from figma
+![](../images/figma-spacing.png)
