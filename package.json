@@ -17,6 +17,7 @@
 		"gallery": "vite --config gallery/vite.config.mts",
 		"version": "tsx ./scripts/version-bump.mts",
 		"package": "tsx ./scripts/package.mts",
+		"install-vault": "pnpm build && tsx ./scripts/install-to-vault.mts",
 		"make-release-files": "tsx ./scripts/make-release-files.ts",
 		"lint": "eslint src scripts",
 		"lint:obsidian": "eslint -c eslint.obsidianmd.config.mjs src",
