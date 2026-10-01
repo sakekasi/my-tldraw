@@ -1,9 +1,9 @@
 {
-	"id": "tldraw",
+	"id": "my-tldraw",
 	"name": "my-tldraw",
-	"version": "1.32.0",
+	"version": "1.33.0",
 	"minAppVersion": "1.7.7",
-	"description": "Create whiteboards, diagrams, and drawings with the official tldraw plugin.",
+	"description": "Create whiteboards, diagrams, and drawings with my fork of the tldraw plugin.",
 	"author": "tldraw, Jonathan Mendez, Sam Alhaqab",
 	"authorUrl": "https://github.com/tldraw/obsidian-plugin",
 	"fundingUrl": "https://github.com/sponsors/jon-dez",
