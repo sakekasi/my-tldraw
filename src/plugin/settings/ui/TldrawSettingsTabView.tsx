@@ -6,6 +6,7 @@ import { SettingsManagerContext } from 'src/plugin/app/contexts/setting-manager-
 import UserSettingsManager from 'src/plugin/settings/UserSettingsManager'
 import AssetsSettings from './AssetsSettings'
 import EmbedsSettings from './EmbedsSettings'
+import FeedbackSettings from './FeedbackSettings'
 import FileSettings from './FileSettings'
 import StartUpSettings from './StartUpSettings'
 import TldrawEditorOptions from './TldrawEditorOptions'
@@ -40,6 +41,10 @@ const TABS = {
 	assets: {
 		label: 'Assets',
 		Component: AssetsSettings,
+	},
+	feedback: {
+		label: 'Feedback',
+		Component: FeedbackSettings,
 	},
 } satisfies Record<
 	string,

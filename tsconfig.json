@@ -13,8 +13,8 @@
 		"isolatedModules": true,
 		"strict": true,
 		"strictNullChecks": true,
-		// Set types to empty array to avoid referencing node types within the plugin source code
-		"types": [],
+		// Desktop feedback uses Node HTTP, file system, and process APIs.
+		"types": ["node"],
 		"lib": ["DOM", "ESNext"],
 		"jsx": "react",
 		"skipLibCheck": true,

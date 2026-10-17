@@ -1,5 +1,5 @@
 declare global {
-  type Timer = ReturnType<typeof setTimeout>
+  type Timer = ReturnType<Window['setTimeout']>
 }
 
 export {}

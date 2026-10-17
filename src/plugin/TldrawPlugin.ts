@@ -24,6 +24,7 @@ import { pluginMenuLabel } from 'src/plugin/menu'
 import TLDataDocumentStoreManager from 'src/plugin/stores/TLDataDocumentStoreManager'
 import { TldrawFileListenerMap } from 'src/plugin/stores/TldrawFileListenerMap'
 import { registerCommands } from 'src/plugin/commands'
+import { PluginFeedback } from './feedback/plugin-feedback'
 import TldrawInObsidianPluginInstance from 'src/plugin/instance'
 import { markdownPostProcessor } from 'src/plugin/embed/markdown-post-processor'
 import { processFontOverrides, processIconOverrides } from 'src/plugin/settings/process-overrides'
@@ -59,6 +60,7 @@ export default class TldrawPlugin extends Plugin {
 	transientUpdate: boolean = false
 
 	readonly settingsManager = new UserSettingsManager(this)
+	readonly feedback = new PluginFeedback(this)
 	readonly viewModeManager = new ViewModeManager(this)
 	readonly fileCreator = new TldrawFileCreator(this)
 	readonly tldrawFileListeners = new TldrawFileListenerMap(this)
@@ -105,6 +107,19 @@ export default class TldrawPlugin extends Plugin {
 		// settings:
 		await this.settingsManager.loadSettings()
 		this.addSettingTab(new TldrawSettingsTab(this.app, this))
+
+		// feedback for Claude Code (off unless enabled in settings):
+		void this.feedback.sync(true)
+		const unsubscribeFeedback = this.settingsManager.store.subscribe(() => void this.feedback.sync())
+		this.register(() => {
+			unsubscribeFeedback()
+			void this.feedback.dispose()
+		})
+		this.addCommand({
+			id: 'toggle-feedback-mode',
+			name: 'Toggle feedback mode (comment for Claude Code)',
+			callback: () => this.feedback.toggle(),
+		})
 
 		// icons:
 		addIcon(TLDRAW_ICON_NAME, TLDRAW_ICON)
