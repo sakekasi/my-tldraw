@@ -1,0 +1,220 @@
+/* Feedback overlay: full-window layer for leaving comments for Claude Code. */
+
+.ptl-feedback-root {
+	position: fixed;
+	inset: 0;
+	z-index: 10000;
+	pointer-events: none;
+	--ptl-feedback-accent: #e8590c;
+}
+
+.ptl-feedback-root[data-active='true'] {
+	box-shadow: inset 0 0 0 3px var(--ptl-feedback-accent);
+}
+
+.ptl-feedback-surface {
+	position: absolute;
+	inset: 0;
+	pointer-events: auto;
+	cursor: crosshair;
+}
+
+.ptl-feedback-lasso {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	overflow: visible;
+}
+
+.ptl-feedback-lasso path {
+	fill: color-mix(in srgb, var(--ptl-feedback-accent) 10%, transparent);
+	stroke: var(--ptl-feedback-accent);
+	stroke-width: 3;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+.ptl-feedback-banner {
+	position: absolute;
+	top: 8px;
+	left: 50%;
+	transform: translateX(-50%);
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	padding: 6px 8px 6px 12px;
+	border-radius: 8px;
+	background: var(--background-primary);
+	border: 1px solid var(--background-modifier-border);
+	box-shadow: var(--shadow-s);
+	font-size: var(--font-ui-small);
+	color: var(--text-muted);
+	pointer-events: auto;
+	white-space: nowrap;
+}
+
+.ptl-feedback-banner-title {
+	font-weight: 600;
+	color: var(--ptl-feedback-accent);
+}
+
+.ptl-feedback-banner-count {
+	color: var(--text-normal);
+}
+
+.ptl-feedback-banner label {
+	display: flex;
+	align-items: center;
+	gap: 4px;
+}
+
+.ptl-feedback-popover {
+	position: absolute;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding: 10px;
+	border-radius: 8px;
+	background: var(--background-primary);
+	border: 1px solid var(--background-modifier-border);
+	box-shadow: var(--shadow-l);
+	pointer-events: auto;
+}
+
+.ptl-feedback-popover-target {
+	font-size: var(--font-ui-smaller);
+	color: var(--text-muted);
+	font-family: var(--font-monospace);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.ptl-feedback-popover textarea {
+	min-height: 80px;
+	resize: vertical;
+	font-size: var(--font-ui-medium);
+}
+
+.ptl-feedback-popover-actions {
+	display: flex;
+	align-items: center;
+	justify-content: flex-end;
+	gap: 8px;
+}
+
+.ptl-feedback-popover-actions .ptl-feedback-hint {
+	margin-right: auto;
+}
+
+.ptl-feedback-hint {
+	font-size: var(--font-ui-smaller);
+	color: var(--text-faint);
+}
+
+.ptl-feedback-badge {
+	position: absolute;
+	transform: translate(-50%, -50%);
+	pointer-events: auto;
+}
+
+.ptl-feedback-badge-dot {
+	min-width: 22px;
+	height: 22px;
+	padding: 0 6px;
+	border-radius: 11px;
+	border: 2px solid var(--background-primary);
+	background: var(--ptl-feedback-accent);
+	color: white;
+	font-size: 11px;
+	font-weight: 700;
+	box-shadow: var(--shadow-s);
+	cursor: pointer;
+}
+
+.ptl-feedback-badge[data-status='resolved'] .ptl-feedback-badge-dot {
+	background: var(--text-faint);
+}
+
+.ptl-feedback-badge[data-detached='true'] .ptl-feedback-badge-dot {
+	border-style: dashed;
+	opacity: 0.7;
+}
+
+.ptl-feedback-badge-card {
+	position: absolute;
+	top: 26px;
+	left: 0;
+	width: 260px;
+	padding: 8px 10px;
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	border-radius: 8px;
+	background: var(--background-primary);
+	border: 1px solid var(--background-modifier-border);
+	box-shadow: var(--shadow-l);
+	font-size: var(--font-ui-small);
+}
+
+.ptl-feedback-badge-resolution {
+	color: var(--text-success);
+}
+
+/* Gallery only */
+.ptl-feedback-gallery {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+}
+
+.ptl-feedback-gallery-app {
+	border-radius: 12px;
+	overflow: hidden;
+	border: 1px solid var(--background-modifier-border);
+}
+
+.ptl-feedback-gallery-chrome {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	padding: 6px 10px;
+	border-bottom: 1px solid var(--background-modifier-border);
+	background: var(--background-secondary);
+}
+
+.ptl-feedback-gallery-title {
+	margin-right: auto;
+	font-weight: 600;
+}
+
+.ptl-feedback-gallery-log {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+}
+
+.ptl-feedback-gallery-row {
+	padding: 8px 10px;
+	border-radius: 8px;
+	border: 1px solid var(--background-modifier-border);
+}
+
+.ptl-feedback-gallery-row pre {
+	max-height: 240px;
+	overflow: auto;
+	font-size: 11px;
+}
+
+.ptl-feedback-gallery-images {
+	display: flex;
+	gap: 8px;
+	margin-top: 8px;
+}
+
+.ptl-feedback-gallery-images img {
+	max-width: 48%;
+	max-height: 200px;
+	border: 1px solid var(--background-modifier-border);
+}

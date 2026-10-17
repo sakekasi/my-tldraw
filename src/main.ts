@@ -64,6 +64,7 @@ import { createRawTldrawFile } from './utils/tldraw-file'
 import { tldrawFileToJson } from './utils/tldraw-file/tldraw-file-to-json'
 import { checkAndCreateFolder, getNewUniqueFilepath, isValidViewType } from './utils/utils'
 import { disposePdfServices } from './obsidian/pdf/pdf-services'
+import { PluginFeedback } from './feedback/plugin-feedback'
 
 export default class TldrawPlugin extends Plugin {
 	#instance?: TldrawInObsidianPluginInstance
@@ -80,6 +81,7 @@ export default class TldrawPlugin extends Plugin {
 	readonly tldrawFileMetadataListeners = new TldrawFileListenerMap(this)
 	readonly tlDataDocumentStoreManager = new TLDataDocumentStoreManager(this)
 	currTldrawEditor?: Editor
+	readonly feedback = new PluginFeedback(this)
 
 	// misc:
 	embedBoundsSelectorIcon: string
@@ -120,6 +122,19 @@ export default class TldrawPlugin extends Plugin {
 		// settings:
 		await this.settingsManager.loadSettings()
 		this.addSettingTab(new TldrawSettingsTab(this.app, this))
+
+		// feedback for Claude Code (off unless enabled in settings):
+		void this.feedback.sync(true)
+		const unsubscribeFeedback = this.settingsManager.store.subscribe(() => void this.feedback.sync())
+		this.register(() => {
+			unsubscribeFeedback()
+			void this.feedback.dispose()
+		})
+		this.addCommand({
+			id: 'toggle-feedback-mode',
+			name: 'Toggle feedback mode (comment for Claude Code)',
+			callback: () => this.feedback.toggle(),
+		})
 
 		// icons:
 		addIcon(TLDRAW_ICON_NAME, TLDRAW_ICON)

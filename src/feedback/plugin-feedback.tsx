@@ -1,0 +1,196 @@
+import type { Server } from 'http'
+import { FileSystemAdapter, Notice, Platform } from 'obsidian'
+import * as React from 'react'
+import { useSyncExternalStore } from 'react'
+import { createRoot, Root } from 'react-dom/client'
+import type TldrawPlugin from 'src/main'
+import { FEEDBACK_DEFAULTS } from 'src/obsidian/TldrawSettingsTab'
+import { ConsoleCapture } from './console-capture'
+import { createFeedbackTool, FeedbackMode } from './feedback-tool'
+import { FeedbackOverlay } from './FeedbackOverlay'
+import { startMcpServer } from './mcp-server'
+import { electronScreenshotProvider } from './screenshot'
+import { CaptureContext } from './snapshot'
+import { FeedbackStore, NodeFeedbackBackend } from './store'
+import { EditorRegistry } from './targets'
+
+interface FeedbackConfig {
+	port: number
+	logDir: string
+}
+
+interface Running {
+	config: FeedbackConfig
+	store: FeedbackStore
+	server?: Server
+	root: Root
+	container: HTMLElement
+}
+
+/** Settings changes like typing a path fire per keystroke; wait for them to settle. */
+const RESTART_DELAY_MS = 500
+
+/**
+ * Owns feedback mode for the plugin: the console capture, the comment log, the full-window
+ * overlay, and the MCP server. Follows the "Feedback" settings, starting and stopping as they change.
+ */
+export class PluginFeedback {
+	readonly registry = new EditorRegistry()
+	readonly mode = new FeedbackMode()
+	/** Always registered with tldraw so views opened before enabling don't break; only shown when enabled. */
+	readonly tool = createFeedbackTool(this.mode)
+	readonly #console = new ConsoleCapture()
+	#running?: Running
+	#timer?: number
+	#queue = Promise.resolve()
+
+	constructor(private readonly plugin: TldrawPlugin) {}
+
+	get enabled() {
+		return (
+			Platform.isDesktopApp && (this.plugin.settings.feedback?.enabled ?? FEEDBACK_DEFAULTS.enabled)
+		)
+	}
+
+	/** Called on load and on every settings change. */
+	sync(immediate = false) {
+		window.clearTimeout(this.#timer)
+		if (immediate) return this.#enqueue()
+		this.#timer = window.setTimeout(() => void this.#enqueue(), RESTART_DELAY_MS)
+		return this.#queue
+	}
+
+	toggle() {
+		if (!this.#running) {
+			new Notice('Turn on feedback in the tldraw plugin settings first.')
+			return
+		}
+		this.mode.set(!this.mode.active)
+	}
+
+	async dispose() {
+		window.clearTimeout(this.#timer)
+		await this.#queue
+		await this.#stop()
+	}
+
+	#enqueue() {
+		this.#queue = this.#queue.then(() => this.#apply()).catch((e) => console.error('[feedback]', e))
+		return this.#queue
+	}
+
+	async #apply() {
+		const config = this.#config()
+		if (!config) return this.#stop()
+		const current = this.#running?.config
+		if (current && current.port === config.port && current.logDir === config.logDir) return
+		await this.#stop()
+		await this.#start(config)
+	}
+
+	#config(): FeedbackConfig | undefined {
+		if (!this.enabled) return undefined
+		const settings = { ...FEEDBACK_DEFAULTS, ...this.plugin.settings.feedback }
+		return { port: settings.port, logDir: settings.logDir || this.#defaultLogDir() }
+	}
+
+	#defaultLogDir() {
+		const adapter = this.plugin.app.vault.adapter
+		const base = adapter instanceof FileSystemAdapter ? adapter.getBasePath() : ''
+		return [
+			base,
+			this.plugin.app.vault.configDir,
+			'plugins',
+			this.plugin.manifest.id,
+			'feedback',
+		].join('/')
+	}
+
+	async #start(config: FeedbackConfig) {
+		const store = new FeedbackStore(new NodeFeedbackBackend(config.logDir))
+		await store.load()
+		this.#console.install(console, window)
+
+		const ctx: CaptureContext = {
+			registry: this.registry,
+			console: this.#console,
+			screenshots: electronScreenshotProvider(),
+			pluginVersion: this.plugin.manifest.version,
+			getGitCommit: () => gitCommit(config.logDir),
+		}
+
+		const container = document.body.createDiv({ cls: 'ptl-feedback-host' })
+		const root = createRoot(container)
+		root.render(<OverlayHost ctx={ctx} store={store} mode={this.mode} />)
+
+		const server = await startMcpServer(store, config.port, this.plugin.manifest.version).catch(
+			(e: unknown) => {
+				const reason =
+					(e as { code?: string }).code === 'EADDRINUSE'
+						? `port ${config.port} is in use`
+						: String(e)
+				new Notice(`Feedback: couldn't start the MCP server (${reason}). Comments are still saved.`)
+				return undefined
+			}
+		)
+
+		this.#running = { config, store, server, root, container }
+	}
+
+	async #stop() {
+		const running = this.#running
+		if (!running) return
+		this.#running = undefined
+		this.mode.set(false)
+		this.#console.dispose()
+		running.root.unmount()
+		running.container.remove()
+		await new Promise<void>((resolve) => {
+			if (!running.server) return resolve()
+			running.server.close(() => resolve())
+			// Drop held-open wait_for_comment requests so close() doesn't hang.
+			running.server.closeAllConnections()
+		})
+	}
+}
+
+function OverlayHost({
+	ctx,
+	store,
+	mode,
+}: {
+	ctx: CaptureContext
+	store: FeedbackStore
+	mode: FeedbackMode
+}) {
+	const active = useSyncExternalStore(
+		(cb) => mode.subscribe(cb),
+		() => mode.active
+	)
+	return (
+		<FeedbackOverlay
+			ctx={ctx}
+			store={store}
+			active={active}
+			onActiveChange={(value) => mode.set(value)}
+		/>
+	)
+}
+
+/** HEAD of the repo the log lives in, so a comment says which code it was made against. */
+function gitCommit(dir: string) {
+	try {
+		// eslint-disable-next-line @typescript-eslint/no-require-imports
+		const { existsSync } = require('fs') as typeof import('fs')
+		if (!existsSync(dir)) return undefined
+		// eslint-disable-next-line @typescript-eslint/no-require-imports
+		const { execFileSync } = require('child_process') as typeof import('child_process')
+		return execFileSync('git', ['rev-parse', '--short', 'HEAD'], {
+			cwd: dir,
+			encoding: 'utf8',
+			timeout: 2000,
+		}).trim()
+	} catch {
+		return undefined
+	}
+}

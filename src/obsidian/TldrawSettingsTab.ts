@@ -161,7 +161,24 @@ export interface TldrawPluginSettings extends DeprecatedFileDestinationSettings 
 		 */
 		customTags?: string[]
 	}
+	/**
+	 * Leave feedback comments on the running plugin and serve them to Claude Code over MCP.
+	 * Desktop only.
+	 */
+	feedback?: {
+		enabled?: boolean
+		/** Port for the local MCP server on 127.0.0.1. */
+		port?: number
+		/** Absolute folder for comments.jsonl and attachments, e.g. the plugin's repo. Empty uses the plugin folder. */
+		logDir?: string
+	}
 }
+
+export const FEEDBACK_DEFAULTS = {
+	enabled: false,
+	port: 4823,
+	logDir: '',
+} as const satisfies Required<NonNullable<TldrawPluginSettings['feedback']>>
 
 export const DEFAULT_SETTINGS = {
 	saveFileDelay: 0.5,

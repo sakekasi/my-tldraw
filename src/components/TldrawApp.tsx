@@ -2,8 +2,9 @@ import { Platform } from 'obsidian'
 import * as React from 'react'
 import { useEffect, useMemo } from 'react'
 import { createRoot } from 'react-dom/client'
-import { lockZoomIcon, sizeExtraSmallIcon, tidyUpIcon } from 'src/assets/data-icons'
+import { feedbackCommentIcon, lockZoomIcon, sizeExtraSmallIcon, tidyUpIcon } from 'src/assets/data-icons'
 import { TldrawInObsidianPluginProvider } from 'src/contexts/plugin'
+import { FEEDBACK_ICON, FeedbackToolbar, feedbackToolOverrides } from 'src/feedback/feedback-tool'
 import { useClickAwayListener } from 'src/hooks/useClickAwayListener'
 import { useTldrawAppEffects } from 'src/hooks/useTldrawAppHook'
 import TldrawPlugin from 'src/main'
@@ -362,10 +363,12 @@ const TldrawApp = ({
 			[PLUGIN_ACTION_TOGGLE_ZOOM_LOCK]: lockZoomIcon,
 			[PLUGIN_ACTION_TIDY_UP]: tidyUpIcon,
 			'size-extra-small': sizeExtraSmallIcon,
+			[FEEDBACK_ICON]: feedbackCommentIcon,
 		},
 	})
 	const overridesUi = React.useRef({
 		...uiOverrides(plugin),
+		...(plugin.feedback.enabled ? feedbackToolOverrides : {}),
 		...otherUiOverrides,
 	})
 	const overridesUiComponents = React.useRef<TLComponents>(
@@ -392,13 +395,30 @@ const TldrawApp = ({
 					<PdfDropHandler />
 				</>
 			)
-			return { ...components, MenuPanel, ...otherComponents, InFrontOfTheCanvas }
+			// Feedback mode is a toolbar tool; views see it once reopened after enabling it in settings.
+			const feedbackComponents: TLComponents = plugin.feedback.enabled
+				? { Toolbar: FeedbackToolbar }
+				: {}
+			return {
+				...components,
+				MenuPanel,
+				...feedbackComponents,
+				...otherComponents,
+				InFrontOfTheCanvas,
+			}
 		})()
 	)
 
 	const storeProps = React.useMemo(() => (!store ? undefined : getEditorStoreProps(store)), [store])
 
 	const [editor, setEditor] = React.useState<Editor>()
+	const allTools = React.useMemo(() => [...(tools ?? []), plugin.feedback.tool], [tools, plugin])
+
+	// Lets feedback comments tell which canvas (and file) a mark landed on.
+	useEffect(() => {
+		if (!editor) return
+		return plugin.feedback.registry.register({ editor, filePath })
+	}, [editor, filePath, plugin])
 
 	const [_onInitialSnapshot, setOnInitialSnapshot] = React.useState<typeof onInitialSnapshot>(
 		() => onInitialSnapshot
@@ -572,7 +592,7 @@ const TldrawApp = ({
 				// Set this flag to false when a tldraw document is embed into markdown to prevent it from gaining focus when it is loaded.
 				autoFocus={false}
 				onMount={setAppState}
-				tools={tools}
+				tools={allTools}
 				licenseKey={TLDRAW_LICENSE_KEY}
 			/>
 		</div>
