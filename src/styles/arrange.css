@@ -1,5 +1,5 @@
 /*
-	Figma's align and arrange controls, and the small-caps headings over every style panel
+	Figma's align and arrange controls, and the headings over every style panel
 	section. See src/tldraw/style-panel/PluginStylePanel.tsx.
 */
 
@@ -18,11 +18,13 @@
 .tlui-style-panel .ptl-style-heading {
 	margin: 0;
 	padding: var(--tl-space-3) var(--tl-space-3) 0 var(--tl-space-4);
-	font-size: 12px;
-	font-weight: inherit;
+	/* Matches the outline panel's section titles. !important beats vault snippets that force every h3 into the heading font. */
+	font-family: inherit !important;
+	font-size: 13px;
+	font-weight: 600;
 	line-height: inherit;
-	color: var(--tl-color-text-3);
-	text-transform: uppercase;
+	color: var(--tl-color-text-0);
+	font-variant-caps: all-small-caps;
 	letter-spacing: 0.04em;
 }
 

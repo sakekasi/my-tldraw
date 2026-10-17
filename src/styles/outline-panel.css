@@ -388,3 +388,110 @@
 .ptl-outline .ptl-outline-icon-button.is-active {
 	color: var(--tl-color-text-0);
 }
+
+/* ---------- feedback ---------- */
+
+.ptl-outline-tabs {
+	display: flex;
+	gap: 2px;
+	align-items: center;
+	flex: none;
+	padding: 6px;
+	border-top: 1px solid var(--tl-color-divider);
+	border-bottom: 1px solid var(--tl-color-divider);
+}
+
+.ptl-outline .ptl-outline-tab {
+	flex: 1;
+	height: 26px;
+	border: none;
+	border-radius: 7px;
+	background: none;
+	box-shadow: none;
+	color: var(--tl-color-text-3);
+	font: inherit;
+	font-variant-caps: all-small-caps;
+	letter-spacing: 0.04em;
+	cursor: pointer;
+}
+
+.ptl-outline .ptl-outline-tab.is-active {
+	background: var(--tl-color-muted-2);
+	color: var(--tl-color-text-0);
+	font-weight: 600;
+}
+
+.ptl-outline-feedback {
+	flex: 1 1 auto;
+}
+
+.ptl-outline-feedback__filters {
+	display: flex;
+	gap: 2px;
+}
+
+.ptl-outline .ptl-outline-feedback__filter {
+	height: 22px;
+	padding: 0 6px;
+	border: none;
+	border-radius: 6px;
+	background: none;
+	box-shadow: none;
+	color: var(--tl-color-text-3);
+	font: inherit;
+	font-size: 11px;
+	text-transform: capitalize;
+	cursor: pointer;
+}
+
+.ptl-outline .ptl-outline-feedback__filter.is-active {
+	background: var(--tl-color-muted-2);
+	color: var(--tl-color-text-0);
+}
+
+.ptl-outline-feedback-row {
+	padding: 6px 8px;
+	border-radius: 7px;
+}
+
+.ptl-outline-feedback-row.is-jumpable {
+	cursor: pointer;
+}
+
+.ptl-outline-feedback-row.is-jumpable:hover {
+	background: var(--tl-color-muted-2);
+}
+
+.ptl-outline-feedback-row__head {
+	display: flex;
+	gap: 6px;
+	color: var(--tl-color-text-0);
+}
+
+.ptl-outline-feedback-row__status {
+	flex: none;
+	color: var(--tl-color-selected);
+}
+
+.ptl-outline-feedback-row[data-status='resolved'] .ptl-outline-feedback-row__status {
+	color: var(--tl-color-success, #2f9e44);
+}
+
+.ptl-outline-feedback-row__text {
+	overflow-wrap: anywhere;
+}
+
+.ptl-outline-feedback-row__note {
+	margin: 4px 0 0 18px;
+	padding-left: 8px;
+	border-left: 2px solid var(--tl-color-divider);
+	color: var(--tl-color-text-1);
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+
+.ptl-outline-feedback-row__meta {
+	margin: 2px 0 0 18px;
+	font-size: 11px;
+	color: var(--tl-color-text-3);
+}

@@ -12,16 +12,20 @@ const MAX_WIDTH = 480
 export interface OutlinePanelProps {
 	/** Shown in the header and the collapsed pill, e.g. the file name. */
 	title: string
+	/** When given, the panel gets Layers/Feedback tabs and this fills the Feedback tab. */
+	feedback?: React.ReactNode
 }
 
 /**
  * Figma-style outline panel. Rendered in tldraw's MenuPanel slot, so it replaces the
  * top-left main and page menus; the main menu opens from the panel's leading button.
  */
-export function OutlinePanel({ title }: OutlinePanelProps) {
+export function OutlinePanel({ title, feedback }: OutlinePanelProps) {
 	const editor = useEditor()
 	const [state, update] = useOutlinePanelState(editor)
 	const [dragWidth, setDragWidth] = useState<number>()
+	const [tab, setTab] = useState<'layers' | 'feedback'>('layers')
+	const showFeedback = feedback !== undefined && feedback !== null && tab === 'feedback'
 	const panelRef = useRef<HTMLDivElement>(null)
 	const width = dragWidth ?? state.width
 
@@ -30,6 +34,7 @@ export function OutlinePanel({ title }: OutlinePanelProps) {
 	const [searchRequest, setSearchRequest] = useState(0)
 	const requestSearch = useCallback(() => {
 		update({ collapsed: false })
+		setTab('layers')
 		setSearchRequest((n) => n + 1)
 	}, [update])
 	useOutlineSearchHotkey(editor, requestSearch)
@@ -66,8 +71,29 @@ export function OutlinePanel({ title }: OutlinePanelProps) {
 					<Icon.Sidebar />
 				</IconButton>
 			</header>
-			<PagesSection />
-			<LayersSection searchRequest={searchRequest} />
+			{feedback && (
+				<div className="ptl-outline-tabs" role="tablist">
+					{(['layers', 'feedback'] as const).map((t) => (
+						<button
+							key={t}
+							role="tab"
+							aria-selected={t === tab}
+							className={`ptl-outline-tab ${t === tab ? 'is-active' : ''}`}
+							onClick={() => setTab(t)}
+						>
+							{t === 'layers' ? 'Outline' : 'Feedback'}
+						</button>
+					))}
+				</div>
+			)}
+			{showFeedback ? (
+				feedback
+			) : (
+				<>
+					<PagesSection />
+					<LayersSection searchRequest={searchRequest} />
+				</>
+			)}
 			<div
 				className="ptl-outline-resize"
 				onPointerDown={(e) => {
