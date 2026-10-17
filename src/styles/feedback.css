@@ -119,27 +119,8 @@
 	pointer-events: auto;
 }
 
-.ptl-feedback-badge-dot {
-	min-width: 22px;
-	height: 22px;
-	padding: 0 6px;
-	border-radius: 11px;
-	border: 2px solid var(--background-primary);
-	background: var(--ptl-feedback-accent);
-	color: white;
-	font-size: 11px;
-	font-weight: 700;
-	box-shadow: var(--shadow-s);
-	cursor: pointer;
-}
-
-.ptl-feedback-badge[data-status='resolved'] .ptl-feedback-badge-dot {
-	background: var(--text-faint);
-}
-
-.ptl-feedback-badge[data-detached='true'] .ptl-feedback-badge-dot {
-	border-style: dashed;
-	opacity: 0.7;
+.ptl-feedback-badge[data-detached='true'] .ptl-sketchy-badge {
+	opacity: 0.6;
 }
 
 .ptl-feedback-badge-card {
@@ -217,4 +198,65 @@
 	max-width: 48%;
 	max-height: 200px;
 	border: 1px solid var(--background-modifier-border);
+}
+
+/* Sketchy badge prototypes (gallery only for now) */
+.ptl-sketchy-badge {
+	position: relative;
+	width: 26px;
+	height: 26px;
+	padding: 0;
+	border: none;
+	background: none;
+	box-shadow: none;
+	cursor: pointer;
+	display: inline-grid;
+	place-items: center;
+}
+
+.ptl-sketchy-badge:hover {
+	background: none;
+}
+
+.ptl-sketchy-badge-art {
+	position: absolute;
+	inset: 2px;
+	width: 22px;
+	height: 22px;
+	overflow: visible;
+}
+
+.ptl-sketchy-fill {
+	fill: #1c7ed6;
+}
+
+.ptl-sketchy-ring {
+	fill: none;
+	stroke: #1e1e1e;
+	stroke-linecap: round;
+}
+
+.ptl-sketchy-badge[data-status='resolved'] .ptl-sketchy-fill {
+	fill: #6b6b6b;
+}
+
+.ptl-sketchy-badge-label {
+	position: relative;
+	color: white;
+	font-size: 11px;
+	font-weight: 700;
+	text-shadow: 0 0 2px rgba(0, 0, 0, 0.5);
+}
+
+.ptl-sketchy-row {
+	display: flex;
+	align-items: center;
+	gap: 16px;
+	padding: 12px 16px;
+}
+
+.ptl-sketchy-row-name {
+	width: 70px;
+	font-size: 12px;
+	color: var(--text-muted);
 }

@@ -54,6 +54,8 @@ const context = await createEsbuildObsidianContext({
 			TLDRAW_COMPONENT_LOGGING: `${!prod}`,
 			MARKDOWN_POST_PROCESSING_LOGGING: `${!prod}`,
 			TLDRAW_VERSION: `"${TLDRAW_VERSION}"`,
+			// Lets the feedback banner open a Claude Code session in this checkout.
+			FEEDBACK_REPO_PATH: JSON.stringify(path.join(import.meta.dirname, '..')),
 			// Workaround for import.meta in CommonJS builds
 			'import.meta': JSON.stringify({
 				env: {

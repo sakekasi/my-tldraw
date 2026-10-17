@@ -19,6 +19,7 @@ import {
 } from './feedback-tool'
 import { FeedbackOverlay } from './FeedbackOverlay'
 import { FeedbackSection } from './FeedbackSection'
+import { SketchyBadge, SketchyFilters, SketchyVariant } from './SketchyBadge'
 import { CaptureContext } from './snapshot'
 import { ATTACHMENT_FILES, FeedbackStore, MemoryFeedbackBackend } from './store'
 import { EditorRegistry } from './targets'
@@ -324,9 +325,50 @@ function SidebarStory() {
 	)
 }
 
+const SKETCHY_VARIANTS: { variant: SketchyVariant; name: string }[] = [
+	{ variant: 'crayon', name: 'Crayon' },
+	{ variant: 'pencil', name: 'Pencil' },
+	{ variant: 'blob', name: 'Ink blob' },
+]
+
+function SketchyBadgeStory() {
+	const bgs = ['var(--background-primary)', '#f5f1e8', '#1e1e1e']
+	return (
+		<div>
+			<SketchyFilters />
+			{bgs.map((bg) => (
+				<div key={bg} style={{ background: bg }}>
+					{SKETCHY_VARIANTS.map(({ variant, name }) => (
+						<div key={variant} className="ptl-sketchy-row">
+							<span className="ptl-sketchy-row-name" style={{ color: bg === '#1e1e1e' ? '#aaa' : undefined }}>
+								{name}
+							</span>
+							{[1, 2, 3, 12].map((n) => (
+								<SketchyBadge key={n} variant={variant} label={String(n)} seed={n * 7} />
+							))}
+							<SketchyBadge variant={variant} label="✓" seed={99} resolved />
+						</div>
+					))}
+				</div>
+			))}
+			<div className="ptl-sketchy-row" style={{ zoom: 3 }}>
+				{SKETCHY_VARIANTS.map(({ variant }) => (
+					<SketchyBadge key={variant} variant={variant} label="4" seed={28} />
+				))}
+			</div>
+		</div>
+	)
+}
+
 export default function FeedbackGallery() {
 	return (
 		<>
+			<GallerySection
+				title="Sketchy badges (prototype)"
+				description="Three hand-drawn takes on the comment badge, on light, paper and dark backgrounds. Crayon: SVG turbulence wobble + waxy grain. Pencil: rough.js-style jittered double ring with graphite grain. Ink blob: jittered paths, no filter (cheapest)."
+			>
+				<SketchyBadgeStory />
+			</GallerySection>
 			<GallerySection
 				title="Sidebar list"
 				description="The outline panel's Feedback section. Filter by open/resolved/all; resolved comments show Claude's note. Click a comment anchored on this canvas to pan to it; comments on other files or UI show where they live instead."

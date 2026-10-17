@@ -1,7 +1,9 @@
 import * as React from 'react'
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { Notice } from 'obsidian'
 import { BoxModel } from 'tldraw'
 import { beginCapture, CaptureContext, finishCapture, PendingCapture } from './snapshot'
+import { SketchyBadge, SketchyFilters, seedFromId } from './SketchyBadge'
 import { FeedbackStore } from './store'
 import { EditorRegistry, lassoBounds, pageBoxToScreen, rectToBox } from './targets'
 import { FeedbackComment } from './types'
@@ -92,10 +94,14 @@ export function FeedbackOverlay({ ctx, store, active, onActiveChange }: Feedback
 		reset()
 	}
 
-	const visibleComments = comments.filter((c) => showResolved || c.status === 'open')
+	// Open comments stay marked even outside feedback mode; resolved ones only show on request.
+	const visibleComments = comments.filter(
+		(c) => c.status === 'open' || (active && showResolved)
+	)
 
 	return (
 		<div className="ptl-feedback-root" ref={rootRef} data-active={active}>
+			<SketchyFilters />
 			{active && (
 				<div
 					className="ptl-feedback-surface"
@@ -118,8 +124,7 @@ export function FeedbackOverlay({ ctx, store, active, onActiveChange }: Feedback
 					onExit={() => onActiveChange(false)}
 				/>
 			)}
-			{active &&
-				!capturing &&
+			{!capturing &&
 				visibleComments.map((comment, i) => (
 					<FeedbackBadge key={comment.id} comment={comment} index={i + 1} registry={ctx.registry} />
 				))}
@@ -157,9 +162,26 @@ function FeedbackBanner({
 				/>
 				Show resolved
 			</label>
+			<button onClick={startClaude}>Start Claude</button>
 			<button onClick={onExit}>Done (Esc)</button>
 		</div>
 	)
+}
+
+// Claude's deep links refuse a prompt that starts with "/", so point at the command file instead.
+const CLAUDE_PROMPT =
+	'Follow .claude/commands/feedback.md: wait for my feedback comments and address them; spin off side chats to handle bigger aspects of comments.'
+
+/** Opens a new Claude Code session in the plugin's source checkout, prefilled with the triage prompt. */
+function startClaude() {
+	const repoPath = typeof FEEDBACK_REPO_PATH === 'undefined' ? '' : FEEDBACK_REPO_PATH
+	if (!repoPath) {
+		void navigator.clipboard.writeText(CLAUDE_PROMPT)
+		new Notice('Copied the feedback prompt. Paste it into a Claude Code session in the plugin repo.')
+		return
+	}
+	const params = new URLSearchParams({ q: CLAUDE_PROMPT, folder: repoPath })
+	window.open(`claude://code/new?${params}`)
 }
 
 function CommentPopover({
@@ -260,13 +282,14 @@ function FeedbackBadge({
 			style={{ left: placement.box.x + placement.box.w, top: placement.box.y }}
 			onPointerDown={(e) => e.stopPropagation()}
 		>
-			<button
-				className="ptl-feedback-badge-dot"
+			<SketchyBadge
+				variant="pencil"
+				seed={seedFromId(comment.id)}
+				resolved={comment.status === 'resolved'}
+				label={comment.status === 'resolved' ? '✓' : String(index)}
 				onClick={() => setOpen((o) => !o)}
 				title={comment.text}
-			>
-				{comment.status === 'resolved' ? '✓' : index}
-			</button>
+			/>
 			{open && (
 				<div className="ptl-feedback-badge-card">
 					<div className="ptl-feedback-badge-text">{comment.text}</div>
