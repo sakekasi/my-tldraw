@@ -180,7 +180,32 @@ describe('mcp handler', () => {
 			'list_comments',
 			'get_comment',
 			'resolve_comment',
+			'take_screenshot',
 		])
+	})
+
+	it('takes screenshots on demand', async () => {
+		const { store } = await makeStore()
+		const requests: unknown[] = []
+		const handle = createMcpHandler(store, '0', async (request) => {
+			requests.push(request)
+			return new Blob([new Uint8Array([1, 2, 3])])
+		})
+		const result = (await handle({
+			jsonrpc: '2.0',
+			id: 1,
+			method: 'tools/call',
+			params: { name: 'take_screenshot', arguments: { selector: '.x', region: { x: 1 } } },
+		})) as { result: { content: { type: string; data?: string }[] } }
+		expect(requests).toEqual([{ selector: '.x', region: undefined, padding: undefined }])
+		expect(result.result.content).toEqual([{ type: 'image', data: 'AQID', mimeType: 'image/png' }])
+		const unavailable = (await createMcpHandler(store)({
+			jsonrpc: '2.0',
+			id: 2,
+			method: 'tools/call',
+			params: { name: 'take_screenshot', arguments: {} },
+		})) as { result: { isError?: boolean } }
+		expect(unavailable.result.isError).toBe(true)
 	})
 
 	it('delivers pending comments once, then waits, then resolves', async () => {
@@ -227,7 +252,7 @@ describe('mcp handler', () => {
 		try {
 			const res = await post({ jsonrpc: '2.0', id: 1, method: 'tools/list' })
 			expect(res.status).toBe(200)
-			expect((await res.json()).result.tools).toHaveLength(4)
+			expect((await res.json()).result.tools).toHaveLength(5)
 			expect((await post({ jsonrpc: '2.0', method: 'notifications/initialized' })).status).toBe(202)
 			expect(
 				(await post({ jsonrpc: '2.0', id: 1, method: 'ping' }, { origin: 'https://evil.example' }))
