@@ -68,3 +68,26 @@ export async function exportShapesPng(editor: Editor, shapeIds: TLShapeId[]) {
 		return undefined
 	}
 }
+
+/** Captures the window now, optionally cropped to an element (by selector) or a screen box. */
+export async function captureOnDemand(
+	provider: ScreenshotProvider | undefined,
+	win: Window,
+	request: { selector?: string; region?: BoxModel; padding?: number }
+): Promise<Blob> {
+	if (!provider) throw new Error('Window capture is unavailable (no Electron webContents).')
+	const full = await provider.captureWindow()
+	if (!full) throw new Error('Window capture returned nothing.')
+	const box = request.selector ? selectorBox(win, request.selector) : request.region
+	if (!box) return full
+	const cropped = await cropPng(full, box, win, request.padding)
+	if (!cropped) throw new Error('Crop region is outside the window.')
+	return cropped
+}
+
+function selectorBox(win: Window, selector: string): BoxModel {
+	const element = win.document.querySelector(selector)
+	if (!element) throw new Error(`No element matches ${selector}`)
+	const { x, y, width, height } = element.getBoundingClientRect()
+	return { x, y, w: width, h: height }
+}

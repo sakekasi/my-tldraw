@@ -9,8 +9,8 @@ import { ConsoleCapture } from './console-capture'
 import { createFeedbackTool, FeedbackMode } from './feedback-tool'
 import { FeedbackOverlay } from './FeedbackOverlay'
 import { FeedbackSection } from './FeedbackSection'
-import { startMcpServer } from './mcp-server'
-import { electronScreenshotProvider } from './screenshot'
+import { ScreenshotRequest, startMcpServer } from './mcp-server'
+import { captureOnDemand, electronScreenshotProvider } from './screenshot'
 import { CaptureContext } from './snapshot'
 import { FeedbackStore, NodeFeedbackBackend } from './store'
 import { EditorRegistry } from './targets'
@@ -137,16 +137,19 @@ export class PluginFeedback {
 		const root = createRoot(container)
 		root.render(<OverlayHost ctx={ctx} store={store} mode={this.mode} />)
 
-		const server = await startMcpServer(store, config.port, this.plugin.manifest.version).catch(
-			(e: unknown) => {
-				const reason =
-					(e as { code?: string }).code === 'EADDRINUSE'
-						? `port ${config.port} is in use`
-						: String(e)
-				new Notice(`Feedback: couldn't start the MCP server (${reason}). Comments are still saved.`)
-				return undefined
-			}
-		)
+		const takeScreenshot = (request: ScreenshotRequest) =>
+			captureOnDemand(ctx.screenshots, window, request)
+		const server = await startMcpServer(
+			store,
+			config.port,
+			this.plugin.manifest.version,
+			takeScreenshot
+		).catch((e: unknown) => {
+			const reason =
+				(e as { code?: string }).code === 'EADDRINUSE' ? `port ${config.port} is in use` : String(e)
+			new Notice(`Feedback: couldn't start the MCP server (${reason}). Comments are still saved.`)
+			return undefined
+		})
 
 		this.#running = { config, store, server, root, container }
 		this.#storeListeners.forEach((listener) => listener())

@@ -3,6 +3,17 @@ import { summarizeComment } from './comment-log'
 import { ATTACHMENT_FILES, FeedbackStore } from './store'
 import { FeedbackComment } from './types'
 
+export interface ScreenshotRequest {
+	/** CSS selector; crops to the first matching element's bounding box. */
+	selector?: string
+	/** Screen-space box in CSS pixels. */
+	region?: { x: number; y: number; w: number; h: number }
+	padding?: number
+}
+
+/** Captures the running app as PNG. Throws (with a readable message) when it can't. */
+export type TakeScreenshot = (request: ScreenshotRequest) => Promise<Blob>
+
 /**
  * A minimal MCP server (JSON-RPC over Streamable HTTP, JSON responses only, no SSE) exposing the
  * feedback log to Claude Code:
@@ -72,9 +83,42 @@ const TOOLS = [
 			required: ['id', 'note'],
 		},
 	},
+	{
+		name: 'take_screenshot',
+		description:
+			'Capture the running Obsidian window right now (Electron capturePage, real pixels), e.g. to check a fix ' +
+			'after the plugin reloads. Optionally crop to a CSS selector or a screen-space region (CSS pixels).',
+		inputSchema: {
+			type: 'object',
+			properties: {
+				selector: {
+					type: 'string',
+					description: 'Crop to the first element matching this selector.',
+				},
+				region: {
+					type: 'object',
+					properties: {
+						x: { type: 'number' },
+						y: { type: 'number' },
+						w: { type: 'number' },
+						h: { type: 'number' },
+					},
+					required: ['x', 'y', 'w', 'h'],
+				},
+				padding: {
+					type: 'number',
+					description: 'Padding around the crop in CSS pixels (default 24).',
+				},
+			},
+		},
+	},
 ]
 
-export function createMcpHandler(store: FeedbackStore, serverVersion = '0.0.0') {
+export function createMcpHandler(
+	store: FeedbackStore,
+	serverVersion = '0.0.0',
+	takeScreenshot?: TakeScreenshot
+) {
 	// Comments already handed out by wait_for_comment during this server's lifetime.
 	const delivered = new Set<string>()
 
@@ -113,6 +157,17 @@ export function createMcpHandler(store: FeedbackStore, serverVersion = '0.0.0') 
 		return commentResult(comment)
 	}
 
+	async function screenshot(args: Record<string, unknown>): Promise<ToolResult> {
+		if (!takeScreenshot) return error('Screenshots are not available in this environment.')
+		const blob = await takeScreenshot({
+			selector: typeof args.selector === 'string' ? args.selector : undefined,
+			region: isRegion(args.region) ? args.region : undefined,
+			padding: typeof args.padding === 'number' ? args.padding : undefined,
+		})
+		const data = new Uint8Array(await blob.arrayBuffer())
+		return { content: [{ type: 'image', data: toBase64(data), mimeType: 'image/png' }] }
+	}
+
 	async function callTool(
 		name: string,
 		args: Record<string, unknown>,
@@ -135,6 +190,7 @@ export function createMcpHandler(store: FeedbackStore, serverVersion = '0.0.0') 
 			if (!resolved) return error(`No comment with id ${String(args.id)}`)
 			return text(`Resolved ${resolved.id}.`)
 		}
+		if (name === 'take_screenshot') return screenshot(args)
 		return error(`Unknown tool ${name}`)
 	}
 
@@ -183,6 +239,12 @@ function error(value: string): ToolResult {
 	return { content: [{ type: 'text', text: value }], isError: true }
 }
 
+function isRegion(value: unknown): value is NonNullable<ScreenshotRequest['region']> {
+	if (!value || typeof value !== 'object') return false
+	const box = value as Record<string, unknown>
+	return ['x', 'y', 'w', 'h'].every((key) => typeof box[key] === 'number')
+}
+
 function toBase64(data: Uint8Array) {
 	if (typeof Buffer !== 'undefined') return Buffer.from(data).toString('base64')
 	return btoa(Array.from(data, (byte) => String.fromCharCode(byte)).join(''))
@@ -198,10 +260,15 @@ function readBody(req: IncomingMessage) {
 }
 
 /** Starts the HTTP server on 127.0.0.1 only. Desktop only (uses Node's http). */
-export function startMcpServer(store: FeedbackStore, port: number, serverVersion?: string) {
+export function startMcpServer(
+	store: FeedbackStore,
+	port: number,
+	serverVersion?: string,
+	takeScreenshot?: TakeScreenshot
+) {
 	// eslint-disable-next-line @typescript-eslint/no-require-imports
 	const http = require('http') as typeof import('http')
-	const handle = createMcpHandler(store, serverVersion)
+	const handle = createMcpHandler(store, serverVersion, takeScreenshot)
 
 	const server: Server = http.createServer(async (req: IncomingMessage, res: ServerResponse) => {
 		if (req.url?.split('?')[0] !== '/mcp') {
