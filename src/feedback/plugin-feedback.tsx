@@ -8,6 +8,7 @@ import { FEEDBACK_DEFAULTS } from 'src/obsidian/TldrawSettingsTab'
 import { ConsoleCapture } from './console-capture'
 import { createFeedbackTool, FeedbackMode } from './feedback-tool'
 import { FeedbackOverlay } from './FeedbackOverlay'
+import { FeedbackSection } from './FeedbackSection'
 import { startMcpServer } from './mcp-server'
 import { electronScreenshotProvider } from './screenshot'
 import { CaptureContext } from './snapshot'
@@ -41,6 +42,7 @@ export class PluginFeedback {
 	readonly tool = createFeedbackTool(this.mode)
 	readonly #console = new ConsoleCapture()
 	#running?: Running
+	readonly #storeListeners = new Set<() => void>()
 	#timer?: number
 	#queue = Promise.resolve()
 
@@ -58,6 +60,18 @@ export class PluginFeedback {
 		if (immediate) return this.#enqueue()
 		this.#timer = window.setTimeout(() => void this.#enqueue(), RESTART_DELAY_MS)
 		return this.#queue
+	}
+
+	/** The comment log while feedback is running, for the outline panel's Feedback section. */
+	get store() {
+		return this.#running?.store
+	}
+
+	subscribeStore(listener: () => void) {
+		this.#storeListeners.add(listener)
+		return () => {
+			this.#storeListeners.delete(listener)
+		}
 	}
 
 	toggle() {
@@ -135,12 +149,14 @@ export class PluginFeedback {
 		)
 
 		this.#running = { config, store, server, root, container }
+		this.#storeListeners.forEach((listener) => listener())
 	}
 
 	async #stop() {
 		const running = this.#running
 		if (!running) return
 		this.#running = undefined
+		this.#storeListeners.forEach((listener) => listener())
 		this.mode.set(false)
 		this.#console.dispose()
 		running.root.unmount()
@@ -152,6 +168,22 @@ export class PluginFeedback {
 			running.server.closeAllConnections()
 		})
 	}
+}
+
+/** The outline panel's Feedback section, shown only while feedback is running. */
+export function PluginFeedbackSection({
+	feedback,
+	filePath,
+}: {
+	feedback: PluginFeedback
+	filePath?: string
+}) {
+	const store = useSyncExternalStore(
+		(cb) => feedback.subscribeStore(cb),
+		() => feedback.store
+	)
+	if (!store) return null
+	return <FeedbackSection store={store} filePath={filePath} />
 }
 
 function OverlayHost({

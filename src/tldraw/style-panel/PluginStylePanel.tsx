@@ -14,12 +14,16 @@ import {
 	StylePanelSplinePicker,
 	StylePanelTextAlignPicker,
 	TLUiStylePanelProps,
+	useEditor,
+	useRelevantStyles,
+	useValue,
 } from 'tldraw'
+import { FEEDBACK_TOOL_ID } from '../../feedback/feedback-tool'
 import { ArrangeSections } from '../arrange/ArrangeSection'
 import { LabelledSection } from './LabelledSection'
 
 /**
- * tldraw's style panel with a small-caps heading over every section, and Figma's align and
+ * tldraw's style panel with a heading over every section, and Figma's align and
  * arrange controls at the bottom.
  *
  * We compose the panel from tldraw's exported pickers rather than rendering
@@ -56,8 +60,16 @@ function PluginStylePanelContent() {
 }
 
 export function PluginStylePanel(props: TLUiStylePanelProps) {
+	const editor = useEditor()
+	const relevantStyles = useRelevantStyles()
+	const isFeedback = useValue('isFeedbackTool', () => editor.isIn(FEEDBACK_TOOL_ID), [editor])
+	// Keep showing the panel as it was before feedback mode, so it can be commented on.
+	const lastStyles = React.useRef(relevantStyles)
+	if (!isFeedback) lastStyles.current = relevantStyles
+	const styles = props.styles !== undefined ? props.styles : lastStyles.current
+
 	return (
-		<DefaultStylePanel {...props}>
+		<DefaultStylePanel {...props} styles={styles}>
 			<PluginStylePanelContent />
 		</DefaultStylePanel>
 	)

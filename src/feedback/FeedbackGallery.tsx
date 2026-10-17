@@ -1,12 +1,14 @@
 import * as React from 'react'
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react'
 import 'src/styles/feedback.css'
+import 'src/styles/outline-panel.css'
 import 'src/styles/tldraw-theme-overrides.css'
 import { createShapeId, Editor, TLComponents, Tldraw, toRichText } from 'tldraw'
 import { GallerySection } from '../../gallery/registry'
 import { useGalleryTheme } from '../../gallery/use-gallery-theme'
 import { feedbackCommentIcon } from '../assets/data-icons'
 import { TLDRAW_LICENSE_KEY } from '../tldraw/license'
+import { OutlinePanel } from '../tldraw/outline/OutlinePanel'
 import { ConsoleCapture } from './console-capture'
 import {
 	createFeedbackTool,
@@ -16,6 +18,7 @@ import {
 	feedbackToolOverrides,
 } from './feedback-tool'
 import { FeedbackOverlay } from './FeedbackOverlay'
+import { FeedbackSection } from './FeedbackSection'
 import { CaptureContext } from './snapshot'
 import { ATTACHMENT_FILES, FeedbackStore, MemoryFeedbackBackend } from './store'
 import { EditorRegistry } from './targets'
@@ -207,13 +210,135 @@ function FeedbackStory() {
 	)
 }
 
+function emptySnapshot(): FeedbackComment['snapshot'] {
+	const box = { x: 0, y: 0, w: 0, h: 0 }
+	return {
+		lasso: [],
+		screenBounds: box,
+		viewport: { width: 0, height: 0, devicePixelRatio: 1 },
+		theme: 'light',
+		console: [],
+	}
+}
+
+async function seedComments(store: FeedbackStore, editor: Editor) {
+	const ago = (minutes: number) => new Date(Date.now() - minutes * 60_000)
+	const canvas = (label: string, filePath = 'figures.md') => {
+		const id = createShapeId(label.toLowerCase())
+		return {
+			kind: 'canvas' as const,
+			filePath,
+			pageId: editor.getCurrentPageId(),
+			shapeIds: [id],
+			pageBounds: editor.getShapePageBounds(id) ?? { x: 0, y: 0, w: 100, h: 100 },
+		}
+	}
+	const comments: [string, FeedbackComment['anchor'], number, string?][] = [
+		[
+			'Parse box label is too small to read',
+			canvas('Parse'),
+			300,
+			'Bumped default label size to m for geo shapes.',
+		],
+		[
+			'Arrow between Layout and Render overlaps the box edge',
+			canvas('Layout'),
+			120,
+			'Arrows now bind with a 4px gap.',
+		],
+		[
+			'Export button should be disabled while exporting',
+			{
+				kind: 'ui',
+				selector: '[data-testid=fake-export-button]',
+				componentName: 'ExportButton',
+				screenBounds: { x: 0, y: 0, w: 0, h: 0 },
+			},
+			90,
+			'Added a pending state; the button disables until the file is written.',
+		],
+		[
+			'Same issue on the other diagram',
+			canvas('Parse', 'other.md'),
+			60,
+			'Fixed by the same change.',
+		],
+		['Render box color clashes in dark mode', canvas('Render'), 5],
+	]
+	// Sequential, so the log keeps the given order.
+	await comments.reduce(async (prev, [text, anchor, minutes, note]) => {
+		await prev
+		const id = `gallery-${text.length}-${minutes}`
+		await store.add({
+			id,
+			createdAt: ago(minutes).toISOString(),
+			text,
+			anchor,
+			snapshot: emptySnapshot(),
+			status: 'open',
+		})
+		if (note) await store.resolve(id, note, ago(minutes - 2))
+	}, Promise.resolve())
+}
+
+function SidebarStory() {
+	const theme = useGalleryTheme()
+	const [editor, setEditor] = useState<Editor>()
+	const store = useMemo(() => new FeedbackStore(new MemoryFeedbackBackend()), [])
+	const components = useMemo<TLComponents>(
+		() => ({
+			MenuPanel: () => (
+				<OutlinePanel
+					title="figures"
+					feedback={<FeedbackSection store={store} filePath="figures.md" />}
+				/>
+			),
+		}),
+		[store]
+	)
+	useEffect(() => {
+		editor?.user.updateUserPreferences({ colorScheme: theme })
+	}, [editor, theme])
+	return (
+		<div style={{ height: 560 }}>
+			<Tldraw
+				licenseKey={TLDRAW_LICENSE_KEY}
+				autoFocus={false}
+				components={components}
+				onMount={(mounted) => {
+					mounted.run(
+						() => {
+							seed(mounted)
+							mounted.updateDocumentSettings({
+								meta: { outlinePanel: { collapsed: false, width: 280 } },
+							})
+						},
+						{ history: 'ignore' }
+					)
+					mounted.zoomToFit({ animation: { duration: 0 } })
+					void seedComments(store, mounted)
+					setEditor(mounted)
+				}}
+			/>
+		</div>
+	)
+}
+
 export default function FeedbackGallery() {
 	return (
-		<GallerySection
-			title="Overlay"
-			description="Pick the speech-bubble tool at the end of the toolbar (or Shift+/), then drag to circle shapes on the canvas or UI in the fake toolbar, or click a single button. Type a comment and send it. The log below shows exactly what's stored and served to Claude; “Resolve as Claude” simulates resolve_comment. Badges follow the shapes as you pan. In Obsidian, screenshots come from Electron's window capture; here only canvas marks get an image."
-		>
-			<FeedbackStory />
-		</GallerySection>
+		<>
+			<GallerySection
+				title="Sidebar list"
+				description="The outline panel's Feedback section. Filter by open/resolved/all; resolved comments show Claude's note. Click a comment anchored on this canvas to pan to it; comments on other files or UI show where they live instead."
+			>
+				<SidebarStory />
+			</GallerySection>
+			<GallerySection
+				title="Overlay"
+				description="Pick the speech-bubble tool at the end of the toolbar (or Shift+/), then drag to circle shapes on the canvas or UI in the fake toolbar, or click a single button. Type a comment and send it. The log below shows exactly what's stored and served to Claude; “Resolve as Claude” simulates resolve_comment. Badges follow the shapes as you pan. In Obsidian, screenshots come from Electron's window capture; here only canvas marks get an image."
+			>
+				<FeedbackStory />
+			</GallerySection>
+		</>
 	)
 }

@@ -2,7 +2,7 @@ import * as React from 'react'
 import { StylePanelSection } from 'tldraw'
 
 /**
- * A style panel section under a small-caps heading.
+ * A style panel section under a heading.
  *
  * The heading is a *sibling* of the section, not a child, so that tldraw's own layout rules
  * still work: it hides `:empty` sections and draws a divider under all but the last non-empty

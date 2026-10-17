@@ -4,6 +4,7 @@ import { useEffect, useMemo } from 'react'
 import { createRoot } from 'react-dom/client'
 import { feedbackCommentIcon, lockZoomIcon, sizeExtraSmallIcon, tidyUpIcon } from 'src/assets/data-icons'
 import { TldrawInObsidianPluginProvider } from 'src/contexts/plugin'
+import { PluginFeedbackSection } from 'src/feedback/plugin-feedback'
 import { FEEDBACK_ICON, FeedbackToolbar, feedbackToolOverrides } from 'src/feedback/feedback-tool'
 import { useClickAwayListener } from 'src/hooks/useClickAwayListener'
 import { useTldrawAppEffects } from 'src/hooks/useTldrawAppHook'
@@ -382,7 +383,16 @@ const TldrawApp = ({
 			const OtherInFront = otherComponents?.InFrontOfTheCanvas
 			const title = fileTitle(filePath)
 			// The outline panel replaces tldraw's top-left main menu + page menu.
-			const MenuPanel = () => <OutlinePanel title={title} />
+			const MenuPanel = () => (
+				<OutlinePanel
+					title={title}
+					feedback={
+						plugin.feedback.enabled ? (
+							<PluginFeedbackSection feedback={plugin.feedback} filePath={filePath} />
+						) : undefined
+					}
+				/>
+			)
 			// Views pass their own InFrontOfTheCanvas, so render the link layer alongside it.
 			const InFrontOfTheCanvas = () => (
 				<>

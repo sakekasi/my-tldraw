@@ -191,6 +191,25 @@ function CommentPopover({
 		}
 	}
 
+	// Obsidian's hotkey handler swallows ⌘↩ before React's listener runs, so catch it first.
+	const textareaRef = useRef<HTMLTextAreaElement>(null)
+	const submitRef = useRef(submit)
+	submitRef.current = submit
+	useEffect(() => {
+		const textarea = textareaRef.current
+		if (!textarea) return
+		const win = textarea.ownerDocument.defaultView ?? window
+		const onKey = (e: KeyboardEvent) => {
+			if (e.target !== textarea) return
+			if (e.key !== 'Enter' || !(e.metaKey || e.ctrlKey)) return
+			e.preventDefault()
+			e.stopPropagation()
+			void submitRef.current()
+		}
+		win.addEventListener('keydown', onKey, true)
+		return () => win.removeEventListener('keydown', onKey, true)
+	}, [])
+
 	return (
 		<div
 			className="ptl-feedback-popover"
@@ -199,13 +218,13 @@ function CommentPopover({
 		>
 			<div className="ptl-feedback-popover-target">{target}</div>
 			<textarea
+				ref={textareaRef}
 				autoFocus
 				value={text}
 				placeholder="What should change?"
 				onChange={(e) => setText(e.currentTarget.value)}
 				onKeyDown={(e) => {
 					e.stopPropagation()
-					if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) void submit()
 					if (e.key === 'Escape') onCancel()
 				}}
 			/>
