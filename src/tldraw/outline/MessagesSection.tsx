@@ -29,7 +29,8 @@ function shapesUsingAsset(editor: Editor, assetSrc: string): TLShape[] {
 	const assetIds = new Set(
 		editor
 			.getAssets()
-			.filter((a) => a.props.src === assetSrc)
+			// Stored srcs may carry tldraw's `asset:` prefix, e.g. `asset:obsidian.blockref.<id>`.
+			.filter((a) => a.props.src === assetSrc || a.props.src?.endsWith(`:${assetSrc}`))
 			.map((a) => a.id)
 	)
 	if (assetIds.size === 0) return []
