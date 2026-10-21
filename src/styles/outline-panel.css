@@ -175,6 +175,10 @@
 }
 
 .ptl-outline-message > .ptl-outline-icon {
+.ptl-outline-message.is-clickable {
+	cursor: pointer;
+}
+
 	flex: none;
 	margin-top: 2px;
 	color: var(--tl-color-warning, #f59f00);
