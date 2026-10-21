@@ -17,6 +17,8 @@ import { getViewport } from 'src/utils/viewport-storage'
 import { intercept, Interceptor, MethodKeys } from '../utils/decorators/methods'
 import { exitFullscreen, isInFullscreenTarget, toggleFullscreen } from './fullscreen'
 import TldrawAssetsModal from './modal/TldrawAssetsModal'
+import { createOutlineMessagesSource } from './plugin/outline-messages'
+import { OutlineMessagesSource } from 'src/tldraw/outline/MessagesSection'
 
 export interface DataUpdate {
 	getData(): string
@@ -53,6 +55,7 @@ export abstract class BaseTldrawFileView<View extends FileView = FileView> {
 
 	messagesEl?: HTMLElement
 	onMessagesClick?: (evt: MouseEvent) => void
+	#outlineMessages?: OutlineMessagesSource
 
 	constructor(public fileView: View) {
 		this.fileView.onload = this.onload.bind(this)
@@ -160,12 +163,14 @@ export abstract class BaseTldrawFileView<View extends FileView = FileView> {
 			messages: storeInstance.messages,
 		})
 
-		this.onMessagesClick = (evt) => {
-			registration.onMessagesClicked(evt)
-		}
+		// The messages live in the outline panel; the header button reveals them there.
+		const outlineMessages = createOutlineMessagesSource(this.plugin, storeInstance.messages)
+		this.#outlineMessages = outlineMessages
+		this.onMessagesClick = () => outlineMessages.reveal()
 
 		this.registerOnUnloadFile(() => {
 			this.onMessagesClick = undefined
+			this.#outlineMessages = undefined
 			registration.unregister()
 		})
 
@@ -291,6 +296,7 @@ export abstract class BaseTldrawFileView<View extends FileView = FileView> {
 			app: this.getTldrawOptions(),
 			store,
 			filePath: this.fileView.file?.path,
+			messages: this.#outlineMessages,
 		})
 	}
 

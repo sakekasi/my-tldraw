@@ -7,7 +7,6 @@ export interface DocumentMessagesButton {
 	key: string
 	actionEl: HTMLElement
 	messages: MainDataMessages
-	onClicked?: (evt: MouseEvent) => void
 }
 
 export interface AssetEntry {
@@ -33,7 +32,7 @@ export default class TldrawInObsidianPluginInstance {
 		key,
 		messages,
 		actionEl,
-	}: Omit<DocumentMessagesButton, 'onClicked'>) {
+	}: DocumentMessagesButton) {
 		const dmb = {
 			key,
 			messages,
@@ -42,7 +41,6 @@ export default class TldrawInObsidianPluginInstance {
 		const store = this.stores.documentMessages
 		store.add(dmb)
 		return {
-			onMessagesClicked: (evt: MouseEvent) => dmb.onClicked?.(evt),
 			unregister: () => store.remove(dmb),
 		}
 	}

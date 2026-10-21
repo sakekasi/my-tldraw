@@ -20,6 +20,7 @@ import { createLinkLayer } from 'src/tldraw/links/LinkLayer'
 import { createPdfCropSync } from 'src/tldraw/pdf/PdfCropSync'
 import { LabelColorSync } from 'src/tldraw/styles/LabelColorSync'
 import { OutlinePanel } from 'src/tldraw/outline/OutlinePanel'
+import { OutlineMessagesSource } from 'src/tldraw/outline/MessagesSection'
 import { getShapeVisibility } from 'src/tldraw/outline/visibility'
 import { createPdfDropHandler } from 'src/tldraw/pdf/PdfDropHandler'
 import { exitFullscreen, useIsInFullscreenTarget } from 'src/obsidian/fullscreen'
@@ -149,6 +150,8 @@ export type TldrawAppProps = {
 	 * The vault-relative file path, used for persisting per-document state like camera viewport.
 	 */
 	filePath?: string
+	/** Document messages shown in the outline panel. */
+	messages?: OutlineMessagesSource
 }
 
 // https://github.com/tldraw/tldraw/blob/58890dcfce698802f745253ca42584731d126cc3/apps/examples/src/examples/custom-main-menu/CustomMainMenuExample.tsx
@@ -355,6 +358,7 @@ const TldrawApp = ({
 	},
 	targetDocument: _ownerDocument,
 	filePath,
+	messages,
 }: TldrawAppProps) => {
 	const assetUrls = React.useRef({
 		fonts: plugin.getFontOverrides(),
@@ -386,6 +390,7 @@ const TldrawApp = ({
 			const MenuPanel = () => (
 				<OutlinePanel
 					title={title}
+					messages={messages}
 					feedback={
 						plugin.feedback.enabled ? (
 							<PluginFeedbackSection feedback={plugin.feedback} filePath={filePath} />
@@ -616,6 +621,7 @@ export const createRootAndRenderTldrawApp = (
 		app?: TldrawAppOptions
 		store?: TldrawAppStoreProps
 		filePath?: string
+		messages?: OutlineMessagesSource
 	} = {}
 ) => {
 	const root = createRoot(node)
@@ -627,6 +633,7 @@ export const createRootAndRenderTldrawApp = (
 				options={options.app ?? {}}
 				targetDocument={node.ownerDocument}
 				filePath={options.filePath}
+				messages={options.messages}
 			/>
 		</TldrawInObsidianPluginProvider>
 	)

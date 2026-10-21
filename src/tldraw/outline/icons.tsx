@@ -67,6 +67,16 @@ export const Icon = {
 			<path d="M5.5 3v10" />
 		</Svg>
 	),
+	Close: () => (
+		<Svg>
+			<path d="m4.5 4.5 7 7M11.5 4.5l-7 7" />
+		</Svg>
+	),
+	Warning: () => (
+		<Svg>
+			<path d="M8 2.5 14 13H2L8 2.5ZM8 6.5v3M8 11.25v.01" />
+		</Svg>
+	),
 	CollapseAll: () => (
 		<Svg>
 			<path d="M2 4h7M2 8h7M2 12h7M11.5 10.5 13 12l1.5-1.5M11.5 5.5 13 4l1.5 1.5" />

@@ -4,6 +4,7 @@ import { createShapeId, Editor, IndexKey, TLComponents, Tldraw, TLShapeId } from
 import { GallerySection } from '../../../gallery/registry'
 import { useGalleryTheme } from '../../../gallery/use-gallery-theme'
 import { TLDRAW_LICENSE_KEY } from '../license'
+import { OutlineMessage, OutlineMessagesSource } from './MessagesSection'
 import { OutlinePanel } from './OutlinePanel'
 import { getShapeVisibility } from './visibility'
 import 'src/styles/outline-panel.css'
@@ -153,23 +154,84 @@ function seedStress(editor: Editor) {
 	})
 }
 
+const SAMPLE_MESSAGES = [
+	{ title: '^asset-figure-3', detail: 'Block links to unknown file: "figures/pipeline-v3.png".', goTo: true },
+	{ title: '^asset-a81f2c', detail: 'Asset block reference was not found.', goTo: false },
+	{ title: '^asset-hero', detail: 'Error loading asset from "attachments/hero.mp4" in block.', goTo: true },
+	{ title: '^asset-notes', detail: 'Block does not reference a link.', goTo: true },
+]
+
+/** An in-memory stand-in for a document's block reference errors. */
+function createSampleMessages(count: number): OutlineMessagesSource & { reveal(): void; reset(): void } {
+	const listeners = new Set<() => void>()
+	const revealListeners = new Set<() => void>()
+	let all: OutlineMessage[] = []
+	const emit = () => listeners.forEach((l) => l())
+	const dismiss = (key: string) => {
+		all = all.filter((m) => m.key !== key)
+		emit()
+	}
+	const reset = () => {
+		all = SAMPLE_MESSAGES.slice(0, count).map((m) => ({
+			key: m.title,
+			title: m.title,
+			detail: m.detail,
+			onGoTo: m.goTo ? () => console.log('go to block', m.title) : undefined,
+			onDismiss: () => dismiss(m.title),
+		}))
+		emit()
+	}
+	reset()
+	return {
+		getAll: () => all,
+		subscribe: (l) => (listeners.add(l), () => listeners.delete(l)),
+		dismissAll: () => ((all = []), emit()),
+		onRevealRequest: (l) => (revealListeners.add(l), () => revealListeners.delete(l)),
+		reveal: () => revealListeners.forEach((l) => l()),
+		reset,
+	}
+}
+
+function MessagesStory({ count, startExpanded }: { count: number; startExpanded: boolean }) {
+	const messages = useMemo(() => createSampleMessages(count), [count])
+	const count$ = React.useSyncExternalStore(messages.subscribe, () => messages.getAll().length)
+	return (
+		<>
+			<div style={{ display: 'flex', gap: 8, marginBottom: 8, alignItems: 'center' }}>
+				<button onClick={() => messages.reveal()}>View messages ({count$ || '–'})</button>
+				<button onClick={() => messages.reset()}>Reset</button>
+				<span style={{ opacity: 0.6 }}>Stands in for the view-header button.</span>
+			</div>
+			<PanelStory
+				seed={seedFigures}
+				fileTitle="literature"
+				startExpanded={startExpanded}
+				height={520}
+				messages={messages}
+			/>
+		</>
+	)
+}
+
 function PanelStory({
 	seed,
 	fileTitle,
 	startExpanded,
 	height = 640,
+	messages,
 }: {
 	seed: (editor: Editor) => void
 	fileTitle: string
 	startExpanded: boolean
 	height?: number
+	messages?: OutlineMessagesSource
 }) {
 	const theme = useGalleryTheme()
 	const [editor, setEditor] = useState<Editor | null>(null)
 
 	const components = useMemo<TLComponents>(
-		() => ({ MenuPanel: () => <OutlinePanel title={fileTitle} /> }),
-		[fileTitle]
+		() => ({ MenuPanel: () => <OutlinePanel title={fileTitle} messages={messages} /> }),
+		[fileTitle, messages]
 	)
 
 	useEffect(() => {
@@ -214,6 +276,18 @@ function PanelStory({
 export default function OutlinePanelGallery() {
 	return (
 		<>
+			<GallerySection
+				title="Asset block reference messages"
+				description="Broken asset block references for the file, shown as a Messages section between Pages and Layers. Hidden when there are none. The button above stands in for the view-header messages button: it expands the panel and flashes the section."
+			>
+				<MessagesStory count={1} startExpanded />
+			</GallerySection>
+			<GallerySection
+				title="Messages: several, from collapsed"
+				description="Four errors with Dismiss all. Starts collapsed; press View messages to reveal."
+			>
+				<MessagesStory count={4} startExpanded={false} />
+			</GallerySection>
 			<GallerySection
 				title="Figures file"
 				description="Frames with groups, lines and text, plus a named ellipse, a hidden shape and a locked shape. Try: click / cmd-click / shift-click rows, arrow keys, space to rename, right-click, drag rows into frames and groups, the eye and lock toggles, search, collapse all, and selecting on the canvas."
