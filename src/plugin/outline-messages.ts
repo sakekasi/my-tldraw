@@ -2,6 +2,7 @@ import { TFile } from 'obsidian'
 import { Notifier } from 'src/lib/notifier'
 import TldrawPlugin from 'src/plugin/TldrawPlugin'
 import { navigateToBlockCache } from 'src/plugin/file/navigate'
+import { BlockRefAssetId } from 'src/plugin/assets/asset-store'
 import { OutlineMessage, OutlineMessagesSource } from 'src/tldraw/outline/MessagesSection'
 import { DocumentMessage } from './stores/TLDataDocumentMessages'
 import { MainDataMessages } from './stores/TLDataDocumentStoreManager'
@@ -33,6 +34,7 @@ function toOutlineMessage(
 		key: blockId ?? `message-${index}`,
 		title: blockId ? `^${blockId}` : 'Block reference',
 		detail: asset ? assetDetail(asset) : 'Unknown block reference error.',
+		assetSrc: blockId ? (`obsidian.blockref.${blockId}` satisfies BlockRefAssetId) : undefined,
 		onGoTo: item ? () => void navigateToBlockCache(plugin, tFile, item) : undefined,
 		onDismiss: () => message.dismiss(),
 	}
