@@ -1,9 +1,10 @@
 import * as React from 'react'
-import { useCallback, useLayoutEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { TLPageId, useEditor, useTldrawUiComponents, useValue } from 'tldraw'
 import { IconButton, RenameInput } from './controls'
 import { Icon } from './icons'
 import { LayersSection } from './LayersSection'
+import { MessagesSection, OutlineMessagesSource } from './MessagesSection'
 import { useOutlinePanelState, useOutlineSearchHotkey } from './use-outline'
 
 const MIN_WIDTH = 200
@@ -14,13 +15,15 @@ export interface OutlinePanelProps {
 	title: string
 	/** When given, the panel gets Layers/Feedback tabs and this fills the Feedback tab. */
 	feedback?: React.ReactNode
+	/** Document messages (e.g. broken asset block references) shown above the layers. */
+	messages?: OutlineMessagesSource
 }
 
 /**
  * Figma-style outline panel. Rendered in tldraw's MenuPanel slot, so it replaces the
  * top-left main and page menus; the main menu opens from the panel's leading button.
  */
-export function OutlinePanel({ title, feedback }: OutlinePanelProps) {
+export function OutlinePanel({ title, feedback, messages }: OutlinePanelProps) {
 	const editor = useEditor()
 	const [state, update] = useOutlinePanelState(editor)
 	const [dragWidth, setDragWidth] = useState<number>()
@@ -38,6 +41,17 @@ export function OutlinePanel({ title, feedback }: OutlinePanelProps) {
 		setSearchRequest((n) => n + 1)
 	}, [update])
 	useOutlineSearchHotkey(editor, requestSearch)
+
+	// The view-header messages button expands the panel and flashes the messages section.
+	const [revealRequest, setRevealRequest] = useState(0)
+	useEffect(() => {
+		if (!messages) return
+		return messages.onRevealRequest(() => {
+			update({ collapsed: false })
+			setTab('layers')
+			setRevealRequest((n) => n + 1)
+		})
+	}, [messages, update])
 
 	// The open panel is absolutely positioned, so tldraw's helper buttons ("Back to content") in the
 	// same zone can't flow around it. Publish its width so CSS can push them clear.
@@ -91,6 +105,7 @@ export function OutlinePanel({ title, feedback }: OutlinePanelProps) {
 			) : (
 				<>
 					<PagesSection />
+					{messages && <MessagesSection source={messages} revealRequest={revealRequest} />}
 					<LayersSection searchRequest={searchRequest} />
 				</>
 			)}

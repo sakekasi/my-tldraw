@@ -132,6 +132,89 @@
 	max-height: 140px;
 }
 
+/* ---------- messages ---------- */
+
+.ptl-outline-messages {
+	flex: none;
+	border-bottom: 1px solid var(--tl-color-divider);
+}
+
+.ptl-outline-messages .ptl-outline-list {
+	max-height: 200px;
+}
+
+.ptl-outline-messages.is-revealed {
+	animation: ptl-outline-reveal 900ms ease-out;
+}
+
+@keyframes ptl-outline-reveal {
+	from {
+		background: color-mix(in srgb, var(--tl-color-selected) 18%, transparent);
+	}
+}
+
+.ptl-outline-messages__count {
+	margin-left: 4px;
+	padding: 0 6px;
+	border-radius: 8px;
+	background: var(--tl-color-warning, #f59f00);
+	color: white;
+	font-size: 0.85em;
+}
+
+.ptl-outline-message {
+	display: flex;
+	align-items: flex-start;
+	gap: 6px;
+	padding: 6px 4px 6px 8px;
+	border-radius: 7px;
+}
+
+.ptl-outline-message:hover {
+	background: var(--tl-color-muted-2);
+}
+
+.ptl-outline-message > .ptl-outline-icon {
+	flex: none;
+	margin-top: 2px;
+	color: var(--tl-color-warning, #f59f00);
+}
+
+.ptl-outline-message__body {
+	flex: 1;
+	min-width: 0;
+}
+
+.ptl-outline-message__title {
+	font-family: var(--font-monospace, monospace);
+	font-size: 0.9em;
+	color: var(--tl-color-text-3);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.ptl-outline-message__detail {
+	color: var(--tl-color-text-0);
+	overflow-wrap: anywhere;
+}
+
+.ptl-outline .ptl-outline-message__link {
+	margin-top: 2px;
+	padding: 0;
+	height: auto;
+	border: none;
+	background: none;
+	box-shadow: none;
+	color: var(--tl-color-selected);
+	font: inherit;
+	cursor: pointer;
+}
+
+.ptl-outline .ptl-outline-message__link:hover {
+	text-decoration: underline;
+}
+
 .ptl-outline-layers {
 	flex: 1 1 auto;
 }

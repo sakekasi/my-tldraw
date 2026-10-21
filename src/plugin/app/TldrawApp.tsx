@@ -21,6 +21,7 @@ import { createLinkLayer } from 'src/plugin/links/LinkLayer'
 import { createPdfCropSync } from 'src/plugin/pdf/PdfCropSync'
 import { LabelColorSync } from 'src/tldraw/styles/LabelColorSync'
 import { OutlinePanel } from 'src/tldraw/outline/OutlinePanel'
+import { OutlineMessagesSource } from 'src/tldraw/outline/MessagesSection'
 import { getShapeVisibility } from 'src/tldraw/outline/visibility'
 import { createPdfDropHandler } from 'src/plugin/pdf/PdfDropHandler'
 import { exitFullscreen, useIsInFullscreenTarget } from 'src/obsidian/fullscreen'
@@ -152,6 +153,8 @@ export type TldrawAppProps = {
 	 * The vault-relative file path, used for persisting per-document state like camera viewport.
 	 */
 	filePath?: string
+	/** Document messages shown in the outline panel. */
+	messages?: OutlineMessagesSource
 }
 
 // https://github.com/tldraw/tldraw/blob/58890dcfce698802f745253ca42584731d126cc3/apps/examples/src/examples/custom-main-menu/CustomMainMenuExample.tsx
@@ -267,6 +270,7 @@ function getAssetProxy(store?: TldrawAppStoreProps) {
 function createUiComponents(
 	plugin: TldrawPlugin,
 	filePath: string | undefined,
+	messages: OutlineMessagesSource | undefined,
 	store: TldrawAppStoreProps | undefined,
 	otherComponents: TLComponents | undefined
 ): TLComponents {
@@ -282,6 +286,7 @@ function createUiComponents(
 	const MenuPanel = () => (
 		<OutlinePanel
 			title={title}
+			messages={messages}
 			feedback={
 				plugin.feedback.enabled ? (
 					<PluginFeedbackSection feedback={plugin.feedback} filePath={filePath} />
@@ -409,6 +414,7 @@ const TldrawApp = ({
 	},
 	targetDocument: _ownerDocument,
 	filePath,
+	messages,
 }: TldrawAppProps) => {
 	const assetUrlsRef = React.useRef({
 		fonts: plugin.getFontOverrides(),
@@ -429,7 +435,7 @@ const TldrawApp = ({
 		...otherUiOverrides,
 	})
 	const overridesUiComponentsRef = React.useRef(
-		createUiComponents(plugin, filePath, store, otherComponents)
+		createUiComponents(plugin, filePath, messages, store, otherComponents)
 	)
 
 	const storeProps = React.useMemo(() => (!store ? undefined : getEditorStoreProps(store)), [store])
@@ -634,6 +640,7 @@ export const createRootAndRenderTldrawApp = (
 		app?: TldrawAppOptions
 		store?: TldrawAppStoreProps
 		filePath?: string
+		messages?: OutlineMessagesSource
 	} = {}
 ) => {
 	const root = createRoot(node)
@@ -645,6 +652,7 @@ export const createRootAndRenderTldrawApp = (
 				options={options.app ?? {}}
 				targetDocument={node.ownerDocument}
 				filePath={options.filePath}
+				messages={options.messages}
 			/>
 		</TldrawInObsidianPluginProvider>
 	)
