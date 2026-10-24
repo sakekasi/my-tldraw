@@ -19,7 +19,7 @@ export const OPEN_FILE_ACTION = 'open-file'
 
 // https://github.com/tldraw/tldraw/blob/58890dcfce698802f745253ca42584731d126cc3/packages/tldraw/src/lib/utils/export/exportAs.ts#L57
 const downloadFile = (file: File) => {
-	const link = document.createElement('a')
+	const link = createEl('a')
 	const url = URL.createObjectURL(file)
 	link.href = url
 	link.download = file.name

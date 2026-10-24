@@ -164,7 +164,7 @@ export default class PreviewImageImpl implements PreviewImage {
 	}
 
 	clearRefreshTimeout() {
-		clearTimeout(this.#refreshTimeout)
+		window.clearTimeout(this.#refreshTimeout)
 		this.#refreshTimeout = undefined
 	}
 
@@ -182,8 +182,8 @@ export default class PreviewImageImpl implements PreviewImage {
 	 * If `options` is provided, it will update the {@linkcode options} property.
 	 */
 	refreshPreview(options?: ImageViewModeOptions) {
-		clearTimeout(this.#refreshTimeout)
-		this.#refreshTimeout = setTimeout(() => {
+		window.clearTimeout(this.#refreshTimeout)
+		this.#refreshTimeout = window.setTimeout(() => {
 			if (options) {
 				this.#options = options
 			}

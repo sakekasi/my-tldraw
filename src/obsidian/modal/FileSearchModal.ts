@@ -370,9 +370,9 @@ function debounce<T extends [unknown, ...unknown[]]>(
 	/** callback to debounce */ cb: (...args: T) => void,
 	/** milliseconds */ wait: number
 ) {
-	let timeout: undefined | NodeJS.Timeout
+	let timeout: undefined | number
 	return function (...args: T) {
-		clearTimeout(timeout)
-		timeout = setTimeout(() => cb(...args), wait)
+		window.clearTimeout(timeout)
+		timeout = window.setTimeout(() => cb(...args), wait)
 	}
 }
