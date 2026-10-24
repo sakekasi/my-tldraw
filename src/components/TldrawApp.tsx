@@ -562,7 +562,7 @@ const TldrawApp = ({
 		}
 	}, [userPreferences])
 
-	const vaultName = plugin.app.vault.getName()
+	const viewportApp = plugin.app
 
 	const tldrawOptions = useMemo<Partial<TldrawOptions>>(() => {
 		const deepLinksConfig = filePath
@@ -570,7 +570,7 @@ const TldrawApp = ({
 					debounceMs: 100,
 					getUrl() {
 						const url = new URL('https://obsidian.local')
-						const deepLink = initialDeepLink ?? getViewport(vaultName, filePath)
+						const deepLink = initialDeepLink ?? getViewport(viewportApp, filePath)
 						if (deepLink) url.searchParams.set('d', deepLink)
 						return url
 					},
@@ -580,7 +580,7 @@ const TldrawApp = ({
 						// Only save when this editor has focus, so we don't persist viewport on tab blur
 						const container = editor.getContainer()
 						if (!container.contains(container.ownerDocument.activeElement)) return
-						saveViewport(vaultName, filePath, deepLink)
+						saveViewport(viewportApp, filePath, deepLink)
 					},
 				}
 			: undefined
@@ -589,7 +589,7 @@ const TldrawApp = ({
 			actionShortcutsLocation: 'toolbar',
 			deepLinks: deepLinksConfig,
 		}
-	}, [filePath, vaultName, initialDeepLink])
+	}, [filePath, viewportApp, initialDeepLink])
 
 	return (
 		<div

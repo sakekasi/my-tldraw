@@ -296,9 +296,8 @@ export abstract class BaseTldrawFileView<View extends FileView = FileView> {
 			: undefined
 
 		const filePath = this.fileView.file?.path
-		const vaultName = this.plugin.app.vault.getName()
 		const hasSavedViewport = filePath
-			? getViewport(vaultName, filePath) !== null
+			? getViewport(this.plugin.app, filePath) !== null
 			: false
 
 		return {
