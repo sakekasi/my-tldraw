@@ -1,3 +1,4 @@
+import { mimeTypeFromExtension } from 'src/utils/mime-type'
 import { App, TFile } from 'obsidian'
 import React, { useCallback, useRef } from 'react'
 import { useTldrawPlugin } from 'src/contexts/plugin'
@@ -119,11 +120,7 @@ export function AssetListItem({
 
 			const url = app.vault.adapter.getResourcePath(assetFile.path)
 
-			// Fetch it to get mime type
-			const response = await fetch(url)
-			if (!response.ok) throw new Error(`Failed to fetch asset: ${response.statusText}`)
-
-			const mimeType = response.headers.get('content-type') || undefined
+			const mimeType = mimeTypeFromExtension(assetFile.extension)
 			setAssetData({ url, mimeType, isLoading: false })
 		} catch (e) {
 			console.error(e)
