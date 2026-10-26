@@ -520,12 +520,10 @@ export class TldrawMarkdownRenderChild extends MarkdownRenderChild {
 	}
 
 	override onload(): void {
-		try {
-			this.loadRoot()
-		} catch (e) {
+		void this.loadRoot().catch((e) => {
 			this.unload()
 			console.error('There was an error while mounting the tldraw app: ', e)
-		}
+		})
 	}
 
 	override onunload(): void {
