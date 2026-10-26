@@ -20,7 +20,7 @@ function background(menuItem: MenuItem, controller: TldrAppControllerForMenu) {
 
 function interactiveMode(menuItem: MenuItem, controller: TldrAppControllerForMenu) {
 	return menuItem
-		.setTitle('Interactive Mode')
+		.setTitle('Interactive mode')
 		.setIcon('hand')
 		.setChecked(controller.getViewMode() === 'interactive')
 }
