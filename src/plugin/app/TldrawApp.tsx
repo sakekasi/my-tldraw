@@ -17,6 +17,7 @@ import { createCameraBookmarkHotkeys } from 'src/plugin/camera-bookmarks/CameraB
 import { CameraBookmarkNavigationPanel } from 'src/tldraw/camera-bookmarks/CameraBookmarkNavigationPanel'
 import { installObsidianLinkHandler } from 'src/plugin/uri/open-obsidian-link'
 import { createHotkeyOverrides } from 'src/plugin/app/components/HotkeyOverrides'
+import { fitToContentShapeUtils } from 'src/tldraw/fit-to-content/fit-to-content'
 import { createLinkLayer } from 'src/plugin/links/LinkLayer'
 import { createPdfCropSync } from 'src/plugin/pdf/PdfCropSync'
 import { LabelColorSync } from 'src/tldraw/styles/LabelColorSync'
@@ -626,6 +627,7 @@ const TldrawApp = ({
 				autoFocus={false}
 				onMount={setAppState}
 				tools={allTools}
+				shapeUtils={fitToContentShapeUtils}
 				overlayUtils={overlayUtils}
 				licenseKey={TLDRAW_LICENSE_KEY}
 			/>
