@@ -16,6 +16,7 @@ import { PluginStylePanel } from 'src/tldraw/style-panel/PluginStylePanel'
 import { createCameraBookmarkHotkeys } from 'src/tldraw/camera-bookmarks/CameraBookmarkHotkeys'
 import { CameraBookmarkNavigationPanel } from 'src/tldraw/camera-bookmarks/CameraBookmarkNavigationPanel'
 import { createHotkeyOverrides } from 'src/tldraw/HotkeyOverrides'
+import { fitToContentShapeUtils } from 'src/tldraw/fit-to-content/fit-to-content'
 import { createLinkLayer } from 'src/tldraw/links/LinkLayer'
 import { createPdfCropSync } from 'src/tldraw/pdf/PdfCropSync'
 import { LabelColorSync } from 'src/tldraw/styles/LabelColorSync'
@@ -608,6 +609,7 @@ const TldrawApp = ({
 				autoFocus={false}
 				onMount={setAppState}
 				tools={allTools}
+				shapeUtils={fitToContentShapeUtils}
 				licenseKey={TLDRAW_LICENSE_KEY}
 			/>
 		</div>
