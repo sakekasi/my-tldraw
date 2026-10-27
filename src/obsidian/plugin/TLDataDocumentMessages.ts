@@ -53,6 +53,8 @@ export type DocumentMessage = BlockRefErrorDocumentMessage
 class BlockRefErrors {
 	readonly #notifier = new Notifier()
 	readonly #stateMap = new Map<string, BlockRefErrorState>()
+	/** Errors the user dismissed; asset resolution re-reports them on every render otherwise. */
+	readonly #dismissed = new Set<string>()
 
 	#hasErrors(state: BlockRefErrorState) {
 		return Boolean(state.asset)
@@ -77,6 +79,14 @@ class BlockRefErrors {
 	setAssetError<T extends AssetBlockRefErrorState>(
 		blockRefError: BlockRefErrorState & { asset: T }
 	) {
+		if (this.#dismissed.has(blockRefError.blockId)) {
+			return {
+				id: blockRefError.blockId,
+				shouldNotify: false,
+				prev: undefined,
+				next: blockRefError.asset,
+			}
+		}
 		let blockRefState = this.#stateMap.get(blockRefError.blockId)
 		let shouldNotify = false
 		if (!blockRefState) {
@@ -129,6 +139,17 @@ class BlockRefErrors {
 		return [...this.#stateMap.values()]
 	}
 
+	/** Hides an error until its block loads or is deleted. */
+	dismissAssetError(blockId: string) {
+		this.#dismissed.add(blockId)
+		this.removeAssetError(blockId)
+	}
+
+	/** The block loaded or was deleted, so a later failure is new and should show again. */
+	forgetDismissal(blockId: string) {
+		this.#dismissed.delete(blockId)
+	}
+
 	removeAssetError(blockId: string) {
 		const state = this.#stateMap.get(blockId)
 
@@ -148,8 +169,8 @@ class BlockRefErrors {
 	}
 
 	clearAll() {
-		for (const blockId of this.#stateMap.keys()) {
-			this.removeAssetError(blockId)
+		for (const blockId of [...this.#stateMap.keys()]) {
+			this.dismissAssetError(blockId)
 		}
 	}
 }
@@ -209,6 +230,7 @@ export default class TLDataDocumentMessages {
 				 * The asset was loaded into the document
 				 */
 				loaded: createTrigger((block: BlockCache) => {
+					this.#blockRefErrors.forgetDismissal(block.id)
 					this.#blockRefErrors.removeAssetError(block.id)
 					return block
 				}),
@@ -216,6 +238,7 @@ export default class TLDataDocumentMessages {
 				 * The asset was deleted from the document
 				 */
 				deleted: createTrigger((id: string) => {
+					this.#blockRefErrors.forgetDismissal(id)
 					this.#blockRefErrors.removeAssetError(id)
 					return id
 				}),
@@ -253,7 +276,7 @@ export default class TLDataDocumentMessages {
 				type: 'blockRefError',
 				state: e,
 				dismiss: () => {
-					this.#blockRefErrors.removeAssetError(e.blockId)
+					this.#blockRefErrors.dismissAssetError(e.blockId)
 				},
 			}
 		})

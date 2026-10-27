@@ -154,9 +154,14 @@
 }
 
 .ptl-outline-messages__count {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 16px;
+	height: 16px;
 	margin-left: 4px;
-	padding: 0 6px;
-	border-radius: 8px;
+	vertical-align: 1px;
+	border-radius: 50%;
 	background: var(--tl-color-warning, #f59f00);
 	color: white;
 	font-size: 0.85em;
@@ -170,15 +175,15 @@
 	border-radius: 7px;
 }
 
+.ptl-outline-message.is-clickable {
+	cursor: pointer;
+}
+
 .ptl-outline-message:hover {
 	background: var(--tl-color-muted-2);
 }
 
 .ptl-outline-message > .ptl-outline-icon {
-.ptl-outline-message.is-clickable {
-	cursor: pointer;
-}
-
 	flex: none;
 	margin-top: 2px;
 	color: var(--tl-color-warning, #f59f00);
