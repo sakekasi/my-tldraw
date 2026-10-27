@@ -91,3 +91,8 @@ DefaultFontStyle.addValues(
 // `resolveThemes` spreads this shared object into every editor's themes, including the ones
 // created by `TldrawImage`, so registering the fonts here makes them available everywhere.
 Object.assign(DEFAULT_THEME.fonts, Object.fromEntries(customThemeFonts))
+
+// New shapes use Equity unless a font was picked; existing shapes keep their stored font.
+DefaultFontStyle.setDefaultValue(
+	'equity-400' as Parameters<typeof DefaultFontStyle.setDefaultValue>[0]
+)
