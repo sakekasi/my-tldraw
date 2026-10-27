@@ -8,16 +8,18 @@ type FakeAsset = { id: string; type: string; props: { src: string | null } }
 
 /**
  * listenAssetChanges only touches `props.assets`, `sideEffects`, `get` and
- * `query.records('shape')` on the store, and `proxy.removeBlockRef` on the
+ * `query.records('shape')` on the store, and the block reference methods on the
  * asset store (which it recognizes via instanceof), so both are faked. The
- * shape-delete side effect is captured so tests can simulate deletions.
+ * tests capture asset creation and shape deletion handlers.
  */
 function setup({ liveShapes }: { liveShapes: FakeShape[] }) {
+	const ensureBlockRef = vi.fn(async (_id: string) => null)
+	let afterCreate: (asset: FakeAsset) => void
 	const removeBlockRef = vi.fn(async (_id: string) => {})
 	const assets = Object.create(ObsidianTLAssetStore.prototype) as ObsidianTLAssetStore & {
 		proxy: { removeBlockRef: Mock }
 	}
-	Object.defineProperty(assets, 'proxy', { value: { removeBlockRef } })
+	Object.defineProperty(assets, 'proxy', { value: { removeBlockRef, ensureBlockRef } })
 
 	const assetRecords = new Map<string, FakeAsset>()
 	let afterDelete: (shape: FakeShape) => void = () => {
@@ -27,6 +29,10 @@ function setup({ liveShapes }: { liveShapes: FakeShape[] }) {
 	const store = {
 		props: { assets },
 		sideEffects: {
+			registerAfterCreateHandler: (_type: string, handler: (asset: FakeAsset) => void) => {
+				afterCreate = handler
+				return () => {}
+			},
 			registerAfterDeleteHandler: (_type: string, handler: (shape: FakeShape) => void) => {
 				afterDelete = handler
 				return () => {}
@@ -50,6 +56,8 @@ function setup({ liveShapes }: { liveShapes: FakeShape[] }) {
 	if (!listener) throw new Error('expected listenAssetChanges to register')
 
 	return {
+		ensureBlockRef,
+		createAsset: (asset: FakeAsset) => afterCreate(asset),
 		removeBlockRef,
 		addImageAsset,
 		deleteShape: (shape: FakeShape) => afterDelete(shape),
@@ -66,6 +74,23 @@ const imageShape = (id: string, assetId: string): FakeShape => ({
 })
 
 describe('listenAssetChanges', () => {
+	it('recovers a pasted image block reference', () => {
+		const { ensureBlockRef, createAsset } = setup({ liveShapes: [] })
+		createAsset({ id: 'asset:copy', type: 'image', props: { src: 'asset:obsidian.blockref.one' } })
+		expect(ensureBlockRef).toHaveBeenCalledWith('obsidian.blockref.one')
+	})
+
+	it('keeps a block ref shared by different asset records', async () => {
+		const { removeBlockRef, addImageAsset, deleteShape } = setup({
+			liveShapes: [imageShape('shape:keeper', 'asset:copy')],
+		})
+		addImageAsset('asset:one', 'obsidian.blockref.one')
+		addImageAsset('asset:copy', 'obsidian.blockref.one')
+		deleteShape(imageShape('shape:1', 'asset:one'))
+		await flushNotifier()
+		expect(removeBlockRef).not.toHaveBeenCalled()
+	})
+
 	it('prunes the block ref of a deleted image with no remaining references', async () => {
 		const { removeBlockRef, addImageAsset, deleteShape } = setup({ liveShapes: [] })
 		addImageAsset('asset:one', 'obsidian.blockref.one')

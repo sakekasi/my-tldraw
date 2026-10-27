@@ -10,6 +10,7 @@ import { DEFAULT_SETTINGS } from 'src/plugin/settings/settings-types'
 
 function createFakeEditor() {
 	return {
+		store: { props: { assets: {} } },
 		selectNone: vi.fn(),
 		setCurrentTool: vi.fn(),
 		setCameraOptions: vi.fn(),

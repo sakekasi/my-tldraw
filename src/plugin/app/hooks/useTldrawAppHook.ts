@@ -3,6 +3,8 @@ import { DEFAULT_ZOOM_SPEED } from 'src/plugin/settings/constants'
 import TldrawPlugin from 'src/plugin/TldrawPlugin'
 import { TldrawPluginMetaData } from 'src/plugin/document/document'
 import { Editor, TldrawFile } from 'tldraw'
+import { ObsidianTLAssetStore } from 'src/plugin/assets/asset-store'
+import { keepVaultAssetsOnPaste } from 'src/tldraw/monkey-patch/keep-vault-assets'
 import useUserPluginSettings from './useUserPluginSettings'
 
 export type SetTldrawFileData = (data: {
@@ -34,6 +36,11 @@ export function useTldrawAppEffects({
 	 * without re-running (and resetting the tool and instance state) when one of them changes.
 	 */
 	const mountEditor = React.useEffectEvent((editor: Editor) => {
+		const assetStore = editor.store.props.assets
+		if (assetStore instanceof ObsidianTLAssetStore) {
+			keepVaultAssetsOnPaste(editor, (blockId) => assetStore.proxy.hasAssetFile(blockId))
+		}
+
 		if (selectNone) {
 			editor.selectNone()
 		}
