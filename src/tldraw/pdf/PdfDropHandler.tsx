@@ -1,8 +1,10 @@
 import { TFile } from 'obsidian'
 import { ComponentType, useEffect } from 'react'
 import TldrawPlugin from 'src/main'
-import { TLExternalContent, useEditor } from 'tldraw'
+import { ObsidianMarkdownFileTLAssetStoreProxy } from 'src/tldraw/asset-store'
+import { createShapeId, Editor, TLExternalContent, useEditor, VecLike } from 'tldraw'
 import { copyPdfIntoVault, importPdfIntoEditor } from './import-pdf'
+import { getEditorAssetProxy } from './pdf-assets'
 
 type FilesContent = Extract<TLExternalContent<unknown>, { type: 'files' }>
 type FilesHandler = (info: FilesContent) => Promise<void>
@@ -46,14 +48,51 @@ async function readVaultFile(plugin: TldrawPlugin, file: TFile) {
 	return new File([data], file.name, { type: MEDIA_MIME_TYPES[file.extension.toLowerCase()] })
 }
 
+function isVaultImage(file: TFile) {
+	return MEDIA_MIME_TYPES[file.extension.toLowerCase()]?.startsWith('image/') ?? false
+}
+
+/** Add vault images as linked assets, laid out in a row centered on `point`. */
+async function linkVaultImages(
+	editor: Editor,
+	proxy: ObsidianMarkdownFileTLAssetStoreProxy,
+	files: TFile[],
+	point: VecLike
+) {
+	const assets = await Promise.all(
+		files.map((file) => proxy.createImageAsset(file, { immediatelyCache: true }))
+	)
+	const gap = 16
+	const totalWidth = assets.reduce((sum, asset) => sum + asset.props.w, 0) + gap * (assets.length - 1)
+	const xs = assets.reduce<number[]>(
+		(acc, asset, i) => [...acc, i === 0 ? 0 : acc[i - 1] + assets[i - 1].props.w + gap],
+		[]
+	)
+	const shapeIds = assets.map(() => createShapeId())
+	editor.run(() => {
+		editor.createAssets(assets)
+		editor.createShapes(
+			assets.map((asset, i) => ({
+				id: shapeIds[i],
+				type: 'image' as const,
+				x: point.x - totalWidth / 2 + xs[i],
+				y: point.y - asset.props.h / 2,
+				props: { assetId: asset.id, w: asset.props.w, h: asset.props.h },
+			}))
+		)
+		editor.select(...shapeIds)
+	})
+}
+
 function runInOrder<T>(items: T[], run: (item: T) => Promise<unknown>) {
 	return items.reduce<Promise<unknown>>((chain, item) => chain.then(() => run(item)), Promise.resolve())
 }
 
 /**
  * Dropping a PDF, from the file explorer or from outside Obsidian, opens the import modal
- * instead of adding the file itself. Images and videos dragged from the file explorer are read
- * from the vault and added as media. Other files keep tldraw's usual handling.
+ * instead of adding the file itself. Images dragged from the file explorer are linked where
+ * they are; videos are read from the vault and added as media. Other files keep tldraw's usual
+ * handling.
  */
 export function createPdfDropHandler(plugin: TldrawPlugin, sourcePath: string): ComponentType {
 	return function PdfDropHandler() {
@@ -92,8 +131,14 @@ export function createPdfDropHandler(plugin: TldrawPlugin, sourcePath: string): 
 				evt.stopPropagation()
 				const point = editor.screenToPage({ x: evt.clientX, y: evt.clientY })
 				void (async () => {
-					if (media.length > 0) {
-						const files = await Promise.all(media.map((file) => readVaultFile(plugin, file)))
+					const proxy = getEditorAssetProxy(editor)
+					// Images already in the vault are linked where they are, not copied into the
+					// attachment folder. Videos (and `.tldr` drawings, which have no proxy) still copy.
+					const images = proxy ? media.filter((file) => isVaultImage(file)) : []
+					const copied = media.filter((file) => !images.includes(file))
+					if (proxy && images.length > 0) await linkVaultImages(editor, proxy, images, point)
+					if (copied.length > 0) {
+						const files = await Promise.all(copied.map((file) => readVaultFile(plugin, file)))
 						await editor.putExternalContent({ type: 'files', files, point })
 					}
 					await runInOrder(pdfs, (file) => importPdfIntoEditor({ plugin, editor, file, point }))

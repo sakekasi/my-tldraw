@@ -3,6 +3,8 @@ import TldrawPlugin from 'src/main'
 import { DEFAULT_ZOOM_SPEED } from 'src/obsidian/TldrawSettingsTab'
 import { TldrawPluginMetaData } from 'src/utils/document'
 import { Editor, TldrawFile } from 'tldraw'
+import { ObsidianTLAssetStore } from 'src/tldraw/asset-store'
+import { keepVaultAssetsOnPaste } from 'src/tldraw/monkey-patch/keep-vault-assets'
 import useUserPluginSettings from './useUserPluginSettings'
 
 export type SetTldrawFileData = (data: {
@@ -36,6 +38,11 @@ export function useTldrawAppEffects({
 		if (!editor) return
 
 		// monkeyPatchEditorInstance(editor, settingsManager)
+
+		const assetStore = editor.store.props.assets
+		if (assetStore instanceof ObsidianTLAssetStore) {
+			keepVaultAssetsOnPaste(editor, (blockId) => assetStore.proxy.hasAssetFile(blockId))
+		}
 
 		if (selectNone) {
 			editor.selectNone()

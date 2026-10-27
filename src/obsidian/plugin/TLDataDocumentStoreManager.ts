@@ -1,6 +1,7 @@
 import { BlockCache, debounce, EventRef, Notice, TFile, Workspace } from 'obsidian'
 import { createRecordStore } from 'src/lib/stores'
 import TldrawPlugin from 'src/main'
+import { blockIdFromAssetSrc } from 'src/tldraw/asset-recovery'
 import {
 	BlockRefAssetId,
 	ObsidianMarkdownFileTLAssetStoreProxy,
@@ -502,14 +503,23 @@ function listenAssetChanges(store: TLStore) {
 	const removeDeleteStoreListener = deleteStore.addListener(() => {
 		const all = deleteStore.getAll()
 
-		for (const [id, asset] of all) {
-			// Check if asset being used by some more shapes
-			const someMatching = store.query
+		// Srcs still in use by any image shape on any page. Pasting can produce several asset
+		// records sharing one src, so compare srcs rather than asset ids.
+		const usedSrcs = new Set(
+			store.query
 				.records('shape')
 				.get()
-				.some((e) => isShapeOfType<TLImageShape>(e, 'image') && e.props.assetId === asset.id)
+				.filter((e) => isShapeOfType<TLImageShape>(e, 'image'))
+				.map((e) => (e.props.assetId ? store.get(e.props.assetId) : undefined))
+				.filter((a) => a !== undefined && isAssetOfType<TLImageAsset>(a, 'image'))
+				.map((a) => a.props.src)
+		)
 
-			if (someMatching) return
+		for (const [id, asset] of all) {
+			if (usedSrcs.has(asset.props.src)) {
+				deleteStore.remove(id)
+				continue
+			}
 
 			assets.proxy
 				.removeBlockRef(id)
@@ -522,9 +532,20 @@ function listenAssetChanges(store: TLStore) {
 		}
 	})
 
+	// Pasted assets keep their block ref src but the link line stays in the source note, so
+	// add one here (recovered from the source note or the asset's filename).
+	const removeAfterCreate = store.sideEffects.registerAfterCreateHandler('asset', (asset) => {
+		const id = blockIdFromAssetSrc(asset.props.src)
+		if (!id) return
+		assets.proxy.ensureBlockRef(`obsidian.blockref.${id}`).catch((error) => {
+			console.error('Unable to recover block ref', { error })
+		})
+	})
+
 	return {
 		deleteStore,
 		dispose: () => {
+			removeAfterCreate()
 			removeAfterDelete()
 			removeDeleteStoreListener()
 		},

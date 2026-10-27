@@ -17,6 +17,7 @@ import { insertLinkBlock } from 'src/utils/markdown-layout'
 import { createImageAsset } from './helpers/create-asset'
 import { isBlockRefPending, markBlockRefPending } from './pending-block-refs'
 import { TldrawStoreIndexedDB } from './indexeddb-store'
+import { createInFlight, findAssetPathForBlockId } from './asset-recovery'
 
 const blockRefAssetPrefix = 'obsidian.blockref.'
 export type BlockRefAssetId = `${typeof blockRefAssetPrefix}${string}`
@@ -43,6 +44,27 @@ interface ObsidianMarkdownFileTLAssetStoreProxyEvents {
 	}
 }
 
+export interface RecoveredAsset {
+	file: TFile
+	/** Includes the leading `#`, or '' when absent. */
+	subpath: string
+}
+
+/** The link or embed on the same line as a block id. */
+function referenceAtBlock(cache: CachedMetadata, block: BlockCache): ReferenceCache | undefined {
+	const offset = block.position.start.offset
+	return (
+		cache.links?.find((link) => link.position.start.offset === offset) ??
+		cache.embeds?.find((embed) => embed.position.start.offset === offset)
+	)
+}
+
+function loadAssetBlob(plugin: TldrawPlugin, { file, subpath }: RecoveredAsset): Promise<Blob> {
+	// PDF links render the linked page instead of loading the file itself.
+	if (file.extension !== 'pdf') return vaultFileToBlob(file)
+	return getRenderedPdfPage(plugin.app, file, pageFromSubpath(subpath)).then((page) => page.blob)
+}
+
 /**
  * Use a markdown file as an assets proxy for {@linkcode TLAssetStore}
  */
@@ -56,6 +78,9 @@ export class ObsidianMarkdownFileTLAssetStoreProxy {
 	readonly #metadataListener: TldrawFileListener
 
 	#cachedMetadata: CachedMetadata | null
+	readonly #recover = createInFlight<RecoveredAsset | null>()
+	/** Whether recovered link lines are written back to the note. */
+	protected readonly persistRecoveredLinks: boolean = true
 
 	static isBlockRefId(id: string): id is BlockRefAssetId {
 		return id.startsWith(blockRefAssetPrefix)
@@ -196,14 +221,7 @@ export class ObsidianMarkdownFileTLAssetStoreProxy {
 			return null
 		}
 
-		// Can either be a link or an embed since they both have a link property
-		const reference: ReferenceCache | undefined =
-			this.cachedMetadata.links?.find(
-				(linkCache) => linkCache.position.start.offset === block.position.start.offset
-			) ??
-			this.cachedMetadata.embeds?.find(
-				(embed) => embed.position.start.offset === block.position.start.offset
-			)
+		const reference = referenceAtBlock(this.cachedMetadata, block)
 
 		if (!reference) {
 			this.events?.blockRef?.resolveAsset.notALink(block)
@@ -247,21 +265,80 @@ export class ObsidianMarkdownFileTLAssetStoreProxy {
 		})
 	}
 
+	/**
+	 * Locate the file for a block id that this note has no link line for: first in another
+	 * note that still has the line (shapes pasted from there), then by the asset's filename,
+	 * which starts with the block id.
+	 */
+	findAssetFileElsewhere(blockId: string): RecoveredAsset | null {
+		const { vault, metadataCache } = this.plugin.app
+		const fromNote = vault
+			.getMarkdownFiles()
+			.filter((note) => note.path !== this.tFile.path)
+			.map((note) => {
+				const cache = metadataCache.getFileCache(note)
+				const block = cache?.blocks?.[blockId]
+				if (!cache || !block) return null
+				const reference = referenceAtBlock(cache, block)
+				if (!reference) return null
+				const { path, subpath } = parseLinktext(reference.link)
+				const file = metadataCache.getFirstLinkpathDest(path, note.path)
+				return file ? { file, subpath } : null
+			})
+			.find((found) => found !== null)
+		if (fromNote) return fromNote
+
+		const files = vault.getFiles()
+		const attachmentFolder = (vault as unknown as { getConfig?(key: string): unknown }).getConfig?.(
+			'attachmentFolderPath'
+		)
+		const path = findAssetPathForBlockId(
+			files.map((file) => file.path),
+			blockId,
+			typeof attachmentFolder === 'string' && attachmentFolder ? attachmentFolder : 'files'
+		)
+		const file = files.find((file) => file.path === path)
+		return file ? { file, subpath: '' } : null
+	}
+
+	/** Whether the block id's file can be found, via this note's link line or elsewhere. */
+	hasAssetFile(blockId: string) {
+		if (this.#cachedMetadata?.blocks?.[blockId] !== undefined) return true
+		return this.findAssetFileElsewhere(blockId) !== null
+	}
+
+	/**
+	 * Make sure this note has a link line for the block ref, recovering it from elsewhere in
+	 * the vault when it's missing. Resolves to the recovered file, or null when the line
+	 * already exists or nothing could be found.
+	 */
+	ensureBlockRef(blockRefId: BlockRefAssetId): Promise<RecoveredAsset | null> {
+		const id = ObsidianMarkdownFileTLAssetStoreProxy.getBlockIdFromBlockRefId(blockRefId)
+		if (this.#cachedMetadata?.blocks?.[id] !== undefined) return Promise.resolve(null)
+		if (isBlockRefPending(id)) return Promise.resolve(null)
+
+		return this.#recover(id, async () => {
+			const recovered = this.findAssetFileElsewhere(id)
+			if (!recovered) return null
+			if (!this.persistRecoveredLinks) return recovered
+			await this.createLinkWithBlockRef(recovered.file, id, recovered.subpath || undefined)
+			return recovered
+		})
+	}
+
 	async getAsset(blockRefAssetId: BlockRefAssetId): Promise<Blob | null> {
+		const id = ObsidianMarkdownFileTLAssetStoreProxy.getBlockIdFromBlockRefId(blockRefAssetId)
+		if (this.#cachedMetadata?.blocks?.[id] === undefined && !isBlockRefPending(id)) {
+			const recovered = await this.ensureBlockRef(blockRefAssetId)
+			if (recovered) return loadAssetBlob(this.plugin, recovered)
+		}
+
 		const resolved = this.resolveBlockRef(blockRefAssetId)
 		if (!resolved) return null
 
 		const { block: assetBlock, reference: blockRef, file: assetFile, subpath } = resolved
 
-		// PDF links render the linked page instead of loading the file itself.
-		const blob =
-			assetFile.extension === 'pdf'
-				? getRenderedPdfPage(this.plugin.app, assetFile, pageFromSubpath(subpath)).then(
-						(page) => page.blob
-					)
-				: vaultFileToBlob(assetFile)
-
-		return blob
+		return loadAssetBlob(this.plugin, { file: assetFile, subpath })
 			.then((blob) => {
 				this.events?.blockRef?.resolveAsset.loaded(assetBlock)
 				return blob
@@ -369,6 +446,8 @@ export class ObsidianMarkdownFileTLAssetStoreProxy {
  * Prohibits modifications to the markdown file.
  */
 export class ObsidianReadOnlyMarkdownFileTLAssetStoreProxy extends ObsidianMarkdownFileTLAssetStoreProxy {
+	protected readonly persistRecoveredLinks = false
+
 	storeAsset(): Promise<never> {
 		throw new Error(
 			`${ObsidianReadOnlyMarkdownFileTLAssetStoreProxy.name}: Storing assets is prohibited in read-only mode.`
