@@ -519,3 +519,45 @@ index 52c5697726ca9d023c094843e500fee344cadec6..29a3b39096245cb3fa093f1c581b4a5b
    "size-style.xl": { id: "size-style.xl", defaultMessage: "Extra large" },
    "spline-style.cubic": { id: "spline-style.cubic", defaultMessage: "Cubic" },
    "spline-style.line": { id: "spline-style.line", defaultMessage: "Line" },
+diff --git a/dist-cjs/lib/ui/components/Toolbar/DefaultRichTextToolbarContent.js b/dist-cjs/lib/ui/components/Toolbar/DefaultRichTextToolbarContent.js
+index db44f8835a9a0f4c874d1a9dd61fb3b93ce1b3ec..980fc0713fe56dda212f511d7d1454f594f50c1b 100644
+--- a/dist-cjs/lib/ui/components/Toolbar/DefaultRichTextToolbarContent.js
++++ b/dist-cjs/lib/ui/components/Toolbar/DefaultRichTextToolbarContent.js
+@@ -31,6 +31,7 @@ var import_TldrawUiToolbar = require("../primitives/TldrawUiToolbar");
+ const richTextMessages = (0, import_editor.defineMessages)({
+   bold: { id: "tool.rich-text-bold", defaultMessage: "Bold" },
+   italic: { id: "tool.rich-text-italic", defaultMessage: "Italic" },
++  strike: { id: "tool.rich-text-strike", defaultMessage: "Strikethrough" },
+   code: { id: "tool.rich-text-code", defaultMessage: "Code" },
+   link: { id: "tool.rich-text-link", defaultMessage: "Link" },
+   bulletList: { id: "tool.rich-text-bulletList", defaultMessage: "Bulleted list" },
+@@ -89,7 +90,7 @@ function DefaultRichTextToolbarContent({
+         }
+       },
+       // { name: 'underline', onSelect() { handleOp('underline', 'toggleUnderline') }},
+-      // { name: 'strike', onSelect() { handleOp('strike', 'toggleStrike')  }},
++      { name: "strike", onSelect() { handleOp("strike", "toggleStrike"); } },
+       {
+         name: "code",
+         onSelect() {
+diff --git a/dist-esm/lib/ui/components/Toolbar/DefaultRichTextToolbarContent.mjs b/dist-esm/lib/ui/components/Toolbar/DefaultRichTextToolbarContent.mjs
+index 8a2f00e0d403f5ae34e94ac21a78a8c7f1459f62..27c5b13fbb8f6a29cd39841d6e0f878afcfa9a79 100644
+--- a/dist-esm/lib/ui/components/Toolbar/DefaultRichTextToolbarContent.mjs
++++ b/dist-esm/lib/ui/components/Toolbar/DefaultRichTextToolbarContent.mjs
+@@ -13,6 +13,7 @@ import { TldrawUiToolbarButton } from "../primitives/TldrawUiToolbar.mjs";
+ const richTextMessages = defineMessages({
+   bold: { id: "tool.rich-text-bold", defaultMessage: "Bold" },
+   italic: { id: "tool.rich-text-italic", defaultMessage: "Italic" },
++  strike: { id: "tool.rich-text-strike", defaultMessage: "Strikethrough" },
+   code: { id: "tool.rich-text-code", defaultMessage: "Code" },
+   link: { id: "tool.rich-text-link", defaultMessage: "Link" },
+   bulletList: { id: "tool.rich-text-bulletList", defaultMessage: "Bulleted list" },
+@@ -71,7 +72,7 @@ function DefaultRichTextToolbarContent({
+         }
+       },
+       // { name: 'underline', onSelect() { handleOp('underline', 'toggleUnderline') }},
+-      // { name: 'strike', onSelect() { handleOp('strike', 'toggleStrike')  }},
++      { name: "strike", onSelect() { handleOp("strike", "toggleStrike"); } },
+       {
+         name: "code",
+         onSelect() {

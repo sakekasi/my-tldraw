@@ -8,7 +8,7 @@ patchedDependencies:
   '@tldraw/tlschema@5.6.0': 63b533cf52f12165b13f91465fe3b5cee0d0ed3904bd97731f38f6aeb1af12bc
   '@tldraw/validate@5.6.0': ba1be6b750a3bfcb7b7c54da6855f088d4cca1c4de61834d2ba2dcc3cc320477
   react-dom@19.3.1: 475b98f81b0ac9710cb476fccbae65c6ebea6f0c2ea9fd2b912b248758ab1532
-  tldraw@5.6.0: 3892e3fa88a1baf6a07e2766e1dd00cb3da4740ca0e6257e700cdd0e9759f616
+  tldraw@5.6.0: cd9f62ca35dbe22bcf6e3fdfe3bbce83aa736c7e717f5b7bf90cd977f53baafc
 
 importers:
 
@@ -28,7 +28,7 @@ importers:
         version: 19.3.1(patch_hash=475b98f81b0ac9710cb476fccbae65c6ebea6f0c2ea9fd2b912b248758ab1532)(react@19.3.1)
       tldraw:
         specifier: ^5.6.0
-        version: 5.6.0(patch_hash=3892e3fa88a1baf6a07e2766e1dd00cb3da4740ca0e6257e700cdd0e9759f616)(@floating-ui/dom@1.8.0)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(patch_hash=475b98f81b0ac9710cb476fccbae65c6ebea6f0c2ea9fd2b912b248758ab1532)(react@19.3.1))(react@19.3.1)
+        version: 5.6.0(patch_hash=cd9f62ca35dbe22bcf6e3fdfe3bbce83aa736c7e717f5b7bf90cd977f53baafc)(@floating-ui/dom@1.8.0)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(patch_hash=475b98f81b0ac9710cb476fccbae65c6ebea6f0c2ea9fd2b912b248758ab1532)(react@19.3.1))(react@19.3.1)
       zustand:
         specifier: ^5.0.14
         version: 5.0.16(@types/react@19.3.0)(react@19.3.1)(use-sync-external-store@1.7.0(react@19.3.1))
@@ -11169,7 +11169,7 @@ snapshots:
 
   tinyrainbow@3.2.0: {}
 
-  tldraw@5.6.0(patch_hash=3892e3fa88a1baf6a07e2766e1dd00cb3da4740ca0e6257e700cdd0e9759f616)(@floating-ui/dom@1.8.0)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(patch_hash=475b98f81b0ac9710cb476fccbae65c6ebea6f0c2ea9fd2b912b248758ab1532)(react@19.3.1))(react@19.3.1):
+  tldraw@5.6.0(patch_hash=cd9f62ca35dbe22bcf6e3fdfe3bbce83aa736c7e717f5b7bf90cd977f53baafc)(@floating-ui/dom@1.8.0)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@19.3.1(patch_hash=475b98f81b0ac9710cb476fccbae65c6ebea6f0c2ea9fd2b912b248758ab1532)(react@19.3.1))(react@19.3.1):
     dependencies:
       '@tiptap/core': 3.32.0(@tiptap/pm@3.32.0)
       '@tiptap/extension-code': 3.32.0(@tiptap/core@3.32.0(@tiptap/pm@3.32.0))
