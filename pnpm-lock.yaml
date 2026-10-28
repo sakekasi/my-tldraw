@@ -6,7 +6,7 @@ settings:
 
 patchedDependencies:
   '@tldraw/tlschema@5.4.2': 63b533cf52f12165b13f91465fe3b5cee0d0ed3904bd97731f38f6aeb1af12bc
-  tldraw@5.4.2: 08c14cbea90204ad1c4d8b05b9e754210a43d9da8ccc2a3a38efb79a01c13b5e
+  tldraw@5.4.2: 2228271f79b74cd774045d2c3783013ff7b7087781456bbc6ff801118844b622
 
 importers:
 
@@ -23,7 +23,7 @@ importers:
         version: 18.3.1(react@18.3.1)
       tldraw:
         specifier: ^5.4.0
-        version: 5.4.2(patch_hash=08c14cbea90204ad1c4d8b05b9e754210a43d9da8ccc2a3a38efb79a01c13b5e)(@floating-ui/dom@1.8.0)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+        version: 5.4.2(patch_hash=2228271f79b74cd774045d2c3783013ff7b7087781456bbc6ff801118844b622)(@floating-ui/dom@1.8.0)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       zustand:
         specifier: ^4.3.9
         version: 4.5.7(@types/react@19.3.0)(react@18.3.1)
@@ -9881,7 +9881,7 @@ snapshots:
 
   tinyrainbow@3.1.1: {}
 
-  tldraw@5.4.2(patch_hash=08c14cbea90204ad1c4d8b05b9e754210a43d9da8ccc2a3a38efb79a01c13b5e)(@floating-ui/dom@1.8.0)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1):
+  tldraw@5.4.2(patch_hash=2228271f79b74cd774045d2c3783013ff7b7087781456bbc6ff801118844b622)(@floating-ui/dom@1.8.0)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1):
     dependencies:
       '@tiptap/core': 3.31.3(@tiptap/pm@3.31.3)
       '@tiptap/extension-code': 3.31.3(@tiptap/core@3.31.3(@tiptap/pm@3.31.3))

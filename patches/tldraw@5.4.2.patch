@@ -117,8 +117,21 @@ index 80f2fd798bb69dc453416f300fe1a65ec5df6408..95ab4ac6ea5906091289cb902e68ac72
      { value: "s", icon: "size-small" },
      { value: "m", icon: "size-medium" },
      { value: "l", icon: "size-large" },
+diff --git a/dist-cjs/lib/ui/components/Toolbar/DefaultRichTextToolbarContent.js b/dist-cjs/lib/ui/components/Toolbar/DefaultRichTextToolbarContent.js
+index bfa4c56917c4f73285a51ecc2ac2a54db49c5a49..b7a9cabaa7bb4a6b026fe4846ceedb2a85f31414 100644
+--- a/dist-cjs/lib/ui/components/Toolbar/DefaultRichTextToolbarContent.js
++++ b/dist-cjs/lib/ui/components/Toolbar/DefaultRichTextToolbarContent.js
+@@ -81,7 +81,7 @@ function DefaultRichTextToolbarContent({
+         }
+       },
+       // { name: 'underline', onSelect() { handleOp('underline', 'toggleUnderline') }},
+-      // { name: 'strike', onSelect() { handleOp('strike', 'toggleStrike')  }},
++      { name: "strike", onSelect() { handleOp("strike", "toggleStrike"); } },
+       {
+         name: "code",
+         onSelect() {
 diff --git a/dist-cjs/lib/ui/hooks/useTranslation/defaultTranslation.js b/dist-cjs/lib/ui/hooks/useTranslation/defaultTranslation.js
-index e66926969ca2e96c6609f5dab5459e65cc51097e..ba1b5e76a1c2b4053cba221985fc9b37c56b145a 100644
+index e66926969ca2e96c6609f5dab5459e65cc51097e..110273b076279dd617a6ea37eadaa44ba9e23668 100644
 --- a/dist-cjs/lib/ui/hooks/useTranslation/defaultTranslation.js
 +++ b/dist-cjs/lib/ui/hooks/useTranslation/defaultTranslation.js
 @@ -186,6 +186,7 @@ const DEFAULT_TRANSLATION = {
@@ -129,6 +142,14 @@ index e66926969ca2e96c6609f5dab5459e65cc51097e..ba1b5e76a1c2b4053cba221985fc9b37
    "size-style.s": "Small",
    "size-style.m": "Medium",
    "size-style.l": "Large",
+@@ -304,6 +305,7 @@ const DEFAULT_TRANSLATION = {
+   "tool.rich-text-code": "Code",
+   "tool.rich-text-highlight": "Highlight",
+   "tool.rich-text-strikethrough": "Strikethrough",
++  "tool.rich-text-strike": "Strikethrough",
+   "tool.rich-text-link": "Link",
+   "tool.rich-text-link-visit": "Visit link",
+   "tool.rich-text-link-remove": "Remove link",
 diff --git a/dist-cjs/lib/ui/icon-types.js b/dist-cjs/lib/ui/icon-types.js
 index e8bb174a827697560475805ba5364fa9388da3f7..ac240ac54f2708240b56b4e96c6063144f5ff5a6 100644
 --- a/dist-cjs/lib/ui/icon-types.js
@@ -260,8 +281,21 @@ index e3be578ad9f507eb3eb50e9cd5aaa33da8024cca..44c871823789b5171e52741a9c1d4145
      { value: "s", icon: "size-small" },
      { value: "m", icon: "size-medium" },
      { value: "l", icon: "size-large" },
+diff --git a/dist-esm/lib/ui/components/Toolbar/DefaultRichTextToolbarContent.mjs b/dist-esm/lib/ui/components/Toolbar/DefaultRichTextToolbarContent.mjs
+index b03bada763aa23dcd02329768623d023a80f6d3d..02bb22d8305c5fa221694fd4eeec2ba39a61105e 100644
+--- a/dist-esm/lib/ui/components/Toolbar/DefaultRichTextToolbarContent.mjs
++++ b/dist-esm/lib/ui/components/Toolbar/DefaultRichTextToolbarContent.mjs
+@@ -58,7 +58,7 @@ function DefaultRichTextToolbarContent({
+         }
+       },
+       // { name: 'underline', onSelect() { handleOp('underline', 'toggleUnderline') }},
+-      // { name: 'strike', onSelect() { handleOp('strike', 'toggleStrike')  }},
++      { name: "strike", onSelect() { handleOp("strike", "toggleStrike"); } },
+       {
+         name: "code",
+         onSelect() {
 diff --git a/dist-esm/lib/ui/hooks/useTranslation/defaultTranslation.mjs b/dist-esm/lib/ui/hooks/useTranslation/defaultTranslation.mjs
-index 1290c1c059f0c8d9e9adaf4b3b372eaaba816de5..9b21fe77e82fb1bef7d62e196015c270b4a81e55 100644
+index 1290c1c059f0c8d9e9adaf4b3b372eaaba816de5..639b76e0c6477974301bb089450c4b2ba28f9acd 100644
 --- a/dist-esm/lib/ui/hooks/useTranslation/defaultTranslation.mjs
 +++ b/dist-esm/lib/ui/hooks/useTranslation/defaultTranslation.mjs
 @@ -163,6 +163,7 @@ const DEFAULT_TRANSLATION = {
@@ -272,6 +306,14 @@ index 1290c1c059f0c8d9e9adaf4b3b372eaaba816de5..9b21fe77e82fb1bef7d62e196015c270
    "size-style.s": "Small",
    "size-style.m": "Medium",
    "size-style.l": "Large",
+@@ -281,6 +282,7 @@ const DEFAULT_TRANSLATION = {
+   "tool.rich-text-code": "Code",
+   "tool.rich-text-highlight": "Highlight",
+   "tool.rich-text-strikethrough": "Strikethrough",
++  "tool.rich-text-strike": "Strikethrough",
+   "tool.rich-text-link": "Link",
+   "tool.rich-text-link-visit": "Visit link",
+   "tool.rich-text-link-remove": "Remove link",
 diff --git a/dist-esm/lib/ui/icon-types.mjs b/dist-esm/lib/ui/icon-types.mjs
 index ab091a53dd80d50fd8db4bb42a94fb6b06e951a8..fff8a701a52caab3e5d02648d7d5fb2dbbfb9c99 100644
 --- a/dist-esm/lib/ui/icon-types.mjs

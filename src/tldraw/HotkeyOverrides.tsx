@@ -31,8 +31,12 @@ export function createHotkeyOverrides(plugin: TldrawPlugin): ComponentType {
 			// from Obsidian's own search-in-file hotkey too.
 			const outlineSearch = { modifiers: ['Mod' as const], key: 'f' }
 			// Rich text formatting while editing a label: TipTap handles these, but Obsidian's
-			// editor bold/italic/underline hotkeys would otherwise swallow them first.
-			const textFormatting = ['b', 'i', 'u'].map((key) => ({ modifiers: ['Mod' as const], key }))
+			// editor bold/italic/underline hotkeys would otherwise swallow them first. Mod+Shift+S is
+			// TipTap's strikethrough.
+			const textFormatting = [
+				...['b', 'i', 'u'].map((key) => ({ modifiers: ['Mod' as const], key })),
+				{ modifiers: ['Mod' as const, 'Shift' as const], key: 's' },
+			]
 
 			return overrideObsidianHotkeys(
 				plugin.app,
