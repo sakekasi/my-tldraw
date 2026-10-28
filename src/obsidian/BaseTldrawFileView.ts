@@ -1,4 +1,4 @@
-import { FileView, Notice, TFile } from 'obsidian'
+import { FileView, Notice, TFile, WorkspaceLeaf } from 'obsidian'
 import { Root } from 'react-dom/client'
 import InFrontOfTheCanvas from 'src/components/InFrontOfTheCanvas'
 import {
@@ -104,6 +104,19 @@ export abstract class BaseTldrawFileView<View extends FileView = FileView> {
 		)
 		this.messagesEl = this.fileView.addAction('message-square', 'View messages', (evt) =>
 			this.onMessagesClick?.(evt)
+		)
+
+		// The tab header caches the display text and isn't refreshed on rename, so set it ourselves.
+		this.fileView.registerEvent(
+			this.fileView.app.vault.on('rename', (file) => {
+				if (file !== this.fileView.file) return
+				const leaf = this.fileView.leaf as WorkspaceLeaf & {
+					updateHeader?: () => void
+					tabHeaderInnerTitleEl?: HTMLElement
+				}
+				leaf.updateHeader?.()
+				leaf.tabHeaderInnerTitleEl?.setText(this.fileView.getDisplayText())
+			})
 		)
 	}
 
