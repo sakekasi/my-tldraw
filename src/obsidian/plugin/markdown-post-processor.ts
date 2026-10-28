@@ -1,6 +1,5 @@
 import { MarkdownPostProcessorContext, TFile } from 'obsidian'
 import TldrawPlugin from 'src/main'
-import { ConsoleLogParams, logFn } from 'src/utils/logging'
 import { createEmbedTldraw } from '../components/markdown-render-child'
 
 /**
@@ -15,8 +14,6 @@ export async function markdownPostProcessor(
 	element: HTMLElement,
 	context: MarkdownPostProcessorContext
 ) {
-	const log = (...args: ConsoleLogParams) => logFn(markdownPostProcessor, args[0], ...args.slice(1))
-	MARKDOWN_POST_PROCESSING_LOGGING && log()
 
 	// Inspired by: https://github.com/zsviczian/obsidian-excalidraw-plugin/blob/94fbac38bfc5036187a81c7883c03830a622bc1d/src/MarkdownPostProcessor.ts#L575
 
@@ -79,11 +76,6 @@ export async function markdownPostProcessor(
 			}
 			return
 		}
-
-		MARKDOWN_POST_PROCESSING_LOGGING && log('tldraw json code block')
-		MARKDOWN_POST_PROCESSING_LOGGING && log('element', internalEmbedDiv)
-		MARKDOWN_POST_PROCESSING_LOGGING && log('element', element)
-		MARKDOWN_POST_PROCESSING_LOGGING && log('context', context)
 
 		internalEmbedDiv.empty()
 

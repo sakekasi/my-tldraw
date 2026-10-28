@@ -27,9 +27,6 @@ export function migrateIfNecessary(
 			store: tLDataToTLStore(tldata),
 		}
 	} else {
-		console.log(
-			`Tldraw migration:\n\tCurrent file version: ${currFileVersion}\n\tCurrent app version: ${currAppVersion}`
-		)
 		tldataRes = {
 			raw: migrationOld(tldata.raw),
 		}

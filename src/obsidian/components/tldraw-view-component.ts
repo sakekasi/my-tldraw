@@ -7,7 +7,6 @@ import {
 	TldrawImageSnapshotView,
 } from 'src/components/TldrawImageSnapshotView'
 import { TldrawInObsidianPluginProvider } from 'src/contexts/plugin'
-import { logClass } from 'src/utils/logging'
 
 /**
  * A {@linkcode Component} that contains tldraw view content.
@@ -27,12 +26,10 @@ export default class TldrawViewComponent extends Component {
 	}
 
 	onload(): void {
-		TLDRAW_COMPONENT_LOGGING && logClass(TldrawViewComponent, this.onload, this)
 		this.#setRoot(createRoot(this.containerEl))
 	}
 
 	onunload(): void {
-		TLDRAW_COMPONENT_LOGGING && logClass(TldrawViewComponent, this.onunload, this)
 		this.#setRoot(undefined)
 		this.containerEl.removeAttribute(TldrawViewComponent.readyAttribute)
 	}

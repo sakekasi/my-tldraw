@@ -1,7 +1,6 @@
 import { BlockCache } from 'obsidian'
 import { Notifier } from 'src/lib/notifier'
 import { createTrigger } from 'src/lib/trigger'
-import { LOGGING_ENABLED } from 'src/utils/logging'
 
 interface BaseDocumentMessage<T extends string = string> {
 	type: T
@@ -103,12 +102,6 @@ class BlockRefErrors {
 
 		if (!this.#isSameAssetError(prev, next)) {
 			shouldNotify = true
-		} else {
-			LOGGING_ENABLED &&
-				console.info('Same asset error; skipping notifying', {
-					a: prev,
-					b: next,
-				})
 		}
 
 		blockRefState.asset = next

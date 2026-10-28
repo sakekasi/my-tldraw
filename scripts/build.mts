@@ -51,8 +51,6 @@ const context = await createEsbuildObsidianContext({
 		outdir,
 		define: {
 			'process.env.NODE_ENV': JSON.stringify(prod ? 'production' : 'development'),
-			TLDRAW_COMPONENT_LOGGING: `${!prod}`,
-			MARKDOWN_POST_PROCESSING_LOGGING: `${!prod}`,
 			TLDRAW_VERSION: `"${TLDRAW_VERSION}"`,
 			PLUGIN_TLDRAW_LICENSE_KEY: JSON.stringify((process.env.TLDRAW_LICENSE_KEY ?? '').trim()),
 			// Lets the feedback banner open a Claude Code session in this checkout.

@@ -39,11 +39,6 @@ export default function deepLinkListener(
 					},
 				}
 			)
-			console.log(`Deep link listener:`, {
-				url,
-				editor,
-				markdownLink: `![[${markdownLinkText}]]`,
-			})
 		},
 	}
 }

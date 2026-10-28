@@ -7,7 +7,6 @@ import TldrawApp from 'src/components/TldrawApp'
 import TldrawPlugin from 'src/main'
 import toPageId from 'src/tldraw/helpers/string-to-page-id'
 import BoundsSelectorTool, { BoundsSelectorIndicatorOverlayUtil } from 'src/tldraw/tools/bounds-selector-tool'
-import { logClass } from 'src/utils/logging'
 import { isObsidianThemeDark } from 'src/utils/utils'
 import { BoxLike, createDeepLinkString, Editor, TLDeepLink, TLPageId } from 'tldraw'
 import { showEmbedContextMenu } from '../../helpers/show-embed-context-menu'
@@ -314,8 +313,6 @@ export class TldrawMarkdownRenderChild extends MarkdownRenderChild {
 		showBg: boolean
 		page?: string
 	}) {
-		TLDRAW_COMPONENT_LOGGING &&
-			logClass(TldrawMarkdownRenderChild, this.updateEmbedValues, { bounds, imageSize })
 		const { options: currOptions } = this.#previewImage
 		if (
 			imageSize.height !== this.#previewImage.size.height ||
@@ -362,7 +359,6 @@ export class TldrawMarkdownRenderChild extends MarkdownRenderChild {
 	}
 
 	updateBounds(bounds?: BoxLike) {
-		TLDRAW_COMPONENT_LOGGING && logClass(TldrawMarkdownRenderChild, this.updateBounds)
 		this.#previewImage.setOptions({
 			...this.#previewImage.options,
 			bounds,
@@ -439,22 +435,12 @@ export class TldrawMarkdownRenderChild extends MarkdownRenderChild {
 	}
 
 	renderRoot() {
-		TLDRAW_COMPONENT_LOGGING &&
-			logClass(TldrawMarkdownRenderChild, this.renderRoot, {
-				containerEl: this.containerEl,
-				parentEl: this.containerEl.parentElement,
-			})
 		const container = (this.#viewContentEl ??= this.#createViewContentEl())
 		this.#previewImage.observePreviewImage(container, (rect) => {
 			this.#setPlaceHolderSize(rect)
 		})
 
 		const component = (this.#viewComponent ??= (() => {
-			TLDRAW_COMPONENT_LOGGING &&
-				logClass(TldrawMarkdownRenderChild, this.renderRoot, 'component init', {
-					containerEl: this.containerEl,
-					parentEl: this.containerEl.parentElement,
-				})
 			const viewComponent = new TldrawViewComponent(container)
 			this.addChild(viewComponent)
 			this.register(() => (this.#viewComponent = undefined))
@@ -463,11 +449,6 @@ export class TldrawMarkdownRenderChild extends MarkdownRenderChild {
 
 		// Wait for the component to be ready before rendering
 		setTimeout(() => {
-			TLDRAW_COMPONENT_LOGGING &&
-				logClass(TldrawMarkdownRenderChild, this.renderRoot, 'timeout', {
-					containerEl: this.containerEl,
-					parentEl: this.containerEl.parentElement,
-				})
 			switch (this.#viewMode) {
 				case 'image':
 					component.renderImage(this.#snapshotPreviewStore)
@@ -500,11 +481,6 @@ export class TldrawMarkdownRenderChild extends MarkdownRenderChild {
 	}
 
 	async loadRoot() {
-		TLDRAW_COMPONENT_LOGGING &&
-			logClass(TldrawMarkdownRenderChild, this.loadRoot, this, {
-				containerEl: this.containerEl,
-				parentEl: this.containerEl.parentElement,
-			})
 		this.#updateHasShape()
 		await this.#setUpObservers()
 		await this.lazyLoadStoreInstance()
@@ -512,7 +488,6 @@ export class TldrawMarkdownRenderChild extends MarkdownRenderChild {
 	}
 
 	unloadRoot() {
-		TLDRAW_COMPONENT_LOGGING && logClass(TldrawMarkdownRenderChild, this.unloadRoot, this)
 		this.#previewImage.clearRefreshTimeout()
 		this.#previewImage.observePreviewImageDisconnect()
 		this.#setPlaceHolderSize()
@@ -541,31 +516,12 @@ export class TldrawMarkdownRenderChild extends MarkdownRenderChild {
 	}
 
 	async #setUpObservers() {
-		TLDRAW_COMPONENT_LOGGING &&
-			logClass(TldrawMarkdownRenderChild, this.#setUpObservers, this, 'before resolve', {
-				containerEl: this.containerEl,
-				parentEl: this.containerEl.parentElement,
-			})
 		// Quick hack to ensure the parent element is available.
 		await Promise.resolve()
-		TLDRAW_COMPONENT_LOGGING &&
-			logClass(TldrawMarkdownRenderChild, this.#setUpObservers, this, 'after resolve', {
-				containerEl: this.containerEl,
-				parentEl: this.containerEl.parentElement,
-			})
 
 		this.#workspaceLeafObserverDisconnect?.()
 		const workspaceLeafObserverDisconnect = (this.#workspaceLeafObserverDisconnect =
 			this.embed.observeWorkspaceLeafIsShown((isShown) => {
-				TLDRAW_COMPONENT_LOGGING &&
-					logClass(
-						TldrawMarkdownRenderChild,
-						this.#setUpObservers,
-						'workspace leaf isShown observer',
-						{
-							isShown,
-						}
-					)
 				if (!isShown) return
 				const _deferrables = [...this.#workspaceLeafDeferrables]
 				this.#workspaceLeafDeferrables.clear()
@@ -579,10 +535,6 @@ export class TldrawMarkdownRenderChild extends MarkdownRenderChild {
 		const embedValuesObserverDisconnect = (this.#embedValuesObserverDisconnect =
 			this.embed.observeEmbedValues(
 				(values) => {
-					TLDRAW_COMPONENT_LOGGING &&
-						logClass(TldrawMarkdownRenderChild, this.#setUpObservers, 'embed values observer', {
-							values,
-						})
 					this.updateEmbedValues(values)
 				},
 				() => this.plugin.settings.embeds.showBg
