@@ -42,6 +42,8 @@ import {
 import { getIsDarkMode } from 'src/plugin/theme'
 import { getViewport, saveViewport } from 'src/plugin/viewport-storage'
 import {
+	atom,
+	type Atom,
 	DefaultContextMenu,
 	DefaultContextMenuContent,
 	DefaultMainMenu,
@@ -271,6 +273,7 @@ function getAssetProxy(store?: TldrawAppStoreProps) {
 function createUiComponents(
 	plugin: TldrawPlugin,
 	filePath: string | undefined,
+	titleAtom: Atom<string>,
 	messages: OutlineMessagesSource | undefined,
 	store: TldrawAppStoreProps | undefined,
 	otherComponents: TLComponents | undefined
@@ -282,11 +285,10 @@ function createUiComponents(
 	const PdfCropSync = createPdfCropSync(plugin, proxy)
 	const PdfDropHandler = createPdfDropHandler(plugin, filePath ?? '')
 	const OtherInFront = otherComponents?.InFrontOfTheCanvas
-	const title = fileTitle(filePath)
 	// The outline panel replaces tldraw's top-left main menu + page menu.
 	const MenuPanel = () => (
 		<OutlinePanel
-			title={title}
+			title={useValue(titleAtom)}
 			messages={messages}
 			feedback={
 				plugin.feedback.enabled ? (
@@ -435,8 +437,20 @@ const TldrawApp = ({
 		...(plugin.feedback.enabled ? feedbackToolOverrides : {}),
 		...otherUiOverrides,
 	})
+	// The file can be renamed while the view stays mounted, so the header title follows the vault.
+	const titleAtom = React.useRef(atom('file title', fileTitle(filePath))).current
+	useEffect(() => {
+		let currentPath = filePath
+		const ref = plugin.app.vault.on('rename', (file, oldPath) => {
+			if (oldPath !== currentPath) return
+			currentPath = file.path
+			titleAtom.set(fileTitle(file.path))
+		})
+		return () => plugin.app.vault.offref(ref)
+	}, [filePath, plugin, titleAtom])
+
 	const overridesUiComponentsRef = React.useRef(
-		createUiComponents(plugin, filePath, messages, store, otherComponents)
+		createUiComponents(plugin, filePath, titleAtom, messages, store, otherComponents)
 	)
 
 	const storeProps = React.useMemo(() => (!store ? undefined : getEditorStoreProps(store)), [store])
