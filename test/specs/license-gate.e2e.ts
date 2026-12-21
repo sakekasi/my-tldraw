@@ -11,12 +11,12 @@ import { $, browser, expect } from '@wdio/globals'
 describe('License', () => {
 	before(async () => {
 		await browser.reloadObsidian({
-			plugins: ['tldraw'],
+			plugins: ['my-tldraw'],
 		})
 
 		await browser.executeObsidian(async ({ app }) => {
 			const plugin = (app as unknown as { plugins: { plugins: Record<string, any> } }).plugins
-				.plugins.tldraw
+				.plugins['my-tldraw']
 			plugin.settings.fileDestinations.confirmDestination = false
 			const file = await plugin.createUntitledTldrFile({})
 			await plugin.openTldrFile(file, 'new-tab')

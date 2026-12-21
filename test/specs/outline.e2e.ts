@@ -9,13 +9,13 @@ const SHAPE_ID = 'shape:outline-e2e'
 describe('Outline panel', () => {
 	before(async () => {
 		await browser.reloadObsidian({
-			plugins: ['tldraw'],
+			plugins: ['my-tldraw'],
 		})
 
 		await browser.executeObsidian(async ({ app }, shapeId) => {
 			const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 			const plugin = (app as unknown as { plugins: { plugins: Record<string, any> } }).plugins
-				.plugins.tldraw
+				.plugins['my-tldraw']
 			// Otherwise creating a drawing opens the destination picker and blocks the test.
 			plugin.settings.fileDestinations.confirmDestination = false
 			const file = await plugin.createUntitledTldrFile({})
@@ -47,7 +47,7 @@ describe('Outline panel', () => {
 	const readShape = () =>
 		browser.executeObsidian(({ app }, shapeId) => {
 			const plugin = (app as unknown as { plugins: { plugins: Record<string, any> } }).plugins
-				.plugins.tldraw
+				.plugins['my-tldraw']
 			const editor = plugin.currTldrawEditor
 			const shape = editor?.getShape(shapeId)
 			return {

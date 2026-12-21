@@ -10,7 +10,7 @@ const CURRENT_SCHEMA_FIXTURE = 'current-schema.tldr'
 describe('Opening a .tldr file', () => {
 	before(async () => {
 		await browser.reloadObsidian({
-			plugins: ['tldraw'],
+			plugins: ['my-tldraw'],
 		})
 	})
 
