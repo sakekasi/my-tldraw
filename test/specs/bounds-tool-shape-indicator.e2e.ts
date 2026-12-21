@@ -53,7 +53,7 @@ describe('Bounds-selector tool shape indicator', () => {
 		this.timeout(120000)
 		await browser.reloadObsidian({
 			vault: vaultPath,
-			plugins: ['tldraw'],
+			plugins: ['my-tldraw'],
 		})
 	})
 
@@ -67,7 +67,7 @@ describe('Bounds-selector tool shape indicator', () => {
 		// frontmatter key + JSON code block) by default, not a raw `.tldr` file.
 		const tldrFilePath = await browser.executeObsidian(
 			({ app }, shape: typeof DEFAULT_LINKABLE_GEO_SHAPE) => {
-				const editor = (app.plugins.plugins.tldraw as { currTldrawEditor?: EditorRef })
+				const editor = (app.plugins.plugins['my-tldraw'] as { currTldrawEditor?: EditorRef })
 					?.currTldrawEditor
 				if (!editor) throw new Error('tldraw editor not mounted')
 				editor.run(() => editor.createShapes([shape]))
@@ -109,7 +109,7 @@ describe('Bounds-selector tool shape indicator', () => {
 		// 4. Select the bounds-selector tool and zoom so the shape is comfortably in view.
 		await browser.executeObsidian((_obs, toolId: string) => {
 			const editor = (
-				_obs.app.plugins.plugins.tldraw as { currTldrawEditor?: EditorRef }
+				_obs.app.plugins.plugins['my-tldraw'] as { currTldrawEditor?: EditorRef }
 			)?.currTldrawEditor
 			if (!editor) throw new Error('embed tldraw editor not mounted')
 			editor.zoomToFit()
@@ -138,7 +138,7 @@ describe('Bounds-selector tool shape indicator', () => {
 
 		const selectedShapeIds = await browser.executeObsidian((_obs, draggingStatePath: string) => {
 			const editor = (
-				_obs.app.plugins.plugins.tldraw as { currTldrawEditor?: EditorRef }
+				_obs.app.plugins.plugins['my-tldraw'] as { currTldrawEditor?: EditorRef }
 			)?.currTldrawEditor
 			const draggingState = editor?.getStateDescendant(draggingStatePath)
 			return draggingState?.selectedShapes.get().map((s) => s.id) ?? []

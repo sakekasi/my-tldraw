@@ -133,7 +133,7 @@ jobs:
         run: |
           set -e
           package_out_dir="$(mktemp -d)"
-          npm run make-release-files -- --package-out-dir="$package_out_dir"
+          pnpm make-release-files --package-out-dir="$package_out_dir"
 
           # Provide the package out directory to the next step
           echo "package_out_dir=$package_out_dir" >> "$GITHUB_OUTPUT"

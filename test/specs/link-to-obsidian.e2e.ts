@@ -37,7 +37,7 @@ describe('Obsidian URI hyperlinks on tldraw shapes', () => {
 		this.timeout(120000)
 		await browser.reloadObsidian({
 			vault: vaultPath,
-			plugins: ['tldraw'],
+			plugins: ['my-tldraw'],
 		})
 	})
 
@@ -77,7 +77,7 @@ describe('Obsidian URI hyperlinks on tldraw shapes', () => {
 		await applyObsidianUrlToSelectedShape(obsidianUrl, canvas)
 
 		const urlOnShape = await browser.executeObsidian(({ app }) => {
-			const plugin = app.plugins.plugins.tldraw as {
+			const plugin = app.plugins.plugins['my-tldraw'] as {
 				currTldrawEditor?: {
 					getSelectedShapes: () => { props: { url?: string } }[]
 				}

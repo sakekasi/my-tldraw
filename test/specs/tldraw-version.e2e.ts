@@ -11,7 +11,7 @@ interface TldrawLibraryVersion {
 describe('tldraw version', () => {
 	before(async () => {
 		await browser.reloadObsidian({
-			plugins: ['tldraw'],
+			plugins: ['my-tldraw'],
 		})
 	})
 

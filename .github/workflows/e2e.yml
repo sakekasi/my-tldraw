@@ -30,8 +30,8 @@ jobs:
         run: pnpm install --frozen-lockfile
 
       - name: Build plugin
-        run: npm run build
+        run: pnpm build
 
       # Obsidian is an Electron app, so it needs a display to run against.
       - name: Run e2e tests
-        run: xvfb-run --auto-servernum npm run e2e
+        run: xvfb-run --auto-servernum pnpm e2e

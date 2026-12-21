@@ -28,7 +28,7 @@ describe('Test package modules tab (shared packages + Tldraw)', () => {
 	before(async () => {
 		await browser.reloadObsidian({
 			vault: testVaultPath,
-			plugins: ['tldraw', 'test-package-modules'],
+			plugins: ['my-tldraw', 'test-package-modules'],
 		})
 	})
 

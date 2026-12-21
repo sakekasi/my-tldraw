@@ -29,7 +29,7 @@ class TestTldrawTabView extends ItemView {
 		contentEl.empty()
 		contentEl.id = 'test-package-modules-tldraw-root'
 
-		const tldrawPlugin = this.app.plugins.plugins['tldraw']
+		const tldrawPlugin = this.app.plugins.plugins['my-tldraw']
 		if (!tldrawPlugin?.instance?.packages) {
 			contentEl.setText('tldraw plugin instance.packages is not available')
 			return
@@ -87,7 +87,7 @@ module.exports = class TestPackageModulesPlugin extends Plugin {
 		let attempts = 0
 		const maxAttempts = 250
 		const timer = window.setInterval(() => {
-			const t = this.app.plugins.plugins['tldraw']
+			const t = this.app.plugins.plugins['my-tldraw']
 			if (t?.instance?.packages) {
 				window.clearInterval(timer)
 				this.setup()

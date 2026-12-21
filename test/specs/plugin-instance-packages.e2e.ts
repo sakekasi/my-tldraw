@@ -3,7 +3,7 @@ import { browser, expect } from '@wdio/globals'
 describe('Plugin instance API', () => {
 	before(async () => {
 		await browser.reloadObsidian({
-			plugins: ['tldraw'],
+			plugins: ['my-tldraw'],
 		})
 	})
 
@@ -11,7 +11,7 @@ describe('Plugin instance API', () => {
 		const checks = await browser.executeObsidian(({ app }) => {
 			type PluginShape = { instance?: { packages?: Record<string, unknown> } }
 			const plugins = app.plugins.plugins as Record<string, PluginShape>
-			const plugin = plugins['tldraw']
+			const plugin = plugins['my-tldraw']
 			if (!plugin) return { ok: false, reason: 'no plugin' }
 
 			const packages = plugin.instance?.packages

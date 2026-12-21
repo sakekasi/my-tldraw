@@ -9,7 +9,7 @@ async function pauseAfterEditorOp(ms = 200): Promise<void> {
 /** createShapes does not always leave a selection; pick the latest geo shape explicitly. */
 export async function ensureLinkableShapeSelected(): Promise<void> {
 	await browser.executeObsidian(({ app }, geoShape: typeof DEFAULT_LINKABLE_GEO_SHAPE) => {
-		const editor = (app.plugins.plugins.tldraw as { currTldrawEditor?: TldrawEditorRef })
+		const editor = (app.plugins.plugins['my-tldraw'] as { currTldrawEditor?: TldrawEditorRef })
 			?.currTldrawEditor
 		if (!editor) throw new Error('tldraw editor not mounted')
 
@@ -30,7 +30,7 @@ export async function ensureLinkableShapeSelected(): Promise<void> {
 
 export async function ensureTldrawSelectTool(): Promise<void> {
 	await browser.executeObsidian(({ app }) => {
-		const editor = (app.plugins.plugins.tldraw as { currTldrawEditor?: TldrawEditorRef })
+		const editor = (app.plugins.plugins['my-tldraw'] as { currTldrawEditor?: TldrawEditorRef })
 			?.currTldrawEditor
 		if (!editor) throw new Error('tldraw editor not mounted')
 		editor.setCurrentTool('select')

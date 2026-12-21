@@ -38,22 +38,22 @@ jobs:
         run: |
           dir=$(node -p 'require("./devtools/config.json").pluginDir ?? "."')
           version="$(node -p "require('./$dir/manifest.json').version")-dev.${GITHUB_RUN_NUMBER}"
-          mkdir release
+          mkdir .dev-release
           node -e '
             const fs = require("fs");
             const m = JSON.parse(fs.readFileSync(process.argv[1] + "/manifest.json", "utf8"));
             m.version = process.argv[2];
-            fs.writeFileSync("release/manifest.json", JSON.stringify(m, null, "\t") + "\n");
+            fs.writeFileSync(".dev-release/manifest.json", JSON.stringify(m, null, "\t") + "\n");
           ' "$dir" "$version"
-          cp "$dir/main.js" release/
-          if [ -f "$dir/styles.css" ]; then cp "$dir/styles.css" release/; fi
+          cp "$dir/main.js" .dev-release/
+          if [ -f "$dir/styles.css" ]; then cp "$dir/styles.css" .dev-release/; fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
       - name: Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "${{ steps.package.outputs.version }}" release/* \
+          gh release create "${{ steps.package.outputs.version }}" .dev-release/* \
             --target "$GITHUB_SHA" \
             --title "${{ steps.package.outputs.version }}" \
             --notes "Dev build of $GITHUB_SHA. Install with BRAT: add this repo as a beta plugin."
