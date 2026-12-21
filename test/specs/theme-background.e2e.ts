@@ -1,8 +1,8 @@
 import { browser, expect } from '@wdio/globals'
 
 /**
- * The canvas background is meant to match Obsidian's own, so a drawing doesn't sit in a differently
- * coloured rectangle.
+ * In dark themes the canvas background matches Obsidian's own, so a drawing doesn't sit in a
+ * differently coloured rectangle. Light themes use a cream paper colour instead.
  *
  * These specs create their own drawing rather than opening a committed fixture, so they don't
  * depend on the schema version of any file on disk and stay valid across tldraw upgrades.
@@ -47,6 +47,7 @@ describe('Canvas background', () => {
 			}
 
 			const result = {
+				isDark: document.body.classList.contains('theme-dark'),
 				canvas: resolve(getComputedStyle(background).backgroundColor),
 				obsidian: resolve(
 					getComputedStyle(document.body).getPropertyValue('--background-primary').trim()
@@ -58,7 +59,9 @@ describe('Canvas background', () => {
 			return result
 		})
 
-		expect(result.canvas).toBe(result.obsidian)
+		// Light themes get the cream paper canvas (#faf7e6, tldraw-theme-overrides.css); dark themes
+		// use Obsidian's own background.
+		expect(result.canvas).toBe(result.isDark ? result.obsidian : 'rgb(250, 247, 230)')
 	})
 
 	it('follows the Obsidian theme when it changes', async () => {
@@ -89,6 +92,7 @@ describe('Canvas background', () => {
 				return resolved
 			}
 			const read = () => ({
+				isDark: document.body.classList.contains('theme-dark'),
 				canvas: resolve(getComputedStyle(background!).backgroundColor),
 				obsidian: resolve(
 					getComputedStyle(document.body).getPropertyValue('--background-primary').trim()
@@ -114,7 +118,8 @@ describe('Canvas background', () => {
 			const settle = Date.now() + 10_000
 			while (Date.now() < settle) {
 				const now = read()
-				if (now.obsidian !== before.obsidian && now.canvas === now.obsidian) break
+				const expected = now.isDark ? now.obsidian : 'rgb(250, 247, 230)'
+				if (now.obsidian !== before.obsidian && now.canvas === expected) break
 				await sleep(100)
 			}
 
@@ -126,6 +131,8 @@ describe('Canvas background', () => {
 
 		// Guards against the assertion below passing trivially because the theme never actually moved.
 		expect(result.after.obsidian).not.toBe(result.before.obsidian)
-		expect(result.after.canvas).toBe(result.after.obsidian)
+		expect(result.after.canvas).toBe(
+			result.after.isDark ? result.after.obsidian : 'rgb(250, 247, 230)'
+		)
 	})
 })
