@@ -119,18 +119,18 @@ jobs:
         uses: actions/setup-node@v6
         with:
           node-version-file: '.nvmrc'
-          cache: 'npm'
-          cache-dependency-path: 'package-lock.json'
 
       - name: Install dependencies
-        run: npm ci
+        run: |
+          npm install -g pnpm@latest
+          pnpm install --frozen-lockfile --config.strict-dep-builds=false
 
       - name: Make release files
         id: make_release_files
         run: |
           set -e
           package_out_dir="$(mktemp -d)"
-          npm run make-release-files -- --package-out-dir="$package_out_dir"
+          pnpm make-release-files --package-out-dir="$package_out_dir"
 
           # Provide the package out directory to the next step
           echo "package_out_dir=$package_out_dir" >> "$GITHUB_OUTPUT"

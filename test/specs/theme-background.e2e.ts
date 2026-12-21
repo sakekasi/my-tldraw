@@ -10,7 +10,7 @@ import { browser, expect } from '@wdio/globals'
 describe('Canvas background', () => {
 	before(async () => {
 		await browser.reloadObsidian({
-			plugins: ['tldraw'],
+			plugins: ['my-tldraw'],
 		})
 	})
 
@@ -18,7 +18,7 @@ describe('Canvas background', () => {
 		const result = await browser.executeObsidian(async ({ app }) => {
 			const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 			const plugin = (app as unknown as { plugins: { plugins: Record<string, any> } }).plugins
-				.plugins.tldraw
+				.plugins['my-tldraw']
 
 			// Otherwise creating a drawing opens the destination picker and blocks the test.
 			plugin.settings.fileDestinations.confirmDestination = false
@@ -65,7 +65,7 @@ describe('Canvas background', () => {
 		const result = await browser.executeObsidian(async ({ app }) => {
 			const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 			const plugin = (app as unknown as { plugins: { plugins: Record<string, any> } }).plugins
-				.plugins.tldraw
+				.plugins['my-tldraw']
 			plugin.settings.fileDestinations.confirmDestination = false
 
 			const file = await plugin.createUntitledTldrFile({})

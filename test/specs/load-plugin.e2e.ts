@@ -16,7 +16,7 @@ declare module 'obsidian' {
 describe('Load Plugin', () => {
     before(async () => {
         await browser.reloadObsidian({
-            plugins: ['tldraw'],
+            plugins: ['my-tldraw'],
         })
     })
 
@@ -25,6 +25,6 @@ describe('Load Plugin', () => {
             return Object.keys(app.plugins.plugins)
         })
 
-        expect(result).toContain('tldraw')
+        expect(result).toContain('my-tldraw')
     })
 })

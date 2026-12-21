@@ -8,7 +8,7 @@ import { browser, expect } from '@wdio/globals'
 describe('View mode', () => {
 	before(async () => {
 		await browser.reloadObsidian({
-			plugins: ['tldraw'],
+			plugins: ['my-tldraw'],
 		})
 	})
 
@@ -16,7 +16,7 @@ describe('View mode', () => {
 		const result = await browser.executeObsidian(async ({ app }) => {
 			const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 			const plugin = (app as unknown as { plugins: { plugins: Record<string, any> } }).plugins
-				.plugins.tldraw
+				.plugins['my-tldraw']
 
 			// Otherwise creating a drawing opens the destination picker and blocks the test.
 			plugin.settings.fileDestinations.confirmDestination = false
