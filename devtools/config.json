@@ -1,0 +1,7 @@
+{
+  "build": "pnpm build",
+  "pluginDir": "dist/production",
+  "vault": "dev-vault",
+  "appVersion": "latest",
+  "openOnStart": "Welcome.md"
+}

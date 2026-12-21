@@ -44,3 +44,7 @@ test/screenshots/e2e/*.png
 
 # Exclude macOS Finder (System Explorer) View States
 .DS_Store
+
+# headless Obsidian (devtools/obsidian.mjs)
+.obsidian-dev/
+.obsidian-cache/
