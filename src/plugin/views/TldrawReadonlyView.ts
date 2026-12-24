@@ -112,5 +112,6 @@ export class ReadonlyTldrawView extends FileView {
 					.setTitle('Open in default app')
 					.onClick(() => this.app.openWithDefaultApp(file.path))
 			)
+		this.adapter.addMobileMenuItems(menu, source)
 	}
 }
