@@ -6,7 +6,7 @@ import { useGalleryTheme } from '../../../gallery/use-gallery-theme'
 import { TLDRAW_LICENSE_KEY } from 'src/tldraw/license'
 import { CameraBookmarks } from 'src/tldraw/camera-bookmarks/bookmarks'
 import { CameraBookmarkHotkeys } from './CameraBookmarkHotkeys'
-import { CameraBookmarkNavigationPanel } from 'src/tldraw/camera-bookmarks/CameraBookmarkNavigationPanel'
+import { CameraBookmarkNavigationPanel } from 'src/plugin/camera-bookmarks/CameraBookmarkNavigationPanel'
 import 'src/styles/camera-bookmarks.css'
 import 'src/styles/tldraw-theme-overrides.css'
 
