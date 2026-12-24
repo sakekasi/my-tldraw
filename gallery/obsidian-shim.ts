@@ -129,6 +129,8 @@ export function setIcon(parent: HTMLElement, iconId: string) {
 // ---------------------------------------------------------------------------
 // Misc
 
+export const Platform = { isMobile: false }
+
 export class App {}
 export class TFile {
 	constructor(
