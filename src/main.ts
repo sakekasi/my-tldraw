@@ -27,6 +27,7 @@ import {
 import { EditableTldrawView } from './obsidian/TldrawView'
 import { createEmbedTldraw } from './obsidian/components/markdown-render-child'
 import { formatFilePrefix } from './obsidian/file/new'
+import { registerFileExplorerTags } from './obsidian/file-explorer-tags'
 import { pluginMenuLabel } from './obsidian/menu'
 import TLDataDocumentStoreManager from './obsidian/plugin/TLDataDocumentStoreManager'
 import { TldrawFileListenerMap } from './obsidian/plugin/TldrawFileListenerMap'
@@ -170,6 +171,9 @@ export default class TldrawPlugin extends Plugin {
 
 		// registers all events needed:
 		this.registerEvents()
+
+		// labels drawings in the file explorer:
+		registerFileExplorerTags(this)
 
 		// registers all commands:
 		this.registerCommands()
