@@ -6,6 +6,17 @@ import { themePreferenceRecord } from 'src/obsidian/settings/constants'
 import { Setting, Group } from '@obsidian-plugin-toolkit/react/components/setting/group'
 import { Dropdown, Toggle } from '@obsidian-plugin-toolkit/react/components'
 
+const toolOptions = {
+	select: 'Select',
+	hand: 'Hand',
+	draw: 'Draw',
+	text: 'Text',
+	eraser: 'Eraser',
+	highlight: 'Highlight',
+	rectangle: 'Rectangle',
+	ellipse: 'Ellipse',
+}
+
 function StartUpSettingsGroup() {
 	const settingsManager = useSettingsManager()
 	const settings = useUserPluginSettings(settingsManager)
@@ -25,6 +36,14 @@ function StartUpSettingsGroup() {
 	const onDefaultToolChange = useCallback(
 		async (value: string) => {
 			settingsManager.settings.toolSelected = value
+			await updateSettings()
+		},
+		[settingsManager, updateSettings]
+	)
+
+	const onMobileDefaultToolChange = useCallback(
+		async (value: string) => {
+			settingsManager.settings.mobileToolSelected = value
 			await updateSettings()
 		},
 		[settingsManager, updateSettings]
@@ -86,18 +105,24 @@ function StartUpSettingsGroup() {
 					control: (
 						<>
 							<Dropdown
-								options={{
-									select: 'Select',
-									hand: 'Hand',
-									draw: 'Draw',
-									text: 'Text',
-									eraser: 'Eraser',
-									highlight: 'Highlight',
-									rectangle: 'Rectangle',
-									ellipse: 'Ellipse',
-								}}
+								options={toolOptions}
 								value={settings.toolSelected}
 								onChange={onDefaultToolChange}
+							/>
+						</>
+					),
+				}}
+			/>
+			<Setting
+				slots={{
+					name: 'Default tool on mobile',
+					desc: 'When opening a tldraw file on a phone or tablet, this setting decides which tool should be selected.',
+					control: (
+						<>
+							<Dropdown
+								options={toolOptions}
+								value={settings.mobileToolSelected}
+								onChange={onMobileDefaultToolChange}
 							/>
 						</>
 					),

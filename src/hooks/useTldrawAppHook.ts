@@ -1,3 +1,4 @@
+import { Platform } from 'obsidian'
 import * as React from 'react'
 import TldrawPlugin from 'src/main'
 import { DEFAULT_ZOOM_SPEED } from 'src/obsidian/TldrawSettingsTab'
@@ -48,9 +49,10 @@ export function useTldrawAppEffects({
 			editor.selectNone()
 		}
 
-		const { gridMode, debugMode, snapMode, focusMode, toolSelected } = settingsManager.settings
+		const { gridMode, debugMode, snapMode, focusMode, toolSelected, mobileToolSelected } =
+			settingsManager.settings
 
-		editor.setCurrentTool(initialTool ?? toolSelected)
+		editor.setCurrentTool(initialTool ?? (Platform.isMobile ? mobileToolSelected : toolSelected))
 
 		editor.user.updateUserPreferences({
 			isSnapMode: snapMode,
