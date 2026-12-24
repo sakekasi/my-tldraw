@@ -33,12 +33,12 @@ jobs:
       # Never prints the key. Fails if tldraw rejects it, warns if it doesn't cover phones.
       - name: Check tldraw license
         env:
-          TLDRAW_LICENSE_KEY: ${{ secrets.TLDRAW_LICENSE_KEY }}
+          TLDRAW_LICENSE_KEY: ${{ secrets.TLDRAW_LICENSE_KEY || secrets.TLDRAW_LICENCE_KEY }}
         run: NODE_ENV=production pnpm exec tsx scripts/check-license.mts
 
       - name: Build
         env:
-          TLDRAW_LICENSE_KEY: ${{ secrets.TLDRAW_LICENSE_KEY }}
+          TLDRAW_LICENSE_KEY: ${{ secrets.TLDRAW_LICENSE_KEY || secrets.TLDRAW_LICENCE_KEY }}
         run: eval "$(node -p 'require("./devtools/config.json").build')"
 
       - name: Package
