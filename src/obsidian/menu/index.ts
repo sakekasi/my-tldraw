@@ -4,7 +4,7 @@ import { TLDRAW_ICON_NAME } from 'src/utils/constants'
 export function pluginMenuLabel(
 	menuItem: MenuItem,
 	{
-		title = 'Tldraw in Obsidian',
+		title = 'My Tldraw',
 	}: {
 		title?: string
 	} = {}
