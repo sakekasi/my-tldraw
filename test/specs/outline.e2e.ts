@@ -17,7 +17,7 @@ describe('Outline panel', () => {
 			const plugin = (app as unknown as { plugins: { plugins: Record<string, any> } }).plugins
 				.plugins['my-tldraw']
 			// Otherwise creating a drawing opens the destination picker and blocks the test.
-			plugin.settings.fileDestinations.confirmDestination = false
+			plugin.settingsManager.settings.fileDestinations.confirmDestination = false
 			const file = await plugin.createUntitledTldrFile({})
 			await plugin.openTldrFile(file, 'new-tab')
 
@@ -74,7 +74,9 @@ describe('Outline panel', () => {
 		await browser.keys(' ')
 		const input = $('.ptl-outline-rename')
 		await input.waitForExist({ timeout: 5000 })
-		await input.setValue('hero box')
+		// Type over the pre-selected name. setValue would clear the field first, and WebDriver's
+		// clear blurs the input, which commits the rename and removes the field mid-edit.
+		await browser.keys('hero box')
 		await browser.keys('Enter')
 
 		await expect(row()).toHaveText('hero box')
