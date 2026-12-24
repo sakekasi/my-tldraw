@@ -1,7 +1,7 @@
 import { browser, expect } from '@wdio/globals'
 
 /**
- * Light mode uses cream paper. Dark mode follows the Obsidian background.
+ * Light mode uses True White paper. Dark mode follows the Obsidian background.
  *
  * These specs create their own drawing rather than opening a committed fixture, so they don't
  * depend on the schema version of any file on disk and stay valid across tldraw upgrades.
@@ -49,7 +49,7 @@ describe('Canvas background', () => {
 				canvas: resolve(getComputedStyle(background).backgroundColor),
 				expected: resolve(
 					document.body.classList.contains('theme-light')
-						? '#faf7e6'
+						? '#fcfcfa'
 						: getComputedStyle(document.body).getPropertyValue('--background-primary').trim()
 				),
 			}
@@ -93,7 +93,7 @@ describe('Canvas background', () => {
 				canvas: resolve(getComputedStyle(background!).backgroundColor),
 				expected: resolve(
 					document.body.classList.contains('theme-light')
-						? '#faf7e6'
+						? '#fcfcfa'
 						: getComputedStyle(document.body).getPropertyValue('--background-primary').trim()
 				),
 			})
