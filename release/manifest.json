@@ -1,7 +1,7 @@
 {
 	"id": "my-tldraw",
 	"name": "My Tldraw",
-	"version": "1.33.0",
+	"version": "1.33.1",
 	"minAppVersion": "1.7.7",
 	"description": "Create whiteboards, diagrams, and drawings with my fork of the tldraw plugin.",
 	"author": "tldraw, Jonathan Mendez, Sam Alhaqab, Saketh Kasibatla",
