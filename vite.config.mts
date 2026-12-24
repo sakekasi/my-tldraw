@@ -33,6 +33,7 @@ export default defineConfig(() => {
     define: {
       'process.env.NODE_ENV': JSON.stringify(prod ? 'production' : 'development'),
       TLDRAW_VERSION,
+      PLUGIN_TLDRAW_LICENSE_KEY: JSON.stringify((process.env.TLDRAW_LICENSE_KEY ?? '').trim()),
       MARKDOWN_POST_PROCESSING_LOGGING: `${!prod}`,
       TLDRAW_COMPONENT_LOGGING: `${!prod}`,
     },
