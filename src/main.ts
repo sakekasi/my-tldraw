@@ -108,8 +108,10 @@ export default class TldrawPlugin extends Plugin {
 			instance.dispose()
 		})
 
+		await this.settingsManager.loadSettings()
+
 		// Before any view exists, so that drawings open with their fonts.
-		await loadVaultFonts(this.app)
+		await loadVaultFonts(this)
 		watchVaultFonts(this)
 
 		this.registerView(VIEW_TYPE_TLDRAW, (leaf) => new EditableTldrawView(leaf, this))
@@ -125,7 +127,6 @@ export default class TldrawPlugin extends Plugin {
 		this.register(disposePdfServices)
 
 		// settings:
-		await this.settingsManager.loadSettings()
 		this.addSettingTab(new TldrawSettingsTab(this.app, this))
 
 		// feedback for Claude Code (off unless enabled in settings):
