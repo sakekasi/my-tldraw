@@ -20,6 +20,7 @@ import { ReadonlyTldrawView } from 'src/plugin/views/TldrawReadonlyView'
 import { TldrawSettingsTab } from 'src/plugin/settings/TldrawSettingsTab'
 import { EditableTldrawView } from 'src/plugin/views/TldrawView'
 import { createEmbedTldraw } from 'src/plugin/embed/markdown-render-child'
+import { registerFileExplorerTags } from 'src/plugin/file-explorer-tags'
 import { pluginMenuLabel } from 'src/plugin/menu'
 import TLDataDocumentStoreManager from 'src/plugin/stores/TLDataDocumentStoreManager'
 import { TldrawFileListenerMap } from 'src/plugin/stores/TldrawFileListenerMap'
@@ -155,6 +156,9 @@ export default class TldrawPlugin extends Plugin {
 
 		// registers all events needed:
 		this.registerEvents()
+
+		// labels drawings in the file explorer:
+		registerFileExplorerTags(this)
 
 		// registers all commands:
 		this.registerCommands()
