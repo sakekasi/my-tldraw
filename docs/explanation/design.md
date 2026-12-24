@@ -10,9 +10,7 @@ It should feel like it was designed by Apple, and should have a fun, playful qua
 
 ## paper look and feel
 
-The background should look like md paper
-
-![md-paper reference](../images/Perforated+edges+of+MD+Notebook+Journal+Codex+1+Day+1+Page.webp)
+The background is speckled True White paper, the same as sakekasi.com and the design system's `Paper`: a `#fcfcfa` base with a fine tooth, a faint cloudy mottle and scattered specks.
 
 ## outline tree view
 
