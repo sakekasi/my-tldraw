@@ -491,3 +491,9 @@ div[data-type='tldraw-read-only'] .view-content.tldraw-view-content {
 	margin: 0;
 	color: var(--text-muted);
 }
+
+/* Sits behind the editor, so it only shows once tldraw has removed the canvas. */
+.ptl-license-notice {
+	position: absolute;
+	inset: 0;
+}
