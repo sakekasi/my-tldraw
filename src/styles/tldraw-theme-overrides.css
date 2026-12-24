@@ -15,20 +15,20 @@
 	--tl-color-background: var(--background-primary);
 }
 
-/* Cream canvas background in light mode, matching MD paper */
+/* True White canvas in light mode, matching the design system's `Paper` (`--color-paper`) */
 .tl-obsidian-theme .tl-theme__light {
-	--tl-color-background: #faf7e6;
+	--tl-color-background: #fcfcfa;
 }
 
 /*
-	Subtle paper grain: tiled greyscale fractal noise centered on 50% grey,
-	soft-lit over the cream so it lightens/darkens without shifting the color.
-	Raise/lower `slope` (and set intercept = 0.5 - 0.5 * slope) for more/less grain.
+	Speckled paper, top to bottom: scattered specks, a faint cloudy mottle, and the paper's fine
+	tooth. PaperBackground.tsx draws the first two and moves all three with the camera. grain.webp
+	is a 2x render of the design system's `paper-grain` SVG, whose blur and lighting filters are
+	too slow to redraw at every zoom step.
 */
 .tl-obsidian-theme .tl-theme__light .tl-background {
-	background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='8' intercept='-3.5'/%3E%3CfeFuncG type='linear' slope='8' intercept='-3.5'/%3E%3CfeFuncB type='linear' slope='8' intercept='-3.5'/%3E%3CfeFuncA type='linear' slope='0' intercept='1'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-	/* background-size and background-position follow the camera, see PaperBackground.tsx */
-	background-blend-mode: soft-light;
+	background-image:
+		var(--ptl-paper-specks, none), var(--ptl-paper-mottle, none), url('../assets/paper/grain.webp');
 }
 
 /* In dark mode, panels use the secondary background */
