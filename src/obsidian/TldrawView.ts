@@ -1,4 +1,4 @@
-import { EditableFileView, TFile, WorkspaceLeaf } from 'obsidian'
+import { EditableFileView, Menu, TFile, WorkspaceLeaf } from 'obsidian'
 import { TldrawStoreIndexedDB } from 'src/tldraw/indexeddb-store'
 import { TLDataDocumentStore } from 'src/utils/document'
 import { loadSnapshot } from 'tldraw'
@@ -111,5 +111,10 @@ export class EditableTldrawView extends EditableFileView {
 
 	override getDisplayText() {
 		return this.file ? this.file.basename : 'NO_FILE'
+	}
+
+	override onPaneMenu(menu: Menu, source: 'more-options' | 'tab-header' | string): void {
+		super.onPaneMenu(menu, source)
+		this.adapter.addMobileMenuItems(menu, source)
 	}
 }

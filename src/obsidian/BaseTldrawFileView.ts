@@ -1,4 +1,4 @@
-import { FileView, Notice, TFile, WorkspaceLeaf } from 'obsidian'
+import { FileView, Menu, Notice, Platform, TFile, WorkspaceLeaf } from 'obsidian'
 import { Root } from 'react-dom/client'
 import InFrontOfTheCanvas from 'src/components/InFrontOfTheCanvas'
 import {
@@ -34,6 +34,18 @@ export function interceptFileViewMethod<
 }
 
 /**
+ * Obsidian puts sections it doesn't know at the bottom of a menu, which on a phone means scrolling.
+ * `Menu.sections` is undocumented, so if it goes away the section just stays at the bottom.
+ */
+function moveSectionToTop(menu: Menu, section: string) {
+	const { sections } = menu as Menu & { sections?: string[] }
+	if (!Array.isArray(sections)) return
+	const index = sections.indexOf(section)
+	if (index !== -1) sections.splice(index, 1)
+	sections.unshift(section)
+}
+
+/**
  * Implements overrides for {@linkcode FileView} by intercepting its methods.
  * We do this to mixin specific behavior into subclasses of FileView.
  *
@@ -54,7 +66,7 @@ export abstract class BaseTldrawFileView<View extends FileView = FileView> {
 	#unregisterOnWindowMigrated?: () => void
 
 	messagesEl?: HTMLElement
-	onMessagesClick?: (evt: MouseEvent) => void
+	onMessagesClick?: (evt: MouseEvent | KeyboardEvent) => void
 	#outlineMessages?: OutlineMessagesSource
 
 	constructor(public fileView: View) {
@@ -96,15 +108,18 @@ export abstract class BaseTldrawFileView<View extends FileView = FileView> {
 			this.refreshView()
 		})
 
-		this.fileView.addAction(MARKDOWN_ICON_NAME, 'View as markdown', () =>
-			this.viewAsMarkdownClicked()
-		)
-		this.fileView.addAction('maximize', 'Toggle fullscreen', () =>
-			toggleFullscreen(this.fileView.contentEl)
-		)
-		this.messagesEl = this.fileView.addAction('message-square', 'View messages', (evt) =>
-			this.onMessagesClick?.(evt)
-		)
+		// The header is too narrow for these on mobile, see addMobileMenuItems.
+		if (!Platform.isMobile) {
+			this.fileView.addAction(MARKDOWN_ICON_NAME, 'View as markdown', () =>
+				this.viewAsMarkdownClicked()
+			)
+			this.fileView.addAction('maximize', 'Toggle fullscreen', () =>
+				toggleFullscreen(this.fileView.contentEl)
+			)
+			this.messagesEl = this.fileView.addAction('message-square', 'View messages', (evt) =>
+				this.onMessagesClick?.(evt)
+			)
+		}
 
 		// The tab header caches the display text and isn't refreshed on rename, so set it ourselves.
 		this.fileView.registerEvent(
@@ -170,13 +185,15 @@ export abstract class BaseTldrawFileView<View extends FileView = FileView> {
 
 		this.registerOnUnloadFile(() => storeInstance.unregister())
 
-		const registration = this.plugin.instance.registerDocumentMessagesAction({
-			key: storeInstance.getInstanceId(),
-			actionEl: this.messagesEl!,
-			messages: storeInstance.messages,
-		})
+		const registration = this.messagesEl
+			? this.plugin.instance.registerDocumentMessagesAction({
+					key: storeInstance.getInstanceId(),
+					actionEl: this.messagesEl,
+					messages: storeInstance.messages,
+				})
+			: undefined
 
-		// The messages live in the outline panel; the header button reveals them there.
+		// The messages live in the outline panel; the header button (or menu item) reveals them there.
 		const outlineMessages = createOutlineMessagesSource(this.plugin, storeInstance.messages)
 		this.#outlineMessages = outlineMessages
 		this.onMessagesClick = () => outlineMessages.reveal()
@@ -184,7 +201,7 @@ export abstract class BaseTldrawFileView<View extends FileView = FileView> {
 		this.registerOnUnloadFile(() => {
 			this.onMessagesClick = undefined
 			this.#outlineMessages = undefined
-			registration.unregister()
+			registration?.unregister()
 		})
 
 		const processedStore = await this.processStore(storeInstance.documentStore)
@@ -328,16 +345,71 @@ export abstract class BaseTldrawFileView<View extends FileView = FileView> {
 		this.plugin.updateViewMode(VIEW_TYPE_MARKDOWN)
 	}
 
+	private openAssetsModal(storeProps: TldrawAppStoreProps) {
+		const assetsModal = new TldrawAssetsModal(this.fileView.app, storeProps, this.fileView.file)
+		assetsModal.open()
+		this.registerOnUnloadFile(() => assetsModal.close())
+	}
+
+	/**
+	 * On mobile the view header has no room for our action buttons, so they go in its "more
+	 * options" menu instead. Call this from the view's `onPaneMenu`.
+	 */
+	addMobileMenuItems(menu: Menu, source: string) {
+		if (!Platform.isMobile || source !== 'more-options') return
+		const { file } = this.fileView
+		if (!file) return
+
+		const storeProps = this.#storeProps
+		if (storeProps) {
+			menu.addItem((item) =>
+				item
+					.setIcon('library')
+					.setSection('tldraw')
+					.setTitle('View assets')
+					.onClick(() => this.openAssetsModal(storeProps))
+			)
+		}
+
+		const messageCount = this.#outlineMessages?.getAll().length
+		menu
+			.addItem((item) =>
+				item
+					.setIcon('message-square')
+					.setSection('tldraw')
+					.setTitle(messageCount ? `View messages (${messageCount})` : 'View messages')
+					.onClick((evt) => this.onMessagesClick?.(evt))
+			)
+			.addItem((item) =>
+				item
+					.setIcon('maximize')
+					.setSection('tldraw')
+					.setTitle('Toggle fullscreen')
+					.onClick(() => toggleFullscreen(this.fileView.contentEl))
+			)
+
+		// For markdown drawings, the plugin's `file-menu` handler already adds "View as Markdown".
+		if (!this.plugin.isTldrawFile(file)) {
+			menu.addItem((item) =>
+				item
+					.setIcon(MARKDOWN_ICON_NAME)
+					.setSection('tldraw')
+					.setTitle('View as Markdown')
+					.onClick(() => this.viewAsMarkdownClicked())
+			)
+		}
+
+		moveSectionToTop(menu, 'tldraw')
+	}
+
 	private updateViewAssetsAction() {
 		const storeProps = this.#storeProps
 		this.#unregisterViewAssetsActionCallback?.()
-		if (!storeProps) return
+		if (!storeProps || Platform.isMobile) return
 
-		const viewAssetsAction = this.fileView.addAction('library', 'View assets', () => {
-			const assetsModal = new TldrawAssetsModal(this.fileView.app, storeProps, this.fileView.file)
-			assetsModal.open()
-			this.registerOnUnloadFile(() => assetsModal.close())
-		})
+		const viewAssetsAction = this.fileView.addAction('library', 'View assets', () =>
+			this.openAssetsModal(storeProps)
+		)
 
 		const removeCb = () => {
 			viewAssetsAction.remove()
