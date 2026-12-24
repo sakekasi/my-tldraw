@@ -87,6 +87,10 @@ export interface TldrawPluginSettings extends LegacyFileDestinationSettings {
 	newFilePrefix: string
 	newFileTimeFormat: string
 	toolSelected: string
+	/**
+	 * Same as `toolSelected`, but used on phones and tablets.
+	 */
+	mobileToolSelected: string
 	themeMode: ThemePreference
 	gridMode: boolean
 	snapMode: boolean
@@ -175,6 +179,7 @@ export const DEFAULT_SETTINGS = {
 	newFilePrefix: 'Tldraw ',
 	newFileTimeFormat: 'YYYY-MM-DD h.mmA',
 	toolSelected: 'select',
+	mobileToolSelected: 'hand',
 	themeMode: 'match-theme',
 	gridMode: false,
 	snapMode: false,
