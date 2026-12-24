@@ -127,8 +127,11 @@ jobs:
 
       - name: Make release files
         id: make_release_files
+        env:
+          TLDRAW_LICENSE_KEY: ${{ secrets.TLDRAW_LICENSE_KEY || secrets.TLDRAW_LICENCE_KEY }}
         run: |
           set -e
+          NODE_ENV=production pnpm exec tsx scripts/check-license.mts
           package_out_dir="$(mktemp -d)"
           pnpm make-release-files --package-out-dir="$package_out_dir"
 

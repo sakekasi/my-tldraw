@@ -7,6 +7,7 @@ import { TldrawInObsidianPluginProvider } from 'src/contexts/plugin'
 import { PluginFeedbackSection } from 'src/feedback/plugin-feedback'
 import { FEEDBACK_ICON, FeedbackToolbar, feedbackToolOverrides } from 'src/feedback/feedback-tool'
 import { useClickAwayListener } from 'src/hooks/useClickAwayListener'
+import { LicenseNotice } from 'src/components/LicenseNotice'
 import { useTldrawAppEffects } from 'src/hooks/useTldrawAppHook'
 import TldrawPlugin from 'src/main'
 import { ObsidianTLAssetStore } from 'src/tldraw/asset-store'
@@ -607,6 +608,7 @@ const TldrawApp = ({
 				setFocusedEditor(false, editor)
 			}}
 		>
+			{editor && <LicenseNotice editor={editor} />}
 			<Tldraw
 				{...storeProps}
 				assetUrls={assetUrls.current}
