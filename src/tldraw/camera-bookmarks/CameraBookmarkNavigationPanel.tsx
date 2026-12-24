@@ -1,12 +1,16 @@
+import { Platform } from 'obsidian'
 import * as React from 'react'
 import { useEffect, useRef } from 'react'
-import { DefaultNavigationPanel, useEditor } from 'tldraw'
+import { DefaultNavigationPanel, PORTRAIT_BREAKPOINT, useBreakpoint, useEditor } from 'tldraw'
 import { CameraBookmarkBar } from './CameraBookmarkBar'
 
 /** tldraw's navigation panel (minimap + zoom controls) with the bookmark chips above it. */
 export function CameraBookmarkNavigationPanel() {
 	const editor = useEditor()
 	const ref = useRef<HTMLDivElement>(null)
+	// tldraw has no minimap below its tablet breakpoint. On a phone the chips would float there
+	// alone, taking canvas space for shortcuts that need a keyboard.
+	const hideBookmarks = useBreakpoint() < PORTRAIT_BREAKPOINT.TABLET && Platform.isMobile
 
 	/*
 		The panel is absolutely positioned, so it contributes no height to tldraw's bottom layout
@@ -37,7 +41,7 @@ export function CameraBookmarkNavigationPanel() {
 
 	return (
 		<div className="ptl-navigation-panel" ref={ref}>
-			<CameraBookmarkBar />
+			{!hideBookmarks && <CameraBookmarkBar />}
 			<DefaultNavigationPanel />
 		</div>
 	)
