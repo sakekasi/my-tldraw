@@ -1,6 +1,7 @@
 # Publishes every push to main as a GitHub release, so the BRAT plugin on your
 # phone can install and auto-update the latest build. Versions look like
-# 1.2.3-dev.45 (manifest version + run number) so BRAT always sees a newer one.
+# 1.2.3-dev.45 (manifest version + run number). BRAT ranks 1.2.3 above 1.2.3-dev.45, so after
+# publishing a plain 1.2.3 release, bump the version or BRAT keeps installing the plain one.
 name: Dev release
 
 on:
