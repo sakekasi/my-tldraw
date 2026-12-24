@@ -1,4 +1,6 @@
 declare global {
+	/** From the `TLDRAW_LICENSE_KEY` environment variable at build time; empty when unset. */
+	const PLUGIN_TLDRAW_LICENSE_KEY: string
 	/**
 	 * The current `tldraw` package version as defined in `node_modules`.
 	 *

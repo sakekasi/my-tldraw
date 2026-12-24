@@ -28,6 +28,7 @@ export default defineConfig(() => {
       port: process.env.PORT ? parseInt(process.env.PORT) : 5173,
     },
     define: {
+      PLUGIN_TLDRAW_LICENSE_KEY: JSON.stringify((process.env.TLDRAW_LICENSE_KEY ?? '').trim()),
       'process.env.NODE_ENV': JSON.stringify(prod ? 'production' : 'development'),
       TLDRAW_VERSION,
     },

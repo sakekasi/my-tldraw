@@ -10,6 +10,7 @@ import { useClickAwayListener } from 'src/plugin/app/hooks/useClickAwayListener'
 import { useTldrawAppEffects } from 'src/plugin/app/hooks/useTldrawAppHook'
 import TldrawPlugin from 'src/plugin/TldrawPlugin'
 import { ObsidianTLAssetStore } from 'src/plugin/assets/asset-store'
+import { LicenseNotice } from 'src/plugin/app/LicenseNotice'
 import { TLDRAW_LICENSE_KEY } from 'src/tldraw/license'
 import { PLUGIN_ACTION_TIDY_UP } from 'src/tldraw/arrange/arrange'
 import { PluginStylePanel } from 'src/tldraw/style-panel/PluginStylePanel'
@@ -627,6 +628,7 @@ const TldrawApp = ({
 				setFocusedEditor(false, editor)
 			}}
 		>
+			{editor && <LicenseNotice editor={editor} />}
 			<Tldraw
 				{...storeProps}
 				assetUrls={assetUrlsRef.current}
