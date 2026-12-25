@@ -37,7 +37,7 @@ import TldrawInObsidianPluginInstance from './obsidian/plugin/instance'
 import { markdownPostProcessor } from './obsidian/plugin/markdown-post-processor'
 import { processFontOverrides, processIconOverrides } from './obsidian/plugin/settings'
 import UserSettingsManager from './obsidian/settings/UserSettingsManager'
-import './tldraw/custom-fonts'
+import { loadVaultFonts, watchVaultFonts } from './obsidian/vault-fonts'
 import {
 	FILE_EXTENSION,
 	FRONTMATTER_KEY,
@@ -108,6 +108,12 @@ export default class TldrawPlugin extends Plugin {
 			instance.dispose()
 		})
 
+		await this.settingsManager.loadSettings()
+
+		// Before any view exists, so that drawings open with their fonts.
+		await loadVaultFonts(this)
+		watchVaultFonts(this)
+
 		this.registerView(VIEW_TYPE_TLDRAW, (leaf) => new EditableTldrawView(leaf, this))
 
 		this.registerView(VIEW_TYPE_TLDRAW_READ_ONLY, (leaf) => new ReadonlyTldrawView(leaf, this))
@@ -121,7 +127,6 @@ export default class TldrawPlugin extends Plugin {
 		this.register(disposePdfServices)
 
 		// settings:
-		await this.settingsManager.loadSettings()
 		this.addSettingTab(new TldrawSettingsTab(this.app, this))
 
 		// feedback for Claude Code (off unless enabled in settings):

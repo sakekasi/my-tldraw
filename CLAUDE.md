@@ -34,3 +34,7 @@ node devtools/obsidian.mjs stop
 - `devtools/Dockerfile` builds the same environment as a container: `docker build -t obsidian-plugin-dev devtools && docker run --rm -it -v "$PWD":/workspace obsidian-plugin-dev`.
 - Every push to `main` publishes a `X.Y.Z-dev.N` GitHub release (`.github/workflows/dev-release.yml`) that the BRAT plugin installs on phones.
 - tldraw loads fonts, icons and translations from `cdn.tldraw.com`. If that host is blocked, drawings still render but the toolbar icons are blank, and `logs` shows `NetworkError`s.
+
+## Fonts
+
+Equity and Concourse are licensed fonts that must not be published, so never commit them here. The plugin loads them from `tldraw/assets/fonts/` (the assets folder setting) in the vault (`src/obsidian/vault-fonts.ts`), named `<Family>-<weight>[-Italic].woff2`; `ConcourseC-800.woff2` becomes the font style `concourse-caps-800`.
