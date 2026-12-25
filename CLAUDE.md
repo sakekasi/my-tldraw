@@ -37,4 +37,4 @@ node devtools/obsidian.mjs stop
 
 ## Fonts
 
-Equity and Concourse are licensed fonts that must not be published, so never commit them here. The plugin loads them from `tldraw/assets/fonts/` (the assets folder setting) in the vault (`src/obsidian/vault-fonts.ts`), named `<Family>-<weight>[-Italic].woff2`; `ConcourseCaps-800.woff2` becomes the font style `concourse-caps-800`.
+Equity and Concourse are licensed fonts that must not be published, so never commit them here. The plugin loads them from `tldraw/assets/fonts/` (the assets folder setting) in the vault (`src/obsidian/vault-fonts.ts`), named `<Family>-<weight>[-Italic].woff2`; `ConcourseC-800.woff2` becomes the font style `concourse-caps-800`.

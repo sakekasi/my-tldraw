@@ -4,7 +4,8 @@ type FontStyleValue = Parameters<typeof DefaultFontStyle.setDefaultValue>[0]
 
 /**
  * A font file in the vault, named `<Family>-<weight>.woff2` or `<Family>-<weight>-Italic.woff2`,
- * e.g. `ConcourseCaps-800-Italic.woff2`.
+ * e.g. `ConcourseT-800-Italic.woff2`. Without an italic file, the browser slants the
+ * upright (Concourse Caps has no italics).
  */
 export type FontFile = {
 	/** Style id without the weight, e.g. `concourse-caps`. This is what drawings store. */
@@ -21,6 +22,7 @@ export type LoadedFontFile = FontFile & { url: string }
 const KNOWN_FAMILIES: Record<string, { family: string; name: string }> = {
 	EquityTextA: { family: 'equity', name: 'Equity Text A' },
 	ConcourseT: { family: 'concourse', name: 'Concourse' },
+	ConcourseC: { family: 'concourse-caps', name: 'Concourse Caps' },
 }
 
 /** New shapes use this font when the vault has it. */

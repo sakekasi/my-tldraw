@@ -18,7 +18,8 @@ describe('parseFontFileName', () => {
 		}
 		expect(id('EquityTextA-400.woff2')).toBe('equity-400')
 		expect(id('ConcourseT-800-Italic.woff2')).toBe('concourse-800 italic')
-		expect(id('ConcourseCaps-800.woff2')).toBe('concourse-caps-800')
+		expect(id('ConcourseC-800.woff2')).toBe('concourse-caps-800')
+		expect(id('NewFont-400.woff2')).toBe('new-font-400')
 		expect(id('Shantell_Sans-Informal_Regular.woff2')).toBeNull()
 		expect(id('notes.md')).toBeNull()
 	})
@@ -38,7 +39,7 @@ describe('registering fonts', () => {
 		expect(fonts['concourse-caps-800'].fontFamily).toContain('"Concourse 800"')
 		expect(addMissingFonts([record])).toEqual([])
 
-		load('ConcourseCaps-800.woff2')
+		load('ConcourseC-800.woff2')
 		expect(fonts['concourse-caps-800'].fontFamily).toContain('"Concourse Caps 800"')
 		expect(
 			DefaultFontStyle.values.filter((v) => (v as string) === 'concourse-caps-800')
