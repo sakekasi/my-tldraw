@@ -34,9 +34,9 @@ describe('File explorer labels', () => {
 
 	it('labels markdown drawings and leaves other files alone', async () => {
 		await expectTag('drawing.md', 'tldraw')
-		const tags = await readTags()
-		expect(tags['note.md']).toBe(null)
-		expect(tags['current-schema.tldr']).toBe('tldr')
+		// Obsidian adds this one itself, some time after the plugin registers the extension.
+		await expectTag('current-schema.tldr', 'tldr')
+		expect((await readTags())['note.md']).toBe(null)
 	})
 
 	it('keeps the label through a rename', async () => {

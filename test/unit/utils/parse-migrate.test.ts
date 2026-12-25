@@ -64,7 +64,7 @@ describe('migrateTldrawFileDataIfNecessary', () => {
 
 	it('throws on unparsable data', () => {
 		expect(() => migrateTldrawFileDataIfNecessary('{"nope": true}')).toThrow(
-			'Unable to parse TldrawFile.'
+			'Unable to parse TldrawFile (notATldrawFile).'
 		)
 	})
 })

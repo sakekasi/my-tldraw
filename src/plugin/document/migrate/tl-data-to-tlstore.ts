@@ -1,3 +1,4 @@
+import { addMissingFonts } from 'src/tldraw/custom-fonts'
 import {
 	createTLSchema,
 	JsonObject,
@@ -14,13 +15,23 @@ import { TLData } from '../document'
  * @returns
  */
 export function migrateTldrawFileDataIfNecessary(tldrawFileData: string | TldrawFile): TLStore {
-	const res = parseTldrawJsonFile({
-		schema: createTLSchema(),
-		json: typeof tldrawFileData === 'string' ? tldrawFileData : JSON.stringify(tldrawFileData),
-	})
+	const json = typeof tldrawFileData === 'string' ? tldrawFileData : JSON.stringify(tldrawFileData)
+	const parse = () => parseTldrawJsonFile({ schema: createTLSchema(), json })
+
+	let res = parse()
+
+	// One font missing from the vault makes tldraw reject the whole drawing.
+	if (!res.ok && res.error.type === 'invalidRecords') {
+		const { records } = JSON.parse(json) as TldrawFile
+		const added = addMissingFonts(records)
+		if (added.length > 0) {
+			console.warn(`Drawing uses fonts missing from the vault: ${added.join(', ')}`)
+			res = parse()
+		}
+	}
 
 	if (!res.ok) {
-		throw new Error('Unable to parse TldrawFile.')
+		throw new Error(`Unable to parse TldrawFile (${res.error.type}).`, { cause: res.error })
 	}
 
 	return res.value

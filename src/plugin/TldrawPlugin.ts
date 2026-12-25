@@ -1,4 +1,4 @@
-import 'src/tldraw/custom-fonts'
+import { loadVaultFonts, watchVaultFonts } from 'src/plugin/vault-fonts'
 import { around } from 'monkey-around'
 import {
 	addIcon,
@@ -93,6 +93,12 @@ export default class TldrawPlugin extends Plugin {
 			instance.dispose()
 		})
 
+		await this.settingsManager.loadSettings()
+
+		// Before any view exists, so that drawings open with their fonts.
+		await loadVaultFonts(this)
+		watchVaultFonts(this)
+
 		this.registerView(VIEW_TYPE_TLDRAW, (leaf) => new EditableTldrawView(leaf, this))
 
 		this.registerView(VIEW_TYPE_TLDRAW_READ_ONLY, (leaf) => new ReadonlyTldrawView(leaf, this))
@@ -106,7 +112,6 @@ export default class TldrawPlugin extends Plugin {
 		this.register(disposePdfServices)
 
 		// settings:
-		await this.settingsManager.loadSettings()
 		this.addSettingTab(new TldrawSettingsTab(this.app, this))
 
 		// feedback for Claude Code (off unless enabled in settings):

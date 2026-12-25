@@ -49,7 +49,6 @@ const context = await createEsbuildObsidianContext({
 		minifySyntax: prod,
 		loader: {
 			'.js': 'jsx',
-			'.woff2': 'dataurl',
 			'.webp': 'dataurl',
 		},
 		outdir,
