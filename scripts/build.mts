@@ -46,6 +46,7 @@ const context = await createEsbuildObsidianContext({
 		treeShaking: true,
 		loader: {
 			'.js': 'jsx',
+			'.webp': 'dataurl',
 		},
 		outdir,
 		define: {
