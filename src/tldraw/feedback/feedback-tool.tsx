@@ -93,7 +93,7 @@ export const feedbackToolOverrides: TLUiOverrides = {
 	tools(editor: Editor, tools) {
 		tools[FEEDBACK_TOOL_ID] = {
 			id: FEEDBACK_TOOL_ID,
-			label: 'Feedback for Claude' as 'tool.select',
+			label: 'Comment' as 'tool.select',
 			icon: FEEDBACK_ICON,
 			kbd: 'shift+/',
 			onSelect() {
@@ -141,10 +141,27 @@ export function FeedbackToolbarContent() {
 	)
 }
 
-export function FeedbackToolbar() {
+export function FeedbackToolbar({ onToggle }: { onToggle?: () => void } = {}) {
 	return (
-		<DefaultToolbar>
-			<FeedbackToolbarContent />
-		</DefaultToolbar>
+		<>
+			{onToggle && (
+				<button className="cc-eye" aria-label="Toggle conversation pins" onClick={onToggle}>
+					<svg
+						width="18"
+						height="18"
+						viewBox="0 0 24 24"
+						fill="none"
+						stroke="currentColor"
+						strokeWidth="2"
+					>
+						<path d="M2 12Q12 -4 22 12Q12 28 2 12Z" />
+						<circle cx="12" cy="12" r="3" />
+					</svg>
+				</button>
+			)}
+			<DefaultToolbar>
+				<FeedbackToolbarContent />
+			</DefaultToolbar>
+		</>
 	)
 }

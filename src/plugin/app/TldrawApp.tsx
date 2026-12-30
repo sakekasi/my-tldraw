@@ -3,7 +3,7 @@ import * as React from 'react'
 import { useEffect, useMemo } from 'react'
 import { createRoot } from 'react-dom/client'
 import { feedbackCommentIcon, lockZoomIcon, sizeExtraSmallIcon, tidyUpIcon } from 'src/assets/data-icons'
-import { PluginFeedbackSection } from 'src/plugin/feedback/plugin-feedback'
+import { Pins } from 'src/plugin/conversations/views'
 import { FEEDBACK_ICON, FeedbackToolbar, feedbackToolOverrides } from 'src/tldraw/feedback/feedback-tool'
 import { TldrawInObsidianPluginProvider } from 'src/plugin/app/contexts/plugin'
 import { useClickAwayListener } from 'src/plugin/app/hooks/useClickAwayListener'
@@ -287,22 +287,13 @@ function createUiComponents(
 	const PdfDropHandler = createPdfDropHandler(plugin, filePath ?? '')
 	const OtherInFront = otherComponents?.InFrontOfTheCanvas
 	// The outline panel replaces tldraw's top-left main menu + page menu.
-	const MenuPanel = () => (
-		<OutlinePanel
-			title={useValue(titleAtom)}
-			messages={messages}
-			feedback={
-				plugin.feedback.enabled ? (
-					<PluginFeedbackSection feedback={plugin.feedback} filePath={filePath} />
-				) : undefined
-			}
-		/>
-	)
+	const MenuPanel = () => <OutlinePanel title={useValue(titleAtom)} messages={messages} />
 	// Views pass their own InFrontOfTheCanvas, so render the link layer alongside it.
 	const InFrontOfTheCanvas = () => (
 		<>
 			{OtherInFront && <OtherInFront />}
 			<LinkLayer />
+			{filePath && <Pins state={plugin.conversations} />}
 			<HotkeyOverrides />
 			<CameraBookmarkHotkeys />
 			<PdfCropSync />
@@ -310,9 +301,8 @@ function createUiComponents(
 			<PdfDropHandler />
 		</>
 	)
-	// Feedback mode is a toolbar tool; views see it once reopened after enabling it in settings.
-	const feedbackComponents: TLComponents = plugin.feedback.enabled
-		? { Toolbar: FeedbackToolbar }
+	const feedbackComponents: TLComponents = filePath
+		? { Toolbar: () => <FeedbackToolbar onToggle={() => plugin.conversations.toggle()} /> }
 		: {}
 	return {
 		...components,
@@ -435,7 +425,7 @@ const TldrawApp = ({
 	const onUiEventRef = React.useRef<TLUiEventHandler>(() => {})
 	const overridesUiRef = React.useRef({
 		...uiOverrides(plugin, (...args) => onUiEventRef.current(...args)),
-		...(plugin.feedback.enabled ? feedbackToolOverrides : {}),
+		...(filePath ? feedbackToolOverrides : {}),
 		...otherUiOverrides,
 	})
 	// The file can be renamed while the view stays mounted, so the header title follows the vault.
@@ -457,12 +447,10 @@ const TldrawApp = ({
 	const storeProps = React.useMemo(() => (!store ? undefined : getEditorStoreProps(store)), [store])
 
 	const [editor, setEditor] = React.useState<Editor>()
-	const allTools = React.useMemo(() => [...(tools ?? []), plugin.feedback.tool], [tools, plugin])
+	const allTools = React.useMemo(() => [...(tools ?? []), plugin.commentTool], [tools, plugin])
 
-	// Lets feedback comments tell which canvas (and file) a mark landed on.
 	useEffect(() => {
-		if (!editor) return
-		return plugin.feedback.registry.register({ editor, filePath })
+		if (editor && filePath) return plugin.conversations.register(editor, filePath)
 	}, [editor, filePath, plugin])
 
 	const [_onInitialSnapshot, setOnInitialSnapshot] = React.useState<typeof onInitialSnapshot>(

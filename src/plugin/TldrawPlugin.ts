@@ -25,7 +25,8 @@ import { pluginMenuLabel } from 'src/plugin/menu'
 import TLDataDocumentStoreManager from 'src/plugin/stores/TLDataDocumentStoreManager'
 import { TldrawFileListenerMap } from 'src/plugin/stores/TldrawFileListenerMap'
 import { registerCommands } from 'src/plugin/commands'
-import { PluginFeedback } from './feedback/plugin-feedback'
+import { commentTool, Conversations, viewType } from './conversations/controller'
+import { ConversationView } from './conversations/views'
 import TldrawInObsidianPluginInstance from 'src/plugin/instance'
 import { markdownPostProcessor } from 'src/plugin/embed/markdown-post-processor'
 import { processFontOverrides, processIconOverrides } from 'src/plugin/settings/process-overrides'
@@ -61,7 +62,8 @@ export default class TldrawPlugin extends Plugin {
 	transientUpdate: boolean = false
 
 	readonly settingsManager = new UserSettingsManager(this)
-	readonly feedback = new PluginFeedback(this)
+	readonly conversations = new Conversations(this)
+	readonly commentTool = commentTool(this.conversations)
 	readonly viewModeManager = new ViewModeManager(this)
 	readonly fileCreator = new TldrawFileCreator(this)
 	readonly tldrawFileListeners = new TldrawFileListenerMap(this)
@@ -114,18 +116,18 @@ export default class TldrawPlugin extends Plugin {
 		// settings:
 		this.addSettingTab(new TldrawSettingsTab(this.app, this))
 
-		// feedback for Claude Code (off unless enabled in settings):
-		void this.feedback.sync(true)
-		const unsubscribeFeedback = this.settingsManager.store.subscribe(() => void this.feedback.sync())
-		this.register(() => {
-			unsubscribeFeedback()
-			void this.feedback.dispose()
+		this.registerView(viewType, (leaf) => new ConversationView(leaf, this.conversations))
+		this.addCommand({
+			id: 'toggle-conversation-pins',
+			name: 'Toggle conversation pins',
+			callback: () => this.conversations.toggle(),
 		})
 		this.addCommand({
-			id: 'toggle-feedback-mode',
-			name: 'Toggle feedback mode (comment for Claude Code)',
-			callback: () => this.feedback.toggle(),
+			id: 'open-conversations',
+			name: 'Open canvas conversations',
+			callback: () => void this.conversations.show(),
 		})
+		this.app.workspace.onLayoutReady(() => void this.conversations.start())
 
 		// icons:
 		addIcon(TLDRAW_ICON_NAME, TLDRAW_ICON)
