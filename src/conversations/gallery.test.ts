@@ -20,3 +20,13 @@ it('pairs one interactive inbox and ten fixed previews with their own JSON', () 
 	expect(html).toContain('Could not send.')
 	expect(html).toContain('No conversations yet.')
 })
+
+vi.mock('../../gallery/use-gallery-theme', () => ({ useGalleryTheme: () => 'light' }))
+
+it('shows the conversation title on a pin and keeps the new comment prompt', async () => {
+	const { default: Pins } = await import('./CanvasPinsGallery')
+	const html = renderToStaticMarkup(React.createElement(Pins))
+	expect(html).toContain('>How many jobs can run at once?</strong>')
+	expect(html).toContain('>New comment</strong>')
+	expect(html).not.toContain('>Conversation</strong>')
+})
