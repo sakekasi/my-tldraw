@@ -69,33 +69,37 @@ export class ConversationView extends ItemView {
 function ActiveSidebar({ state }: Props) {
 	useRevision(state)
 	const session = state.selectedSession
-	const { drawings, selectedDrawingId, load } = state.workspace
+	const paths = state.drawings()
 	return (
 		<div className="cc-drawing-panel">
 			<select
 				className="cc-drawing-picker"
 				aria-label="Conversation drawing"
-				value={selectedDrawingId ?? ''}
-				onChange={(e) => state.dispatch({ type: 'DrawingPicked', id: e.currentTarget.value })}
+				value={state.selectedPath ?? ''}
+				onChange={(e) =>
+					state.selectDrawing({ type: 'DrawingPicked', path: e.currentTarget.value })
+				}
 			>
 				<option value="" disabled>
 					Choose a drawing…
 				</option>
-				{Object.values(drawings).map(({ id, vaultPath }) => (
-					<option key={id} value={id}>
-						{vaultPath}
+				{paths.map((path) => (
+					<option key={path} value={path}>
+						{path}
 					</option>
 				))}
 			</select>
 			{session ? (
 				<Sidebar key={session.snapshot().drawing.id} state={session} />
-			) : load.kind === 'failed' ? (
-				<button onClick={() => state.dispatch({ type: 'RetryRequested' })}>
+			) : state.failed ? (
+				<button
+					onClick={() => state.selectDrawing({ type: 'DrawingPicked', path: state.selectedPath! })}
+				>
 					Retry loading conversations
 				</button>
 			) : (
 				<p className="cc-sidebar-placeholder" role="status">
-					{selectedDrawingId
+					{state.selectedPath
 						? 'Loading conversations…'
 						: 'Choose or open a drawing to see conversations.'}
 				</p>
