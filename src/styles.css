@@ -11,6 +11,8 @@
 @import url('styles/arrange.css');
 @import url('styles/fullscreen.css');
 @import url('styles/feedback.css');
+@import url('styles/conversations.css');
+@import url('components/atoms/text-input.css');
 
 /* 
 	!!! Please prefix all custom classes with 'ptl' !!!

@@ -6,7 +6,6 @@ import { SettingsManagerContext } from 'src/contexts/setting-manager-context'
 import UserSettingsManager from 'src/obsidian/settings/UserSettingsManager'
 import AssetsSettings from './AssetsSettings'
 import EmbedsSettings from './EmbedsSettings'
-import FeedbackSettings from './FeedbackSettings'
 import FileSettings from './FileSettings'
 import StartUpSettings from './StartUpSettings'
 import TldrawEditorOptions from './TldrawEditorOptions'
@@ -41,10 +40,6 @@ const TABS = {
 	assets: {
 		label: 'Assets',
 		Component: AssetsSettings,
-	},
-	feedback: {
-		label: 'Feedback',
-		Component: FeedbackSettings,
 	},
 } satisfies Record<
 	string,
