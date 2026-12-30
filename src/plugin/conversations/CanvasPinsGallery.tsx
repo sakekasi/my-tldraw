@@ -2,6 +2,7 @@ import * as React from 'react'
 import { createShapeId, Editor, Tldraw, TLPageId, toRichText } from 'tldraw'
 import { GallerySection } from '../../../gallery/registry'
 import { useGalleryTheme } from '../../../gallery/use-gallery-theme'
+import { hitsPin, PinOverlayUtil } from './PinOverlay'
 
 import '../components/atoms/text-input.css'
 import { TextInput } from '../components/atoms/TextInput'
@@ -108,8 +109,14 @@ function Playground({ session, reveal }: { session: Session; reveal: () => void 
 					{placing ? 'Cancel placement' : '+ Comment'}
 				</button>
 			</div>
-			<div className="pin-stage" onPointerDown={() => session.view({ popup: undefined })}>
+			<div
+				className="pin-stage"
+				onPointerDown={(e) => {
+					if (editor && !hitsPin(editor, e)) session.view({ popup: undefined })
+				}}
+			>
 				<Tldraw
+					overlayUtils={[PinOverlayUtil]}
 					licenseKey={TLDRAW_LICENSE_KEY}
 					autoFocus={false}
 					hideUi

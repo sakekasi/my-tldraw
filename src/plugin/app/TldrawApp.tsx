@@ -3,6 +3,7 @@ import * as React from 'react'
 import { useEffect, useMemo } from 'react'
 import { createRoot } from 'react-dom/client'
 import { feedbackCommentIcon, lockZoomIcon, sizeExtraSmallIcon, tidyUpIcon } from 'src/assets/data-icons'
+import { PinOverlayUtil } from '../conversations/PinOverlay'
 import { Pins } from 'src/plugin/conversations/views'
 import { FEEDBACK_ICON, FeedbackToolbar, feedbackToolOverrides } from 'src/tldraw/feedback/feedback-tool'
 import { TldrawInObsidianPluginProvider } from 'src/plugin/app/contexts/plugin'
@@ -632,7 +633,7 @@ const TldrawApp = ({
 				onMount={setAppState}
 				tools={allTools}
 				shapeUtils={fitToContentShapeUtils}
-				overlayUtils={overlayUtils}
+				overlayUtils={[PinOverlayUtil, ...(overlayUtils ?? [])]}
 				licenseKey={TLDRAW_LICENSE_KEY}
 			/>
 		</div>

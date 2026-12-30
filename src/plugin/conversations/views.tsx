@@ -5,6 +5,7 @@ import { useEditor } from 'tldraw'
 import { Conversations, viewType } from './controller'
 import { Session } from './model'
 import { LivePins } from './Pin'
+import { hitsPin } from './PinOverlay'
 
 import { Sidebar } from './Sidebar'
 
@@ -24,7 +25,11 @@ function DrawingPins({ state, session }: Props & { session: Session }) {
 
 	React.useEffect(() => {
 		const dismiss = (e: PointerEvent) => {
-			if (session.snapshot().ui.popup && !(e.target as Element).closest('.cc-popup,.cc-pin')) {
+			if (
+				session.snapshot().ui.popup &&
+				!(e.target as Element).closest('.cc-popup') &&
+				!(editor.getContainer().contains(e.target as Node) && hitsPin(editor, e))
+			) {
 				session.view({ popup: undefined })
 			}
 		}
