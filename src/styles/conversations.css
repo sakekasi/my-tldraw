@@ -1,0 +1,320 @@
+.cc-pin,
+.cc-popup,
+.cc-eye {
+	position: absolute;
+	pointer-events: auto;
+	z-index: 350;
+}
+button.cc-pin {
+	transform: translate(-50%, -100%);
+	border-radius: 16px 16px 16px 3px;
+	background: var(--interactive-accent);
+	color: var(--text-on-accent);
+	padding: 6px;
+	font-weight: bold;
+	font-size: 11px;
+}
+.cc-popup {
+	background: var(--background-primary);
+	color: var(--text-normal);
+	width: min(300px, 96%);
+	max-height: min(300px, 90%);
+	overflow: auto;
+	border-radius: 12px;
+	box-shadow: var(--shadow-s);
+	z-index: 351;
+}
+.cc-panel {
+	padding: 12px;
+	user-select: text;
+	overflow-wrap: anywhere;
+}
+.cc-panel textarea,
+.cc-panel input {
+	width: 100%;
+	margin: 8px 0;
+}
+.cc-panel p {
+	white-space: pre-wrap;
+}
+.cc-panel summary {
+	cursor: pointer;
+	margin: 12px 0;
+}
+.cc-panel details button {
+	display: block;
+	width: 100%;
+	text-align: left;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.cc-eye {
+	bottom: 64px;
+	left: 50%;
+	opacity: 0;
+}
+.cc-eye:hover,
+.cc-eye:focus,
+.cc-eye:has(+ *:hover) {
+	opacity: 1;
+}
+.cc-panel {
+	font-size: var(--font-ui-small);
+	color: var(--text-normal);
+}
+.cc-panel details {
+	margin-top: 18px;
+}
+.cc-panel summary {
+	font-weight: 600;
+	color: var(--text-muted);
+}
+.cc-panel details button {
+	height: auto;
+	background: transparent;
+	box-shadow: none;
+	border: 0;
+	border-bottom: 1px solid var(--background-modifier-border);
+	border-radius: 0;
+	padding: 12px 6px;
+	color: var(--text-normal);
+	white-space: normal;
+	line-height: 1.45;
+}
+.cc-panel details button:hover {
+	background: var(--background-modifier-hover);
+}
+.cc-panel small {
+	display: block;
+	font-size: 12px;
+	color: var(--text-muted);
+}
+.cc-panel p {
+	line-height: 1.55;
+	margin: 16px 0;
+}
+.cc-panel p strong {
+	display: block;
+	font-size: 11px;
+	color: var(--text-muted);
+}
+.cc-panel textarea {
+	min-height: 84px;
+	border-radius: 8px;
+	border: 1px solid var(--background-modifier-border);
+	color: var(--text-normal);
+	background: var(--background-primary);
+	padding: 10px;
+	font: inherit;
+	resize: vertical;
+}
+.cc-panel button + button {
+	margin-left: 6px;
+}
+.cc-panel details button + button {
+	margin-left: 0;
+}
+.cc-panel input,
+.cc-panel textarea {
+	box-sizing: border-box;
+}
+.cc-panel h4 {
+	font-size: 16px;
+	line-height: 1.4;
+}
+.cc-eye:has(~ .tlui-main-toolbar:is(:hover, :focus-within)) {
+	opacity: 1;
+}
+.nav-folder:has(> .nav-folder-title[data-path='Canvas Conversations']) {
+	display: none;
+}
+.workspace-leaf-content[data-type='tldraw-conversations'] .view-content {
+	padding: 0;
+	overflow: hidden;
+}
+.cc-sidebar,
+.cc-thread {
+	display: flex;
+	flex-direction: column;
+	min-height: 0;
+	flex: 1;
+	box-sizing: border-box;
+}
+.cc-sidebar {
+	height: 100%;
+	overflow: auto;
+	background: var(--background-primary);
+	padding: 10px 12px 14px;
+}
+.cc-heading,
+.cc-meta,
+.cc-compose {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+}
+.cc-heading strong {
+	flex: 1;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	font-size: var(--font-ui-medium);
+}
+.cc-panel :is(.cc-heading, .cc-meta) button,
+.cc-panel button.cc-latest {
+	padding: 0;
+	display: grid;
+	place-items: center;
+	flex: none;
+	width: 34px;
+	height: 34px;
+	border-radius: 50%;
+	color: inherit;
+	background: transparent;
+	box-shadow: none;
+	border: 0;
+	margin: 0;
+}
+.cc-panel :is(.cc-heading, .cc-meta) button:hover {
+	background: var(--background-modifier-hover);
+}
+.cc-history {
+	overflow: auto;
+	overscroll-behavior: contain;
+	padding: 10px 4px;
+	flex: 1;
+	min-height: 0;
+}
+.cc-message {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	margin: 12px auto 20px;
+	max-width: 800px;
+}
+.cc-body {
+	font-size: var(--font-ui-medium);
+	line-height: 1.55;
+	white-space: pre-wrap;
+	user-select: text;
+}
+.cc-self {
+	align-items: flex-end;
+}
+.cc-self .cc-body {
+	max-width: 83%;
+	box-sizing: border-box;
+	padding: 9px 15px;
+	border-radius: 21px;
+	background: color-mix(in srgb, var(--interactive-accent) 11%, var(--background-primary));
+	color: color-mix(in srgb, var(--text-normal) 72%, var(--interactive-accent));
+}
+.cc-meta {
+	font-size: 12px;
+	color: var(--text-muted);
+	gap: 3px;
+	margin: 3px 5px 0;
+}
+.cc-panel .cc-meta button {
+	width: 28px;
+	height: 28px;
+}
+.cc-meta svg {
+	width: 15px;
+}
+.cc-thread .cc-compose {
+	position: relative;
+	display: block;
+	flex: none;
+}
+.cc-panel .cc-compose .cc-latest {
+	position: absolute;
+	bottom: calc(100% + 10px);
+	left: calc(50% - 17px);
+	border: 1px solid var(--background-modifier-border);
+	background: var(--background-primary);
+	box-shadow: var(--shadow-s);
+}
+.cc-popup .cc-history {
+	flex: auto;
+	max-height: 140px;
+}
+.cc-popup .cc-thread {
+	margin-top: 8px;
+}
+@media (max-width: 600px), (pointer: coarse) {
+	.cc-sidebar {
+		padding: 10px 12px max(12px, env(safe-area-inset-bottom));
+	}
+	.cc-heading button,
+	.cc-compose {
+		border: 1px solid var(--background-modifier-border);
+		box-shadow: var(--shadow-s);
+	}
+	.cc-panel .cc-heading button {
+		width: 40px;
+		height: 40px;
+		background: var(--background-secondary);
+	}
+	.cc-panel .cc-meta button {
+		width: 36px;
+		height: 36px;
+	}
+	.cc-body {
+		font-size: 16px;
+	}
+}
+button.cc-pin {
+	position: absolute;
+	z-index: 349;
+	display: grid;
+	place-items: center;
+	width: 32px;
+	height: 32px;
+	border: 2px solid var(--background-primary);
+	box-shadow: 0 2px 6px #0002;
+	cursor: pointer;
+}
+button.cc-pin:is([data-hover='true'], [aria-expanded='true']) {
+	outline: 3px solid color-mix(in srgb, var(--interactive-accent) 35%, transparent);
+	transform: translate(-50%, -100%) scale(1.12);
+	transform-origin: bottom center;
+}
+.cc-pin-hint {
+	position: absolute;
+	z-index: 350;
+	max-width: 210px;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	background: var(--background-primary);
+	color: var(--text-normal);
+	padding: 9px;
+	border-radius: 9px;
+	box-shadow: 0 3px 14px #0002;
+	font-size: 13px;
+	pointer-events: none;
+}
+.cc-panel.cc-popup {
+	position: absolute;
+	box-sizing: border-box;
+	border: 1px solid var(--background-modifier-border);
+	box-shadow: 0 8px 32px #0002;
+	border-radius: 18px;
+}
+.cc-popup .cc-heading strong {
+	font-size: 14px;
+}
+.cc-popup .cc-heading button + button {
+	margin: 0;
+}
+.cc-popup .cc-history {
+	max-height: 110px;
+}
+
+.cc-filename,
+.cc-sidebar details > summary {
+	font-variant-caps: all-small-caps;
+	font-size: var(--font-ui-medium);
+	letter-spacing: 0.055em;
+}

@@ -161,3 +161,41 @@ body,
 .modal-container.gallery-inline-modal .modal {
 	max-height: none;
 }
+
+@media (max-width: 700px) {
+	.gallery-layout {
+		grid-template-columns: minmax(0, 1fr);
+		grid-template-rows: auto minmax(0, 1fr);
+	}
+
+	.gallery-sidebar {
+		position: static;
+		height: auto;
+		max-height: 24dvh;
+		padding: 8px 12px;
+		border-right: none;
+		border-bottom: 1px solid var(--background-modifier-border);
+	}
+
+	.gallery-sidebar-header {
+		margin-bottom: 4px;
+	}
+
+	.gallery-nav {
+		display: flex;
+		flex-wrap: wrap;
+	}
+
+	.gallery-subnav {
+		display: none;
+	}
+
+	.gallery-main {
+		height: auto;
+		padding: 16px 12px 64px;
+	}
+
+	.gallery-section {
+		overflow-x: auto;
+	}
+}

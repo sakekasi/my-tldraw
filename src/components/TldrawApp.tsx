@@ -2,30 +2,35 @@ import { Platform } from 'obsidian'
 import * as React from 'react'
 import { useEffect, useMemo } from 'react'
 import { createRoot } from 'react-dom/client'
-import { feedbackCommentIcon, lockZoomIcon, sizeExtraSmallIcon, tidyUpIcon } from 'src/assets/data-icons'
+import {
+	feedbackCommentIcon,
+	lockZoomIcon,
+	sizeExtraSmallIcon,
+	tidyUpIcon,
+} from 'src/assets/data-icons'
+import { LicenseNotice } from 'src/components/LicenseNotice'
 import { TldrawInObsidianPluginProvider } from 'src/contexts/plugin'
-import { PluginFeedbackSection } from 'src/feedback/plugin-feedback'
+import { Pins } from 'src/conversations/views'
 import { FEEDBACK_ICON, FeedbackToolbar, feedbackToolOverrides } from 'src/feedback/feedback-tool'
 import { useClickAwayListener } from 'src/hooks/useClickAwayListener'
-import { LicenseNotice } from 'src/components/LicenseNotice'
 import { useTldrawAppEffects } from 'src/hooks/useTldrawAppHook'
 import TldrawPlugin from 'src/main'
-import { ObsidianTLAssetStore } from 'src/tldraw/asset-store'
-import { TLDRAW_LICENSE_KEY } from 'src/tldraw/license'
+import { exitFullscreen, useIsInFullscreenTarget } from 'src/obsidian/fullscreen'
 import { PLUGIN_ACTION_TIDY_UP } from 'src/tldraw/arrange/arrange'
-import { PluginStylePanel } from 'src/tldraw/style-panel/PluginStylePanel'
+import { ObsidianTLAssetStore } from 'src/tldraw/asset-store'
 import { createCameraBookmarkHotkeys } from 'src/tldraw/camera-bookmarks/CameraBookmarkHotkeys'
 import { CameraBookmarkNavigationPanel } from 'src/tldraw/camera-bookmarks/CameraBookmarkNavigationPanel'
-import { createHotkeyOverrides } from 'src/tldraw/HotkeyOverrides'
 import { fitToContentShapeUtils } from 'src/tldraw/fit-to-content/fit-to-content'
+import { createHotkeyOverrides } from 'src/tldraw/HotkeyOverrides'
+import { TLDRAW_LICENSE_KEY } from 'src/tldraw/license'
 import { createLinkLayer } from 'src/tldraw/links/LinkLayer'
-import { createPdfCropSync } from 'src/tldraw/pdf/PdfCropSync'
-import { LabelColorSync } from 'src/tldraw/styles/LabelColorSync'
-import { OutlinePanel } from 'src/tldraw/outline/OutlinePanel'
 import { OutlineMessagesSource } from 'src/tldraw/outline/MessagesSection'
+import { OutlinePanel } from 'src/tldraw/outline/OutlinePanel'
 import { getShapeVisibility } from 'src/tldraw/outline/visibility'
+import { createPdfCropSync } from 'src/tldraw/pdf/PdfCropSync'
 import { createPdfDropHandler } from 'src/tldraw/pdf/PdfDropHandler'
-import { exitFullscreen, useIsInFullscreenTarget } from 'src/obsidian/fullscreen'
+import { PluginStylePanel } from 'src/tldraw/style-panel/PluginStylePanel'
+import { LabelColorSync } from 'src/tldraw/styles/LabelColorSync'
 import {
 	CREATE_PAGE_ACTION,
 	PLUGIN_ACTION_TOGGLE_FULLSCREEN,
@@ -312,7 +317,10 @@ const components: TLComponents = {
 
 /** Display name for the outline panel, e.g. "Attachments/figures.md" → "figures". */
 function fileTitle(filePath: string | undefined) {
-	const name = filePath?.split('/').pop()?.replace(/\.(md|tldr)$/, '')
+	const name = filePath
+		?.split('/')
+		.pop()
+		?.replace(/\.(md|tldr)$/, '')
 	return name || 'Untitled'
 }
 
@@ -376,7 +384,7 @@ const TldrawApp = ({
 	})
 	const overridesUi = React.useRef({
 		...uiOverrides(plugin),
-		...(plugin.feedback.enabled ? feedbackToolOverrides : {}),
+		...(filePath ? feedbackToolOverrides : {}),
 		...otherUiOverrides,
 	})
 	// The file can be renamed while the view stays mounted, so the header title follows the vault.
@@ -401,22 +409,13 @@ const TldrawApp = ({
 			const PdfDropHandler = createPdfDropHandler(plugin, filePath ?? '')
 			const OtherInFront = otherComponents?.InFrontOfTheCanvas
 			// The outline panel replaces tldraw's top-left main menu + page menu.
-			const MenuPanel = () => (
-				<OutlinePanel
-					title={useValue(titleAtom)}
-					messages={messages}
-					feedback={
-						plugin.feedback.enabled ? (
-							<PluginFeedbackSection feedback={plugin.feedback} filePath={filePath} />
-						) : undefined
-					}
-				/>
-			)
+			const MenuPanel = () => <OutlinePanel title={useValue(titleAtom)} messages={messages} />
 			// Views pass their own InFrontOfTheCanvas, so render the link layer alongside it.
 			const InFrontOfTheCanvas = () => (
 				<>
 					{OtherInFront && <OtherInFront />}
 					<LinkLayer />
+					{filePath && <Pins state={plugin.conversations} />}
 					<HotkeyOverrides />
 					<CameraBookmarkHotkeys />
 					<PdfCropSync />
@@ -424,9 +423,8 @@ const TldrawApp = ({
 					<PdfDropHandler />
 				</>
 			)
-			// Feedback mode is a toolbar tool; views see it once reopened after enabling it in settings.
-			const feedbackComponents: TLComponents = plugin.feedback.enabled
-				? { Toolbar: FeedbackToolbar }
+			const feedbackComponents: TLComponents = filePath
+				? { Toolbar: () => <FeedbackToolbar onToggle={() => plugin.conversations.toggle()} /> }
 				: {}
 			return {
 				...components,
@@ -441,12 +439,10 @@ const TldrawApp = ({
 	const storeProps = React.useMemo(() => (!store ? undefined : getEditorStoreProps(store)), [store])
 
 	const [editor, setEditor] = React.useState<Editor>()
-	const allTools = React.useMemo(() => [...(tools ?? []), plugin.feedback.tool], [tools, plugin])
+	const allTools = React.useMemo(() => [...(tools ?? []), plugin.commentTool], [tools, plugin])
 
-	// Lets feedback comments tell which canvas (and file) a mark landed on.
 	useEffect(() => {
-		if (!editor) return
-		return plugin.feedback.registry.register({ editor, filePath })
+		if (editor && filePath) return plugin.conversations.register(editor, filePath)
 	}, [editor, filePath, plugin])
 
 	const [_onInitialSnapshot, setOnInitialSnapshot] = React.useState<typeof onInitialSnapshot>(

@@ -17,6 +17,8 @@ import { Root } from 'react-dom/client'
 import { Editor, TLDRAW_FILE_EXTENSION, TLStore } from 'tldraw'
 import { createReactStatusBarViewMode } from './components/StatusBarViewMode'
 import createMain from './components/plugin/TldrawInObsidian'
+import { commentTool, Conversations, viewType } from './conversations/controller'
+import { ConversationView } from './conversations/views'
 import { TldrawOfflineFileView } from './obsidian/TldrawOfflineFileView'
 import { ReadonlyTldrawView } from './obsidian/TldrawReadonlyView'
 import {
@@ -26,9 +28,10 @@ import {
 } from './obsidian/TldrawSettingsTab'
 import { EditableTldrawView } from './obsidian/TldrawView'
 import { createEmbedTldraw } from './obsidian/components/markdown-render-child'
-import { formatFilePrefix } from './obsidian/file/new'
 import { registerFileExplorerTags } from './obsidian/file-explorer-tags'
+import { formatFilePrefix } from './obsidian/file/new'
 import { pluginMenuLabel } from './obsidian/menu'
+import { disposePdfServices } from './obsidian/pdf/pdf-services'
 import TLDataDocumentStoreManager from './obsidian/plugin/TLDataDocumentStoreManager'
 import { TldrawFileListenerMap } from './obsidian/plugin/TldrawFileListenerMap'
 import { registerCommands } from './obsidian/plugin/commands'
@@ -64,8 +67,6 @@ import { useStatusBarState } from './utils/stores'
 import { createRawTldrawFile } from './utils/tldraw-file'
 import { tldrawFileToJson } from './utils/tldraw-file/tldraw-file-to-json'
 import { checkAndCreateFolder, getNewUniqueFilepath, isValidViewType } from './utils/utils'
-import { disposePdfServices } from './obsidian/pdf/pdf-services'
-import { PluginFeedback } from './feedback/plugin-feedback'
 
 export default class TldrawPlugin extends Plugin {
 	#instance?: TldrawInObsidianPluginInstance
@@ -82,7 +83,8 @@ export default class TldrawPlugin extends Plugin {
 	readonly tldrawFileMetadataListeners = new TldrawFileListenerMap(this)
 	readonly tlDataDocumentStoreManager = new TLDataDocumentStoreManager(this)
 	currTldrawEditor?: Editor
-	readonly feedback = new PluginFeedback(this)
+	readonly conversations = new Conversations(this)
+	readonly commentTool = commentTool(this.conversations)
 
 	// misc:
 	embedBoundsSelectorIcon: string
@@ -129,18 +131,18 @@ export default class TldrawPlugin extends Plugin {
 		// settings:
 		this.addSettingTab(new TldrawSettingsTab(this.app, this))
 
-		// feedback for Claude Code (off unless enabled in settings):
-		void this.feedback.sync(true)
-		const unsubscribeFeedback = this.settingsManager.store.subscribe(() => void this.feedback.sync())
-		this.register(() => {
-			unsubscribeFeedback()
-			void this.feedback.dispose()
+		this.registerView(viewType, (leaf) => new ConversationView(leaf, this.conversations))
+		this.addCommand({
+			id: 'toggle-conversation-pins',
+			name: 'Toggle conversation pins',
+			callback: () => this.conversations.toggle(),
 		})
 		this.addCommand({
-			id: 'toggle-feedback-mode',
-			name: 'Toggle feedback mode (comment for Claude Code)',
-			callback: () => this.feedback.toggle(),
+			id: 'open-conversations',
+			name: 'Open canvas conversations',
+			callback: () => void this.conversations.show(),
 		})
+		this.app.workspace.onLayoutReady(() => void this.conversations.start())
 
 		// icons:
 		addIcon(TLDRAW_ICON_NAME, TLDRAW_ICON)
