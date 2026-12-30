@@ -1,4 +1,4 @@
-import type { Plugin } from 'obsidian'
+import type { Plugin, TFile } from 'obsidian'
 import { Notice } from 'obsidian'
 import { Editor, StateNode, TLPointerEventInfo } from 'tldraw'
 import { Conversation, Session } from './model'
@@ -13,6 +13,45 @@ export class Conversations {
 	private sessions = new Map<string, Session>()
 	private loading = new Map<string, Promise<Session>>()
 	private ready = false
+	selectedPath?: string
+	private lastDetail = new Map<string, string>()
+	private loadError?: string
+	get selectedSession() {
+		return this.selectedPath ? this.sessions.get(this.selectedPath) : undefined
+	}
+	get failed() {
+		return !!this.selectedPath && this.selectedPath === this.loadError
+	}
+	drawings() {
+		const paths = new Set(this.editors.values())
+		for (const f of this.plugin.app.vault.getFiles()) {
+			if (
+				f.extension === 'tldr' ||
+				f.extension === 'tldraw' ||
+				(f.extension === 'md' && this.plugin.isTldrawFile(f))
+			)
+				paths.add(f.path)
+		}
+		if (this.selectedPath) paths.add(this.selectedPath)
+		return [...paths].sort((a, b) => a.localeCompare(b))
+	}
+	selectDrawing(action: { type: 'DrawingFocused' | 'DrawingPicked'; path: string }) {
+		const old = this.selectedPath
+		if (old === action.path && !this.failed) return
+		this.selectedPath = action.path
+		this.loadError = undefined
+		if (old) this.release(old)
+		this.notify()
+		if (this.ready) this.open(action.path)
+	}
+	private focusEditor(editor: Editor) {
+		const path = this.editors.get(editor)
+		if (!path) return
+		if (this.active !== editor) this.session()?.view({ popup: undefined })
+		this.active = editor
+		this.selectDrawing({ type: 'DrawingFocused', path })
+	}
+
 	session(editor = this.active) {
 		const path = editor && this.editors.get(editor)
 		return path ? this.sessions.get(path) : undefined
@@ -28,6 +67,9 @@ export class Conversations {
 				new Notice('Could not read ' + file)
 			})
 			.then((model) => {
+				const detail = this.lastDetail.get(path)
+				if (detail && model.conversations[detail]) model.ui.detail = detail
+				this.lastDetail.delete(path)
 				const session = new Session(
 					model,
 					{
@@ -38,7 +80,7 @@ export class Conversations {
 							new Notice('Conversation could not be saved')
 						},
 					},
-					(t) => this.navigate(t)
+					(t) => this.navigate(t, model.drawing.id)
 				)
 				this.sessions.set(path, session)
 				this.notify()
@@ -52,8 +94,15 @@ export class Conversations {
 		const session = this.sessions.get(path)
 		if (session)
 			void session.settled().then(() => {
-				if (this.sessions.get(path) === session && ![...this.editors.values()].includes(path))
-					this.sessions.delete(path)
+				if (
+					this.selectedPath === path ||
+					this.sessions.get(path) !== session ||
+					[...this.editors.values()].includes(path)
+				)
+					return
+				const detail = session.snapshot().ui.detail
+				if (detail) this.lastDetail.set(path, detail)
+				this.sessions.delete(path)
 			})
 	}
 	private open(path: string) {
@@ -61,6 +110,10 @@ export class Conversations {
 			.then(() => this.release(path))
 			.catch((error) => {
 				console.error(error)
+				if (this.selectedPath === path) {
+					this.loadError = path
+					this.notify()
+				}
 				new Notice('Could not load canvas conversations')
 			})
 	}
@@ -78,15 +131,27 @@ export class Conversations {
 		this.revision++
 		this.listeners.forEach((fn) => fn())
 	}
-	constructor(readonly plugin: Plugin) {
+	constructor(readonly plugin: Plugin & { isTldrawFile(file: TFile): boolean }) {
 		this.storage = new ConversationStorage(plugin.app)
 	}
 	start() {
 		this.ready = true
-		this.focus()
+		this.focus(true)
+		if (this.selectedPath) this.open(this.selectedPath)
 		for (const path of this.editors.values()) this.open(path)
 		const { workspace, vault } = this.plugin.app
 		this.plugin.registerEvent(workspace.on('active-leaf-change', () => this.focus()))
+		this.plugin.registerEvent(vault.on('create', () => this.notify()))
+		this.plugin.registerEvent(
+			vault.on('delete', (file) => {
+				if (this.selectedPath === file.path) {
+					this.selectedPath = undefined
+					this.release(file.path)
+				}
+				this.lastDetail.delete(file.path)
+				this.notify()
+			})
+		)
 		this.plugin.registerEvent(
 			vault.on('rename', (file, old) => {
 				if (!/\.(md|tldr|tldraw)$/i.test(old) && !this.sessions.has(old)) return
@@ -94,6 +159,7 @@ export class Conversations {
 				void this.load(old)
 					.then(async (session) => {
 						for (const [editor, p] of this.editors) if (p === old) this.editors.set(editor, path)
+						if (this.selectedPath === old) this.selectedPath = path
 						this.sessions.delete(old)
 						this.sessions.set(path, session)
 						if (await session.rename(path)) this.storage.clearLocal(old)
@@ -107,21 +173,37 @@ export class Conversations {
 			})
 		)
 	}
-	focus() {
-		const leaf = this.plugin.app.workspace.activeLeaf
-		if (leaf?.view.getViewType() === viewType) return
-		const next = [...this.editors.keys()].find((e) =>
+	focus(initial = false) {
+		const w = this.plugin.app.workspace
+		const active = w.activeLeaf
+		const root = active?.getRoot()
+		const dock =
+			!active ||
+			root === w.leftSplit ||
+			root === w.rightSplit ||
+			active.view.getViewType() === viewType
+		if (dock && !initial) return
+		const leaf = dock ? w.getMostRecentLeaf(w.rootSplit) : active
+		const editor = [...this.editors.keys()].find((e) =>
 			leaf?.view.containerEl.contains(e.getContainer())
 		)
-		if (next === this.active) return
-		this.session()?.view({ popup: undefined })
-		this.active = next
-		this.notify()
+		if (editor) this.focusEditor(editor)
 	}
 	register(editor: Editor, path: string) {
 		this.editors.set(editor, path)
 		if (this.ready) this.open(path)
-		this.focus()
+		const container = editor.getContainer()
+		const focus = () => this.focusEditor(editor)
+		// A click on the already active canvas does not cause an Obsidian tab event.
+		container.addEventListener('pointerdown', focus, true)
+		container.addEventListener('focusin', focus, true)
+		const w = this.plugin.app.workspace
+		if (
+			w.activeLeaf?.view.containerEl.contains(container) ||
+			(!this.selectedPath && w.getMostRecentLeaf(w.rootSplit)?.view.containerEl.contains(container))
+		)
+			focus()
+		this.notify()
 		const stop = editor.store.listen(
 			({ changes }) => {
 				for (const record of Object.values(changes.removed)) {
@@ -141,6 +223,8 @@ export class Conversations {
 		)
 		return () => {
 			stop()
+			container.removeEventListener('pointerdown', focus, true)
+			container.removeEventListener('focusin', focus, true)
 			const old = this.editors.get(editor)
 			if (this.active === editor) {
 				this.session()?.view({ popup: undefined })
@@ -151,8 +235,12 @@ export class Conversations {
 			this.notify()
 		}
 	}
-	navigate(t: Conversation) {
-		const editor = this.active
+	navigate(t: Conversation, drawingId: string) {
+		if (this.selectedSession?.snapshot().drawing.id !== drawingId) return
+		const editor =
+			this.active && this.editors.get(this.active) === this.selectedPath
+				? this.active
+				: [...this.editors.keys()].find((e) => this.editors.get(e) === this.selectedPath)
 		if (!editor?.getPages().some((p) => p.id === t.pageId)) return
 		editor.setCurrentPage(t.pageId)
 		const point = position(editor, t)
@@ -167,7 +255,7 @@ export class Conversations {
 		const leaf = w.getLeavesOfType(viewType)[0] ?? w.getRightLeaf(false)
 		if (!leaf) return
 		if (leaf.view.getViewType() !== viewType) await leaf.setViewState({ type: viewType })
-		this.session()?.view({ detail: id, popup: undefined })
+		this.selectedSession?.view({ detail: id, popup: undefined })
 		await w.revealLeaf(leaf)
 	}
 	place(editor: Editor, info: TLPointerEventInfo) {

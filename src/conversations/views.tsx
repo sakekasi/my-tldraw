@@ -1,11 +1,11 @@
 import { ItemView, WorkspaceLeaf } from 'obsidian'
 import * as React from 'react'
 import { createRoot, Root } from 'react-dom/client'
-import { useEditor, useValue } from 'tldraw'
+import { useEditor } from 'tldraw'
 import { Conversations, viewType } from './controller'
 import { Session } from './model'
-import { Pin } from './Pin'
-import { position } from './position'
+import { LivePins } from './Pin'
+
 import { Sidebar } from './Sidebar'
 
 type Props = { state: Conversations }
@@ -21,7 +21,7 @@ export function Pins({ state }: Props) {
 }
 function DrawingPins({ state, session }: Props & { session: Session }) {
 	const editor = useEditor()
-	const m = React.useSyncExternalStore(session.subscribe, session.snapshot)
+
 	React.useEffect(() => {
 		const dismiss = (e: PointerEvent) => {
 			if (session.snapshot().ui.popup && !(e.target as Element).closest('.cc-popup,.cc-pin')) {
@@ -32,38 +32,7 @@ function DrawingPins({ state, session }: Props & { session: Session }) {
 		doc.addEventListener('pointerdown', dismiss, true)
 		return () => doc.removeEventListener('pointerdown', dismiss, true)
 	}, [editor, session])
-	const pins = useValue(
-		'conversation pins',
-		() => {
-			const page = editor.getCurrentPageId()
-			const bounds = editor.getViewportScreenBounds()
-			return Object.values(m.conversations).flatMap((t) => {
-				if (t.status !== 'open' || t.pageId !== page) return []
-				const point = position(editor, t)
-				if (!point) return []
-				const { x, y } = editor.pageToViewport(point)
-				return [{ t, x, y, w: bounds.w, h: bounds.h }]
-			})
-		},
-		[editor, m.conversations]
-	)
-	if (!m.ui.visible) return null
-	return (
-		<>
-			{pins.map(({ t, x, y, w, h }) => (
-				<Pin
-					key={t.id}
-					t={t}
-					session={session}
-					x={x}
-					y={y}
-					w={w}
-					h={h}
-					expand={() => void state.show(t.id)}
-				/>
-			))}
-		</>
-	)
+	return <LivePins editor={editor} session={session} expand={(id) => void state.show(id)} />
 }
 
 export class ConversationView extends ItemView {
@@ -94,10 +63,42 @@ export class ConversationView extends ItemView {
 
 function ActiveSidebar({ state }: Props) {
 	useRevision(state)
-	const session = state.session()
-	return session ? (
-		<Sidebar state={session} />
-	) : (
-		<p>{state.active ? 'Loading conversations…' : 'Open a drawing to see conversations.'}</p>
+	const session = state.selectedSession
+	const paths = state.drawings()
+	return (
+		<div className="cc-drawing-panel">
+			<select
+				className="cc-drawing-picker"
+				aria-label="Conversation drawing"
+				value={state.selectedPath ?? ''}
+				onChange={(e) =>
+					state.selectDrawing({ type: 'DrawingPicked', path: e.currentTarget.value })
+				}
+			>
+				<option value="" disabled>
+					Choose a drawing…
+				</option>
+				{paths.map((path) => (
+					<option key={path} value={path}>
+						{path}
+					</option>
+				))}
+			</select>
+			{session ? (
+				<Sidebar key={session.snapshot().drawing.id} state={session} />
+			) : state.failed ? (
+				<button
+					onClick={() => state.selectDrawing({ type: 'DrawingPicked', path: state.selectedPath! })}
+				>
+					Retry loading conversations
+				</button>
+			) : (
+				<p className="cc-sidebar-placeholder" role="status">
+					{state.selectedPath
+						? 'Loading conversations…'
+						: 'Choose or open a drawing to see conversations.'}
+				</p>
+			)}
+		</div>
 	)
 }
