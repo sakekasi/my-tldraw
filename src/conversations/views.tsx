@@ -6,17 +6,18 @@ import { Conversations, viewType } from './controller'
 import { Session } from './model'
 import { LivePins } from './Pin'
 import { hitsPin } from './PinOverlay'
+import { selected } from './workspace'
 
 import { Sidebar } from './Sidebar'
 
 type Props = { state: Conversations }
-function useRevision(state: Conversations) {
+function useWorkspace(state: Conversations) {
 	return React.useSyncExternalStore(state.subscribe, state.snapshot)
 }
 
 export function Pins({ state }: Props) {
 	const editor = useEditor()
-	useRevision(state)
+	useWorkspace(state)
 	const session = state.session(editor)
 	return session ? <DrawingPins state={state} session={session} /> : null
 }
@@ -67,41 +68,35 @@ export class ConversationView extends ItemView {
 }
 
 function ActiveSidebar({ state }: Props) {
-	useRevision(state)
+	const model = useWorkspace(state)
+	const current = selected(model)
 	const session = state.selectedSession
-	const paths = state.drawings()
 	return (
 		<div className="cc-drawing-panel">
 			<select
 				className="cc-drawing-picker"
 				aria-label="Conversation drawing"
-				value={state.selectedPath ?? ''}
-				onChange={(e) =>
-					state.selectDrawing({ type: 'DrawingPicked', path: e.currentTarget.value })
-				}
+				value={current?.path ?? ''}
+				onChange={(e) => state.dispatch({ type: 'DrawingPicked', path: e.currentTarget.value })}
 			>
 				<option value="" disabled>
 					Choose a drawing…
 				</option>
-				{paths.map((path) => (
-					<option key={path} value={path}>
+				{model.drawings.map(({ path, id }) => (
+					<option key={id} value={path}>
 						{path}
 					</option>
 				))}
 			</select>
 			{session ? (
 				<Sidebar key={session.snapshot().drawing.id} state={session} />
-			) : state.failed ? (
-				<button
-					onClick={() => state.selectDrawing({ type: 'DrawingPicked', path: state.selectedPath! })}
-				>
+			) : current?.load === 'failed' ? (
+				<button onClick={() => state.dispatch({ type: 'RetryRequested' })}>
 					Retry loading conversations
 				</button>
 			) : (
 				<p className="cc-sidebar-placeholder" role="status">
-					{state.selectedPath
-						? 'Loading conversations…'
-						: 'Choose or open a drawing to see conversations.'}
+					{current ? 'Loading conversations…' : 'Choose or open a drawing to see conversations.'}
 				</p>
 			)}
 		</div>

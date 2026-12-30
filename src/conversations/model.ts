@@ -118,9 +118,9 @@ export type Action =
 	| { type: 'Deleted'; shapeId: TLShapeId; now: string }
 	| { type: 'Rename'; path: string }
 export type Effect =
-	| { type: 'Local' }
-	| { type: 'Save'; id: string }
-	| { type: 'Submit'; id: string; message: Message }
+	| { type: 'SaveLocalDrafts' }
+	| { type: 'SaveConversation'; id: string }
+	| { type: 'SendMessage'; id: string; message: Message }
 type Result = [Model, Effect[]]
 function replace(m: Model, t: Conversation): Model {
 	return { ...m, conversations: { ...m.conversations, [t.id]: t } }
@@ -145,8 +145,11 @@ export function update(m: Model, a: Action): Result {
 			return [
 				{ ...m, drawing: { ...m.drawing, vaultPath: a.path } },
 				[
-					{ type: 'Local' },
-					...Object.values(m.conversations).map((t) => ({ type: 'Save' as const, id: t.id })),
+					{ type: 'SaveLocalDrafts' },
+					...Object.values(m.conversations).map((t) => ({
+						type: 'SaveConversation' as const,
+						id: t.id,
+					})),
 				],
 			]
 		case 'Deleted': {
@@ -162,9 +165,9 @@ export function update(m: Model, a: Action): Result {
 					updatedAt: a.now,
 				})
 				if (next.ui.popup === t.id) next = { ...next, ui: { ...next.ui, popup: undefined } }
-				effects.push({ type: 'Save', id: t.id })
+				effects.push({ type: 'SaveConversation', id: t.id })
 			}
-			if (effects.length) effects.push({ type: 'Local' })
+			if (effects.length) effects.push({ type: 'SaveLocalDrafts' })
 			return [next, effects]
 		}
 	}
@@ -191,7 +194,7 @@ export function update(m: Model, a: Action): Result {
 						updatedAt: a.now,
 					}
 				),
-				[{ type: 'Save', id }, { type: 'Local' }],
+				[{ type: 'SaveConversation', id }, { type: 'SaveLocalDrafts' }],
 			]
 		case 'Edit': {
 			if (busy || t.status === 'resolved') return [m, []]
@@ -213,7 +216,7 @@ export function update(m: Model, a: Action): Result {
 					{ ...m, messages, ui: progress(false) },
 					{ ...t, draftMessageId: messages[msg.id]?.id }
 				),
-				[{ type: 'Local' }],
+				[{ type: 'SaveLocalDrafts' }],
 			]
 		}
 		case 'Send': {
@@ -225,14 +228,14 @@ export function update(m: Model, a: Action): Result {
 			)
 				return [m, []]
 			const message = { ...current, body: current.body.trim(), sentAt: a.now }
-			return [{ ...m, ui: progress(true) }, [{ type: 'Submit', id, message }]]
+			return [{ ...m, ui: progress(true) }, [{ type: 'SendMessage', id, message }]]
 		}
 		case 'Failed':
 			return [{ ...m, ui: progress(false, 'Could not send. Your draft is still here.') }, []]
 		case 'Saved': {
 			if (!busy || current?.id !== a.message.id) return [m, []]
 			const next = commit({ ...m, ui: progress(false) }, t, a.message)
-			return [next, [{ type: 'Local' }]]
+			return [next, [{ type: 'SaveLocalDrafts' }]]
 		}
 	}
 }
@@ -273,7 +276,7 @@ export class Session {
 		if (next === this.model) return
 		this.model = next
 		for (const e of effects) {
-			if (e.type === 'Local') {
+			if (e.type === 'SaveLocalDrafts') {
 				try {
 					this.backend.local(next)
 				} catch (error) {
@@ -286,13 +289,13 @@ export class Session {
 				.then(async () => {
 					const m = this.model,
 						t = m.conversations[e.id]
-					if (e.type === 'Submit') {
+					if (e.type === 'SendMessage') {
 						await this.backend.save(commit(m, t, e.message), e.id)
 						this.dispatch({ type: 'Saved', id: e.id, message: e.message })
 					} else if (t.sentMessageIds.length) await this.backend.save(m, e.id)
 				})
 				.catch((error) => {
-					if (e.type === 'Submit') this.dispatch({ type: 'Failed', id: e.id })
+					if (e.type === 'SendMessage') this.dispatch({ type: 'Failed', id: e.id })
 					this.failures++
 					this.backend.onError(error)
 				})
