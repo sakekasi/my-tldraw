@@ -1,5 +1,5 @@
 import * as React from 'react'
-import { createShapeId, Editor, Tldraw, TLPageId, toRichText, useValue } from 'tldraw'
+import { createShapeId, Editor, Tldraw, TLPageId, toRichText } from 'tldraw'
 import { GallerySection } from '../../gallery/registry'
 import { useGalleryTheme } from '../../gallery/use-gallery-theme'
 
@@ -9,8 +9,8 @@ import '../styles/conversations.css'
 import { TLDRAW_LICENSE_KEY } from '../tldraw/license'
 import './gallery.css'
 import { Anchor, Conversation, emptyModel, Session } from './model'
-import { Pin } from './Pin'
-import { position } from './position'
+import { LivePins, Pin } from './Pin'
+
 import { Sidebar } from './Sidebar'
 
 export const title = 'Canvas pins'
@@ -71,46 +71,6 @@ function sample(scene: string) {
 	if (scene === 'resolved')
 		Object.assign(m.conversations.worker, { status: 'resolved', resolutionReason: 'manual' })
 	return new Session(m, { local() {}, async save() {}, onError() {} })
-}
-function Layer({
-	session,
-	editor,
-	reveal,
-}: {
-	session: Session
-	editor: Editor
-	reveal: () => void
-}) {
-	const m = React.useSyncExternalStore(session.subscribe, session.snapshot)
-	const pins = useValue(
-		'gallery pins',
-		() => {
-			const { w, h } = editor.getViewportScreenBounds()
-			return Object.values(m.conversations).flatMap((t) => {
-				if (t.status !== 'open' || t.pageId !== editor.getCurrentPageId()) return []
-				const p = position(editor, t)
-				if (!p) return []
-				const { x, y } = editor.pageToViewport(p)
-				return [{ t, x, y, w, h }]
-			})
-		},
-		[editor, m.conversations]
-	)
-	return (
-		<>
-			{pins.map((pin) => (
-				<Pin
-					key={pin.t.id}
-					{...pin}
-					session={session}
-					expand={() => {
-						session.view({ popup: undefined, detail: pin.t.id })
-						reveal()
-					}}
-				/>
-			))}
-		</>
-	)
 }
 function Playground({ session, reveal }: { session: Session; reveal: () => void }) {
 	const theme = useGalleryTheme()
@@ -186,7 +146,16 @@ function Playground({ session, reveal }: { session: Session; reveal: () => void 
 						)
 					}}
 				/>
-				{editor && <Layer reveal={reveal} session={session} editor={editor} />}
+				{editor && (
+					<LivePins
+						expand={(id) => {
+							session.view({ popup: undefined, detail: id })
+							reveal()
+						}}
+						session={session}
+						editor={editor}
+					/>
+				)}
 				{placing && (
 					<div className="pin-placement" onPointerDown={place}>
 						Tap a shape or empty space

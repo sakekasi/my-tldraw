@@ -143,7 +143,7 @@ button.cc-pin {
 .cc-sidebar {
 	height: 100%;
 	overflow: auto;
-	background: var(--background-primary);
+	background: transparent;
 	padding: 10px 12px 14px;
 }
 .cc-heading,
@@ -316,4 +316,35 @@ button.cc-pin:is([data-hover='true'], [aria-expanded='true']) {
 	font-variant-caps: all-small-caps;
 	font-size: var(--font-ui-medium);
 	letter-spacing: 0.055em;
+}
+
+.cc-pin,
+.cc-popup,
+.cc-pin-hint {
+	left: 0;
+	top: 0;
+}
+.cc-sidebar .cc-heading strong {
+	line-height: 1.25;
+	margin: 0;
+	padding: 0;
+	text-box: trim-both cap alphabetic;
+}
+.cc-sidebar .cc-heading button svg {
+	display: block;
+}
+.workspace-leaf-content[data-type='tldraw-conversations'] .view-content {
+	background: transparent;
+}
+.cc-sidebar-placeholder {
+	display: grid;
+	place-items: center;
+	height: 100%;
+	box-sizing: border-box;
+	margin: 0;
+	padding: 24px;
+	color: var(--text-muted);
+	text-align: center;
+	font-weight: var(--font-semibold, 600);
+	line-height: 1.5;
 }

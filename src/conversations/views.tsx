@@ -1,11 +1,11 @@
 import { ItemView, WorkspaceLeaf } from 'obsidian'
 import * as React from 'react'
 import { createRoot, Root } from 'react-dom/client'
-import { useEditor, useValue } from 'tldraw'
+import { useEditor } from 'tldraw'
 import { Conversations, viewType } from './controller'
 import { Session } from './model'
-import { Pin } from './Pin'
-import { position } from './position'
+import { LivePins } from './Pin'
+
 import { Sidebar } from './Sidebar'
 
 type Props = { state: Conversations }
@@ -21,7 +21,7 @@ export function Pins({ state }: Props) {
 }
 function DrawingPins({ state, session }: Props & { session: Session }) {
 	const editor = useEditor()
-	const m = React.useSyncExternalStore(session.subscribe, session.snapshot)
+
 	React.useEffect(() => {
 		const dismiss = (e: PointerEvent) => {
 			if (session.snapshot().ui.popup && !(e.target as Element).closest('.cc-popup,.cc-pin')) {
@@ -32,38 +32,7 @@ function DrawingPins({ state, session }: Props & { session: Session }) {
 		doc.addEventListener('pointerdown', dismiss, true)
 		return () => doc.removeEventListener('pointerdown', dismiss, true)
 	}, [editor, session])
-	const pins = useValue(
-		'conversation pins',
-		() => {
-			const page = editor.getCurrentPageId()
-			const bounds = editor.getViewportScreenBounds()
-			return Object.values(m.conversations).flatMap((t) => {
-				if (t.status !== 'open' || t.pageId !== page) return []
-				const point = position(editor, t)
-				if (!point) return []
-				const { x, y } = editor.pageToViewport(point)
-				return [{ t, x, y, w: bounds.w, h: bounds.h }]
-			})
-		},
-		[editor, m.conversations]
-	)
-	if (!m.ui.visible) return null
-	return (
-		<>
-			{pins.map(({ t, x, y, w, h }) => (
-				<Pin
-					key={t.id}
-					t={t}
-					session={session}
-					x={x}
-					y={y}
-					w={w}
-					h={h}
-					expand={() => void state.show(t.id)}
-				/>
-			))}
-		</>
-	)
+	return <LivePins editor={editor} session={session} expand={(id) => void state.show(id)} />
 }
 
 export class ConversationView extends ItemView {
@@ -98,6 +67,8 @@ function ActiveSidebar({ state }: Props) {
 	return session ? (
 		<Sidebar state={session} />
 	) : (
-		<p>{state.active ? 'Loading conversations…' : 'Open a drawing to see conversations.'}</p>
+		<p className="cc-sidebar-placeholder" role="status">
+			{state.active ? 'Loading conversations…' : 'Open a drawing to see conversations.'}
+		</p>
 	)
 }

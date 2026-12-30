@@ -108,8 +108,17 @@ export class Conversations {
 		)
 	}
 	focus() {
-		const leaf = this.plugin.app.workspace.activeLeaf
-		if (leaf?.view.getViewType() === viewType) return
+		const workspace = this.plugin.app.workspace
+		const active = workspace.activeLeaf
+		// Sidebar tabs can take focus without changing the drawing in the main workspace.
+		const root = active?.getRoot()
+		const leaf =
+			!active ||
+			root === workspace.leftSplit ||
+			root === workspace.rightSplit ||
+			active.view.getViewType() === viewType
+				? workspace.getMostRecentLeaf(workspace.rootSplit)
+				: active
 		const next = [...this.editors.keys()].find((e) =>
 			leaf?.view.containerEl.contains(e.getContainer())
 		)
@@ -147,6 +156,7 @@ export class Conversations {
 				this.active = undefined
 			}
 			this.editors.delete(editor)
+			this.focus()
 			if (old) this.release(old)
 			this.notify()
 		}
