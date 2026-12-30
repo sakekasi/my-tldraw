@@ -348,3 +348,23 @@ button.cc-pin:is([data-hover='true'], [aria-expanded='true']) {
 	font-weight: var(--font-semibold, 600);
 	line-height: 1.5;
 }
+.cc-drawing-panel {
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+	min-height: 0;
+	background: transparent;
+}
+.cc-drawing-panel .cc-drawing-picker {
+	flex: none;
+	margin: 12px 12px 2px;
+	max-width: calc(100% - 24px);
+	width: calc(100% - 24px);
+	font-variant-caps: all-small-caps;
+	letter-spacing: 0.05em;
+	font-weight: 600;
+	text-overflow: ellipsis;
+}
+.cc-drawing-panel .cc-sidebar {
+	height: auto;
+}
