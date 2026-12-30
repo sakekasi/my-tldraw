@@ -368,3 +368,13 @@ button.cc-pin:is([data-hover='true'], [aria-expanded='true']) {
 .cc-drawing-panel .cc-sidebar {
 	height: auto;
 }
+
+/* Native pins paint on the canvas. Keep keyboard and screen reader access. */
+button.cc-pin-key {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	pointer-events: none;
+}
