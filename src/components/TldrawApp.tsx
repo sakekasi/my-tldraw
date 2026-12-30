@@ -86,6 +86,7 @@ import {
 	ZoomToFitMenuItem,
 	ZoomToSelectionMenuItem,
 } from 'tldraw'
+import { PinOverlayUtil } from '../conversations/PinOverlay'
 import PaperBackground from './PaperBackground'
 import PluginKeyboardShortcutsDialog from './PluginKeyboardShortcutsDialog'
 import PluginQuickActions from './PluginQuickActions'
@@ -606,6 +607,7 @@ const TldrawApp = ({
 		>
 			{editor && <LicenseNotice editor={editor} />}
 			<Tldraw
+				overlayUtils={[PinOverlayUtil]}
 				{...storeProps}
 				assetUrls={assetUrls.current}
 				hideUi={hideUi}
