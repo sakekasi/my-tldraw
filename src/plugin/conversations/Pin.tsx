@@ -168,7 +168,7 @@ export function Pin({
 								<path d="M4 10V4h6m4 16h6v-6M4 4l16 16" />
 							</svg>
 						</button>
-						<strong>{t.sentMessageIds.length ? 'Conversation' : 'New comment'}</strong>
+						<strong title={label}>{t.sentMessageIds.length ? label : 'New comment'}</strong>
 						{!!t.sentMessageIds.length && <StatusButton state={session} t={t} />}
 						<button aria-label="Close" onClick={close}>
 							<Icon path="M5 5l14 14M19 5 5 19" />
