@@ -1,6 +1,7 @@
-import type { Plugin, TFile } from 'obsidian'
+import type { Plugin } from 'obsidian'
 import { Notice } from 'obsidian'
 import { Editor, StateNode, TLPointerEventInfo } from 'tldraw'
+import { VIEW_TYPE_TLDRAW, VIEW_TYPE_TLDRAW_READ_ONLY } from '../constants'
 import { Conversation, Session } from './model'
 import { ConversationStorage } from './storage'
 
@@ -24,16 +25,23 @@ export class Conversations {
 	}
 	drawings() {
 		const paths = new Set(this.editors.values())
-		for (const f of this.plugin.app.vault.getFiles()) {
-			if (
-				f.extension === 'tldr' ||
-				f.extension === 'tldraw' ||
-				(f.extension === 'md' && this.plugin.isTldrawFile(f))
-			)
-				paths.add(f.path)
+		// Restored background tabs may not have mounted an editor yet.
+		for (const type of [VIEW_TYPE_TLDRAW, VIEW_TYPE_TLDRAW_READ_ONLY]) {
+			for (const leaf of this.plugin.app.workspace.getLeavesOfType(type)) {
+				const file = leaf.getViewState().state?.file
+				if (typeof file === 'string') paths.add(file)
+			}
 		}
-		if (this.selectedPath) paths.add(this.selectedPath)
 		return [...paths].sort((a, b) => a.localeCompare(b))
+	}
+	private tabsChanged() {
+		const path = this.selectedPath
+		if (path && !this.drawings().includes(path)) {
+			this.selectedPath = undefined
+			this.loadError = undefined
+			this.release(path)
+		}
+		this.notify()
 	}
 	selectDrawing(action: { type: 'DrawingFocused' | 'DrawingPicked'; path: string }) {
 		const old = this.selectedPath
@@ -131,7 +139,7 @@ export class Conversations {
 		this.revision++
 		this.listeners.forEach((fn) => fn())
 	}
-	constructor(readonly plugin: Plugin & { isTldrawFile(file: TFile): boolean }) {
+	constructor(readonly plugin: Plugin) {
 		this.storage = new ConversationStorage(plugin.app)
 	}
 	start() {
@@ -141,7 +149,7 @@ export class Conversations {
 		for (const path of this.editors.values()) this.open(path)
 		const { workspace, vault } = this.plugin.app
 		this.plugin.registerEvent(workspace.on('active-leaf-change', () => this.focus()))
-		this.plugin.registerEvent(vault.on('create', () => this.notify()))
+		this.plugin.registerEvent(workspace.on('layout-change', () => this.tabsChanged()))
 		this.plugin.registerEvent(
 			vault.on('delete', (file) => {
 				if (this.selectedPath === file.path) {
@@ -232,7 +240,7 @@ export class Conversations {
 			}
 			this.editors.delete(editor)
 			if (old) this.release(old)
-			this.notify()
+			this.tabsChanged()
 		}
 	}
 	navigate(t: Conversation, drawingId: string) {
