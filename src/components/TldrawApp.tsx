@@ -372,6 +372,7 @@ const TldrawApp = ({
 	filePath,
 	messages,
 }: TldrawAppProps) => {
+	const { conversations, commentTool } = plugin
 	const assetUrls = React.useRef({
 		fonts: plugin.getFontOverrides(),
 		icons: {
@@ -385,7 +386,7 @@ const TldrawApp = ({
 	})
 	const overridesUi = React.useRef({
 		...uiOverrides(plugin),
-		...(filePath ? feedbackToolOverrides : {}),
+		...(filePath && conversations ? feedbackToolOverrides : {}),
 		...otherUiOverrides,
 	})
 	// The file can be renamed while the view stays mounted, so the header title follows the vault.
@@ -416,7 +417,7 @@ const TldrawApp = ({
 				<>
 					{OtherInFront && <OtherInFront />}
 					<LinkLayer />
-					{filePath && <Pins state={plugin.conversations} />}
+					{filePath && conversations && <Pins state={conversations} />}
 					<HotkeyOverrides />
 					<CameraBookmarkHotkeys />
 					<PdfCropSync />
@@ -424,9 +425,10 @@ const TldrawApp = ({
 					<PdfDropHandler />
 				</>
 			)
-			const feedbackComponents: TLComponents = filePath
-				? { Toolbar: () => <FeedbackToolbar onToggle={() => plugin.conversations.toggle()} /> }
-				: {}
+			const feedbackComponents: TLComponents =
+				filePath && conversations
+					? { Toolbar: () => <FeedbackToolbar onToggle={() => conversations.toggle()} /> }
+					: {}
 			return {
 				...components,
 				MenuPanel,
@@ -440,11 +442,14 @@ const TldrawApp = ({
 	const storeProps = React.useMemo(() => (!store ? undefined : getEditorStoreProps(store)), [store])
 
 	const [editor, setEditor] = React.useState<Editor>()
-	const allTools = React.useMemo(() => [...(tools ?? []), plugin.commentTool], [tools, plugin])
+	const allTools = React.useMemo(
+		() => (commentTool ? [...(tools ?? []), commentTool] : tools),
+		[tools, commentTool]
+	)
 
 	useEffect(() => {
-		if (editor && filePath) return plugin.conversations.register(editor, filePath)
-	}, [editor, filePath, plugin])
+		if (editor && filePath) return conversations?.register(editor, filePath)
+	}, [editor, filePath, conversations])
 
 	const [_onInitialSnapshot, setOnInitialSnapshot] = React.useState<typeof onInitialSnapshot>(
 		() => onInitialSnapshot
@@ -607,7 +612,7 @@ const TldrawApp = ({
 		>
 			{editor && <LicenseNotice editor={editor} />}
 			<Tldraw
-				overlayUtils={[PinOverlayUtil]}
+				overlayUtils={conversations ? [PinOverlayUtil] : undefined}
 				{...storeProps}
 				assetUrls={assetUrls.current}
 				hideUi={hideUi}

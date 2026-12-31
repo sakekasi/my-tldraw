@@ -7,6 +7,7 @@ import {
 	normalizePath,
 	Notice,
 	OpenViewState,
+	Platform,
 	Plugin,
 	TFile,
 	TFolder,
@@ -83,8 +84,8 @@ export default class TldrawPlugin extends Plugin {
 	readonly tldrawFileMetadataListeners = new TldrawFileListenerMap(this)
 	readonly tlDataDocumentStoreManager = new TLDataDocumentStoreManager(this)
 	currTldrawEditor?: Editor
-	readonly conversations = new Conversations(this)
-	readonly commentTool = commentTool(this.conversations)
+	readonly conversations = Platform.isMobile ? undefined : new Conversations(this)
+	readonly commentTool = this.conversations && commentTool(this.conversations)
 
 	// misc:
 	embedBoundsSelectorIcon: string
@@ -131,18 +132,21 @@ export default class TldrawPlugin extends Plugin {
 		// settings:
 		this.addSettingTab(new TldrawSettingsTab(this.app, this))
 
-		this.registerView(viewType, (leaf) => new ConversationView(leaf, this.conversations))
-		this.addCommand({
-			id: 'toggle-conversation-pins',
-			name: 'Toggle conversation pins',
-			callback: () => this.conversations.toggle(),
-		})
-		this.addCommand({
-			id: 'open-conversations',
-			name: 'Open canvas conversations',
-			callback: () => void this.conversations.show(),
-		})
-		this.app.workspace.onLayoutReady(() => void this.conversations.start())
+		const { conversations } = this
+		if (conversations) {
+			this.registerView(viewType, (leaf) => new ConversationView(leaf, conversations))
+			this.addCommand({
+				id: 'toggle-conversation-pins',
+				name: 'Toggle conversation pins',
+				callback: () => conversations.toggle(),
+			})
+			this.addCommand({
+				id: 'open-conversations',
+				name: 'Open canvas conversations',
+				callback: () => void conversations.show(),
+			})
+			this.app.workspace.onLayoutReady(() => void conversations.start())
+		}
 
 		// icons:
 		addIcon(TLDRAW_ICON_NAME, TLDRAW_ICON)
