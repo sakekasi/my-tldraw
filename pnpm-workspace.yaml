@@ -8,3 +8,7 @@ patchedDependencies:
   'react-dom@19.3.1': patches/react-dom@19.3.1.patch
   'tldraw@5.6.0': patches/tldraw@5.6.0.patch
   '@tldraw/tlschema@5.6.0': patches/@tldraw__tlschema@5.6.0.patch
+
+overrides:
+  '@codemirror/state': '6.7.6'
+  '@codemirror/view': '6.44.5'
