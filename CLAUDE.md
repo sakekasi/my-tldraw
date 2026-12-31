@@ -38,3 +38,13 @@ node devtools/obsidian.mjs stop
 ## Fonts
 
 Equity and Concourse are licensed fonts that must not be published, so never commit them here. The plugin loads them from `tldraw/assets/fonts/` (the assets folder setting) in the vault (`src/plugin/vault-fonts.ts`), named `<Family>-<weight>[-Italic].woff2`; `ConcourseC-800.woff2` becomes the font style `concourse-caps-800`.
+
+# Gallery design
+
+- Default to one interactive preview per component gallery, followed by separate, non-interactive examples covering a range of representative states.
+- in addition to examples of the complete component, include examples of key subcomponents as well. for example:
+  - when showing pins on a canvas, show examples of the pins in the canvas and also pins by themselves
+  - when showing a complete chat interface with a timeline on the side, also include separate examples with just the timeline
+- when given reference screenshots, include them in a third column to the right of the component itself for easy comparison and review
+- Show the examples together on the page so they can be compared without switching a dropdown.
+- For state-driven components, show the raw model JSON on the left and the rendered UI on the right. Keep the interactive preview's JSON in sync with its state. Stack the pair on narrow screens.
