@@ -11,6 +11,12 @@
 @import url('styles/arrange.css');
 @import url('styles/fullscreen.css');
 @import url('styles/feedback.css');
+@import url('plugin/conversations/annotation-controls.css');
+@import url('plugin/conversations/annotation-strip.css');
+@import url('plugin/conversations/annotation-editor.css');
+@import url('plugin/conversations/passage-highlight.css');
+@import url('plugin/conversations/anchored-annotation-editor.css');
+@import url('plugin/conversations/annotated-message.css');
 @import url('styles/conversations.css');
 @import url('plugin/conversations/markdown-message.css');
 @import url('plugin/conversations/composer.css');

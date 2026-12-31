@@ -41,6 +41,14 @@ Equity and Concourse are licensed fonts that must not be published, so never com
 
 # Gallery design
 
+Use the gallery for test-driven UI development. Work from the smallest independently reviewable components up to the complete interface.
+
+1. Outline the component hierarchy and identify existing components to reuse. Agree with the user on which component to review first.
+2. Define gallery examples for its expected states, interactions and edge cases before implementing it. Render the real component in isolation.
+3. Verify those examples, share the gallery for review and iterate on feedback. Get the user's sign-off before building the next layer on top of it.
+4. Repeat for each composite component and finally the complete interaction. Keep the lower-level examples as regression tests.
+
+- Whenever an update affects components with their own galleries, add or update isolated gallery examples and automated unit tests for each affected component. Cover the changed states and interactions, run the tests and verify each gallery independently, even when the request starts with the combined interface.
 - Default to one interactive preview per component gallery, followed by separate, non-interactive examples covering a range of representative states.
 - in addition to examples of the complete component, include examples of key subcomponents as well. for example:
   - when showing pins on a canvas, show examples of the pins in the canvas and also pins by themselves

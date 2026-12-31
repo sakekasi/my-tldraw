@@ -1,0 +1,28 @@
+.annotated-message .chat-markdown {
+	line-height: 3.25;
+}
+.annotated-message .annotation-pin:focus-visible {
+	z-index: 4;
+}
+.annotated-composer {
+	width: 100%;
+}
+.annotated-composer .annotation-strip {
+	padding: 6px;
+	margin: -6px -6px 4px;
+	width: calc(100% + 12px);
+}
+.passage-tint[data-visit] {
+	animation-name: cc-passage-visit;
+	animation-fill-mode: forwards;
+	animation-timing-function: ease-out;
+}
+@keyframes cc-passage-visit {
+	0%,
+	40% {
+		opacity: 1;
+	}
+	100% {
+		opacity: 0;
+	}
+}

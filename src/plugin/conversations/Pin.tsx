@@ -111,8 +111,7 @@ export function Pin({
 				popup.current.style.translate =
 					Math.max(4, Math.min(x + 18, w - 308)) +
 					'px ' +
-					Math.max(4, Math.min(y + 8, h - 310)) +
-					'px'
+					`max(4px, min(${y + 8}px, calc(${h - 10}px - 100%)))`
 			}
 		},
 		[editor, t, selected, hover, 'editor' in source ? null : source]
@@ -195,7 +194,7 @@ export function PinPopover({
 					<Icon path="M5 5l14 14M19 5 5 19" />
 				</button>
 			</div>
-			<Detail state={session} t={t} />
+			<Detail key={t.id} state={session} t={t} />
 		</div>
 	)
 }

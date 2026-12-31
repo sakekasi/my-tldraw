@@ -1,0 +1,90 @@
+.annotation-strip {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	width: 100%;
+	min-width: 0;
+	padding: 6px;
+	box-sizing: border-box;
+}
+.annotation-strip > button.annotation-card {
+	flex: 0 1 auto;
+	width: fit-content;
+	max-width: 234px;
+	min-width: 0;
+}
+.annotation-strip > button.annotation-card > span {
+	flex: auto;
+}
+.annotation-menu button {
+	background: transparent;
+	box-shadow: none;
+	border: none;
+	color: var(--text-muted);
+	padding: 0;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	border-radius: 999px;
+	cursor: pointer;
+	font: 500 13px/18px var(--font-interface);
+}
+.annotation-menu button:hover {
+	background: var(--background-secondary);
+	color: var(--text-normal);
+}
+.annotation-menu {
+	position: fixed;
+	inset: auto;
+	margin: 0;
+	padding: 4px;
+	width: min(384px, calc(100vw - 16px));
+	box-sizing: border-box;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 14px;
+	background: var(--background-primary);
+	color: var(--text-normal);
+	box-shadow: 0 5px 16px #0002;
+	font: 400 13px/19px var(--font-interface);
+}
+.annotation-menu:popover-open {
+	display: flex;
+	flex-direction: column;
+}
+.annotation-list {
+	overflow: auto;
+	overscroll-behavior: contain;
+}
+.annotation-entry {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr) 26px 26px;
+	gap: 4px;
+	padding: 8px;
+	overflow-wrap: anywhere;
+	text-align: left;
+}
+.annotation-entry span {
+	color: var(--text-muted);
+	margin-right: 4px;
+}
+.annotation-entry + .annotation-entry,
+.annotation-menu button.annotation-clear {
+	border-top: 1px solid var(--background-modifier-border);
+}
+.annotation-note {
+	margin-top: 4px;
+	font-weight: 500;
+}
+.annotation-entry button {
+	height: 26px;
+}
+.annotation-entry svg {
+	width: 15px;
+}
+.annotation-menu button.annotation-clear {
+	flex: none;
+	justify-content: flex-end;
+	border-radius: 0 0 10px 10px;
+	color: var(--text-normal);
+	padding: 7px 12px;
+}
