@@ -36,6 +36,7 @@ export function AnnotationStrip({ annotations, selected, onSelect, onRemove }: P
 			{visible.map(({ id, quote, comment }, i) => (
 				<AnnotationCard
 					key={id}
+					onDetach={onRemove ? () => onRemove(id) : undefined}
 					quote={quote}
 					comment={comment}
 					disabled={!onSelect}
@@ -53,7 +54,8 @@ export function AnnotationStrip({ annotations, selected, onSelect, onRemove }: P
 						if (index === undefined) return
 						e.preventDefault()
 						if (index < 0 || index >= visible.length) return
-						const button = row.current?.children[index] as HTMLButtonElement | undefined
+						const button =
+							row.current?.querySelectorAll<HTMLButtonElement>('button.annotation-card')[index]
 						button?.focus()
 					}}
 				/>
@@ -127,7 +129,11 @@ function AnnotationMenu({
 			>
 				<div className="annotation-list">
 					{annotations.map(({ id, quote, comment }, i) => (
-						<div key={id} className="annotation-entry">
+						<div
+							key={id}
+							onDetach={onRemove ? () => onRemove(id) : undefined}
+							className="annotation-entry"
+						>
 							<span>{i + 1}.</span>
 							<div>
 								<span>Selected text:</span>

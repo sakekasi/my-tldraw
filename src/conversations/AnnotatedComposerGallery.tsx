@@ -40,7 +40,7 @@ export default function AnnotatedComposerGallery() {
 		<>
 			<GallerySection
 				title="Interactive composer"
-				description="Select a card to remove it or add another excerpt. Send tests the draft locally, including annotations without a message."
+				description="Hover a card and click × to detach it or add another excerpt. Send tests the draft locally, including annotations without a message."
 			>
 				<div className="annotation-demo-actions">
 					<Button

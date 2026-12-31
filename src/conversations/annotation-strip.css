@@ -7,13 +7,14 @@
 	padding: 6px;
 	box-sizing: border-box;
 }
+.annotation-strip > .annotation-attachment,
 .annotation-strip > button.annotation-card {
 	flex: 0 1 auto;
 	width: fit-content;
 	max-width: 234px;
 	min-width: 0;
 }
-.annotation-strip > button.annotation-card > span {
+.annotation-strip button.annotation-card > span {
 	flex: auto;
 }
 .annotation-menu button {
