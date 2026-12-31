@@ -1,4 +1,3 @@
-import { ErrorHandler } from 'src/utils/error-handler'
 import { around } from 'monkey-around'
 import {
 	addIcon,
@@ -141,7 +140,7 @@ export default class TldrawPlugin extends Plugin {
 		this.addCommand({
 			id: 'open-conversations',
 			name: 'Open canvas conversations',
-			callback: () => this.conversations.show().catch(ErrorHandler.notice),
+			callback: () => this.conversations.show(),
 		})
 		this.app.workspace.onLayoutReady(() => this.conversations.start())
 
