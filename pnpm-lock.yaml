@@ -6,7 +6,7 @@ settings:
 
 patchedDependencies:
   '@tldraw/tlschema@5.6.0': 77fff1d1132a1f5a6661ddc67ffcc9280589647f69e3f7c7990a7093d9883104
-  tldraw@5.6.0: ddfe3d6d1bc4e5c0a9f8c4a2f3b1c3e6bd50baffb5c9a6f77d52ca1297d41035
+  tldraw@5.6.0: 772cbfc81e590fbef33f4eb29bdf463d698599ab313715cefed90617c127a8ca
 
 importers:
 
@@ -23,7 +23,7 @@ importers:
         version: 18.3.1(react@18.3.1)
       tldraw:
         specifier: 5.6.0
-        version: 5.6.0(patch_hash=ddfe3d6d1bc4e5c0a9f8c4a2f3b1c3e6bd50baffb5c9a6f77d52ca1297d41035)(@floating-ui/dom@1.8.0)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
+        version: 5.6.0(patch_hash=772cbfc81e590fbef33f4eb29bdf463d698599ab313715cefed90617c127a8ca)(@floating-ui/dom@1.8.0)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1)
       zustand:
         specifier: ^4.3.9
         version: 4.5.7(@types/react@19.3.0)(react@18.3.1)
@@ -76,9 +76,6 @@ importers:
       '@wdio/mocha-framework':
         specifier: ^9.26.1
         version: 9.31.7(supports-color@8.1.1)
-      builtin-modules:
-        specifier: 3.3.0
-        version: 3.3.0
       esbuild:
         specifier: ^0.27.2
         version: 0.27.7
@@ -2446,10 +2443,6 @@ packages:
 
   buffer@6.0.3:
     resolution: {integrity: sha512-FTiCpNxtwiZZHEZbcbTIcZjERVICn9yq/pDFkTl95/AxzD1naBctN7YO68riM/gLSDY7sdrMby8hofADYuuqOA==}
-
-  builtin-modules@3.3.0:
-    resolution: {integrity: sha512-zhaCDicdLuWN5UbN5IMnFqNMhNfo919sH85y2/ea+5Yg9TsTkeZxpL+JLbp6cgYFS4sRLp3YV4S6yDuqVWHYOw==}
-    engines: {node: '>=6'}
 
   byte-counter@0.1.0:
     resolution: {integrity: sha512-jheRLVMeUKrDBjVw2O5+k4EvR4t9wtxHL+bo/LxfkxsVeuGMy3a5SEGgXdAFA4FSzTrU8rQXQIrsZ3oBq5a0pQ==}
@@ -7417,8 +7410,6 @@ snapshots:
       base64-js: 1.5.1
       ieee754: 1.2.1
 
-  builtin-modules@3.3.0: {}
-
   byte-counter@0.1.0: {}
 
   cacheable-lookup@7.0.0: {}
@@ -9938,7 +9929,7 @@ snapshots:
 
   tinyrainbow@3.1.1: {}
 
-  tldraw@5.6.0(patch_hash=ddfe3d6d1bc4e5c0a9f8c4a2f3b1c3e6bd50baffb5c9a6f77d52ca1297d41035)(@floating-ui/dom@1.8.0)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1):
+  tldraw@5.6.0(patch_hash=772cbfc81e590fbef33f4eb29bdf463d698599ab313715cefed90617c127a8ca)(@floating-ui/dom@1.8.0)(@types/react-dom@19.3.0(@types/react@19.3.0))(@types/react@19.3.0)(react-dom@18.3.1(react@18.3.1))(react@18.3.1):
     dependencies:
       '@tiptap/core': 3.31.3(@tiptap/pm@3.31.3)
       '@tiptap/extension-code': 3.31.3(@tiptap/core@3.31.3(@tiptap/pm@3.31.3))
