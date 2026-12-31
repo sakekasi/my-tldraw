@@ -25,13 +25,14 @@ export function AnnotationPin({
 }
 export function AnnotationCard({
 	quote,
+	onDetach,
 	comment,
 	selected,
 	...props
-}: AnnotationControlProps & Pick<Annotation, 'quote' | 'comment'>) {
+}: AnnotationControlProps & Pick<Annotation, 'quote' | 'comment'> & { onDetach?: () => void }) {
 	const note = comment.trim()
 	const excerpt = '“' + quote + '”'
-	return (
+	const card = (
 		<button
 			type="button"
 			className="annotation-card"
@@ -45,5 +46,21 @@ export function AnnotationCard({
 				{note && <small>{excerpt}</small>}
 			</span>
 		</button>
+	)
+	if (!onDetach) return card
+	return (
+		<span className="annotation-attachment">
+			{card}
+			<button
+				type="button"
+				className="annotation-detach"
+				aria-label={'Detach annotation: ' + quote}
+				title="Detach annotation"
+				disabled={props.disabled}
+				onClick={onDetach}
+			>
+				<Icon path="M6 6l12 12M18 6 6 18" />
+			</button>
+		</span>
 	)
 }

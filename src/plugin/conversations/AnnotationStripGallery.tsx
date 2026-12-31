@@ -38,7 +38,7 @@ export default function AnnotationStripGallery() {
 		<>
 			<GallerySection
 				title="Interactive strip"
-				description="Open the pill to see every annotation. Add and remove sample cards to check overflow."
+				description="Hover a card to detach it with × or open the pill to see every annotation. Add and remove sample cards to check overflow."
 			>
 				<div className="annotation-demo-actions">
 					<Button

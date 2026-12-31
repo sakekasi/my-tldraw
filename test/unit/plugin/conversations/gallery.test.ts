@@ -256,3 +256,22 @@ it('pairs the snippet example with an editable composer and shared typography en
 	expect(demo).toContain('<p>hello</p>')
 	expect(demo).toContain('draft-composer')
 })
+
+it('offers a separate detach control on draft cards only', async () => {
+	const { AnnotationCard } = await import('src/plugin/conversations/AnnotationControls')
+	const props = { selected: false, quote: 'first retry', comment: '' }
+	const render = (onDetach?: () => void) =>
+		renderToStaticMarkup(React.createElement(AnnotationCard, { ...props, onDetach }))
+	expect(render()).not.toContain('annotation-detach')
+	expect(render(() => {})).toMatch(/<\/button><button[^>]+annotation-detach/)
+	for (const { default: Example } of [
+		await import('src/plugin/conversations/AnnotationCardGallery'),
+		await import('src/plugin/conversations/AnnotationStripGallery'),
+		await import('src/plugin/conversations/AnnotatedComposerGallery'),
+		await import('src/plugin/conversations/AnnotatedConversationGallery'),
+	]) {
+		expect(renderToStaticMarkup(React.createElement(Example))).toContain(
+			'aria-label="Detach annotation:'
+		)
+	}
+})
