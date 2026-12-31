@@ -1,3 +1,4 @@
+import { ErrorHandler } from 'src/utils/error-handler'
 import { ButtonComponent, Modal, TFile } from 'obsidian'
 import {
 	DownloadErrorTAbstractFileExists,
@@ -69,12 +70,17 @@ export default class DownloadManagerModal extends Modal {
 	}: DownloadContext & { error: unknown; onRetrySuccess: (tFile: TFile) => Promise<void> }) {
 		container.createEl('p', {
 			cls: 'ptl-download-error',
-			text: error instanceof Error ? error.message : 'Uknown error',
+			text: error instanceof Error ? error.message : 'Unknown error',
 		})
 
-		if (error instanceof DownloadErrorTAbstractFileExists) {
+		if (error instanceof DownloadErrorTAbstractFileExists && error.tAbstractFile instanceof TFile) {
 			new ButtonComponent(container).setButtonText('Replace file').onClick(async () => {
-				await this.app.fileManager.trashFile(error.tAbstractFile)
+				try {
+					await this.app.fileManager.trashFile(error.tAbstractFile)
+				} catch (cause) {
+					ErrorHandler.notice(cause)
+					return
+				}
 				await this.startDownload(info, onRetrySuccess, container)
 			})
 		}
