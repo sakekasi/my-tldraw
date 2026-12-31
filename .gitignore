@@ -46,3 +46,4 @@ data.json
 # headless Obsidian (devtools/obsidian.mjs)
 .obsidian-dev/
 .obsidian-cache/
+.tldraw-feedback/
