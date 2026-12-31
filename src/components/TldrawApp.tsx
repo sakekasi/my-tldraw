@@ -105,6 +105,7 @@ type TldrawAppOptions = {
 	 * Whether to call `.selectNone` on the Tldraw editor instance when it is mounted.
 	 */
 	selectNone?: boolean
+	overlayUtils?: readonly import("tldraw").TLAnyOverlayUtilConstructor[]
 	tools?: readonly TLStateNodeConstructor[]
 	uiOverrides?: TLUiOverrides
 	components?: TLComponents
@@ -366,6 +367,7 @@ const TldrawApp = ({
 		onUiEvent: _onUiEvent,
 		selectNone = false,
 		tools,
+		overlayUtils,
 		uiOverrides: otherUiOverrides,
 	},
 	targetDocument: _ownerDocument,
@@ -607,7 +609,7 @@ const TldrawApp = ({
 		>
 			{editor && <LicenseNotice editor={editor} />}
 			<Tldraw
-				overlayUtils={[PinOverlayUtil]}
+				overlayUtils={[PinOverlayUtil, ...(overlayUtils ?? [])]}
 				{...storeProps}
 				assetUrls={assetUrls.current}
 				hideUi={hideUi}
