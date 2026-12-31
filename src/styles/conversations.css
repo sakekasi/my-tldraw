@@ -328,7 +328,6 @@ button.cc-pin:is([data-hover='true'], [aria-expanded='true']) {
 	line-height: 1.25;
 	margin: 0;
 	padding: 0;
-	text-box: trim-both cap alphabetic;
 }
 .cc-sidebar .cc-heading button svg {
 	display: block;

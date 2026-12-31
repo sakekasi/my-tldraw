@@ -1,0 +1,50 @@
+.atom-input-layout {
+	box-sizing: border-box;
+	display: grid;
+	min-width: 0;
+	grid-template-columns: minmax(0, 1fr) auto;
+	align-items: center;
+	gap: 8px;
+	padding: 12px;
+	border-radius: 20px;
+	border: 1px solid var(--background-modifier-border);
+	background: var(--background-primary);
+	box-shadow: 0 2px 8px #00000007;
+}
+.atom-input-layout:focus-within {
+	border-color: var(--interactive-accent);
+}
+.atom-input-editor {
+	grid-column: 1/-1;
+	grid-row: 1;
+	min-width: 0;
+}
+.atom-input-leading,
+.atom-input-trailing {
+	display: flex;
+	gap: 6px;
+	align-items: center;
+	min-width: 0;
+	grid-row: 2;
+}
+.atom-input-leading {
+	grid-column: 1;
+}
+.atom-input-trailing {
+	grid-column: 2;
+}
+.atom-input-layout[data-layout='inline']:not(.atom-expanded) {
+	display: flex;
+	gap: 6px;
+	padding: 5px;
+	border-radius: 24px;
+}
+.atom-input-layout[data-layout='inline']:not(.atom-expanded) > .atom-input-editor {
+	flex: 1;
+}
+.atom-input-layout[data-layout='inline']:not(.atom-expanded) > .atom-input-leading {
+	order: -1;
+}
+.atom-input-layout.atom-expanded {
+	padding: 8px;
+}

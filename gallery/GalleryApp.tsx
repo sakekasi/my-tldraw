@@ -1,6 +1,6 @@
 /// <reference types="vite/client" />
 import * as React from 'react'
-import { ComponentType, useEffect, useState } from 'react'
+import { ComponentType } from 'react'
 import { GalleryRegistryProvider, useGalleryRegistry } from './registry'
 import { useHashRoute } from './use-hash-route'
 
@@ -29,7 +29,10 @@ function prettify(name: string) {
 
 const GALLERIES: GalleryEntry[] = Object.entries(modules)
 	.map(([path, mod]) => {
-		const name = path.split('/').pop()!.replace(/Gallery\.tsx$/, '')
+		const name = path
+			.split('/')
+			.pop()!
+			.replace(/Gallery\.tsx$/, '')
 		return {
 			id: kebab(name),
 			label: mod.title ?? prettify(name),
@@ -38,30 +41,6 @@ const GALLERIES: GalleryEntry[] = Object.entries(modules)
 		}
 	})
 	.sort((a, b) => a.label.localeCompare(b.label))
-
-type Theme = 'light' | 'dark'
-
-function useTheme() {
-	const [theme, setTheme] = useState<Theme>(() => {
-		try {
-			return localStorage.getItem('gallery-theme') === 'dark' ? 'dark' : 'light'
-		} catch {
-			return 'light'
-		}
-	})
-
-	useEffect(() => {
-		document.body.classList.toggle('theme-dark', theme === 'dark')
-		document.body.classList.toggle('theme-light', theme === 'light')
-		try {
-			localStorage.setItem('gallery-theme', theme)
-		} catch {
-			// Storage may be unavailable; the theme just won't persist.
-		}
-	}, [theme])
-
-	return [theme, setTheme] as const
-}
 
 function SectionNav() {
 	const sections = useGalleryRegistry()?.sections ?? []
@@ -73,7 +52,9 @@ function SectionNav() {
 				<li key={section.id}>
 					<button
 						className="gallery-subnav-link"
-						onClick={() => document.getElementById(section.id)?.scrollIntoView({ behavior: 'smooth' })}
+						onClick={() =>
+							document.getElementById(section.id)?.scrollIntoView({ behavior: 'smooth' })
+						}
 					>
 						{section.title}
 					</button>
@@ -85,7 +66,7 @@ function SectionNav() {
 
 export function GalleryApp() {
 	const route = useHashRoute()
-	const [theme, setTheme] = useTheme()
+
 	const active = GALLERIES.find((g) => g.id === route) ?? GALLERIES[0]
 
 	return (
@@ -94,19 +75,15 @@ export function GalleryApp() {
 				<nav className="gallery-sidebar">
 					<div className="gallery-sidebar-header">
 						<span className="gallery-brand">Gallery</span>
-						<button
-							className="gallery-theme-toggle"
-							onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
-						>
-							{theme === 'dark' ? 'Light' : 'Dark'}
-						</button>
 					</div>
 					<ul className="gallery-nav">
 						{GALLERIES.map((g) => (
 							<li key={g.id}>
 								<a
 									href={`#/${g.id}`}
-									className={g.id === active?.id ? 'gallery-nav-link is-active' : 'gallery-nav-link'}
+									className={
+										g.id === active?.id ? 'gallery-nav-link is-active' : 'gallery-nav-link'
+									}
 								>
 									{g.label}
 								</a>

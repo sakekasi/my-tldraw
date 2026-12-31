@@ -66,25 +66,7 @@ export class PinOverlayUtil extends OverlayUtil<PinOverlay> {
 			const pin = pins[i],
 				{ x, y, id } = pin.props
 			const active = pin.id === hover || id === source.model.ui.popup || id === focused
-			const scale = (active ? 1.12 : 1) / zoom
-			ctx.save()
-			ctx.translate(x, y)
-			ctx.scale(scale, scale)
-			ctx.beginPath()
-			ctx.roundRect(-15, -31, 30, 30, [15, 15, 15, 2])
-			if (active) {
-				ctx.strokeStyle = source.accent
-				ctx.globalAlpha = 0.35
-				ctx.lineWidth = 8
-				ctx.stroke()
-				ctx.globalAlpha = 1
-			}
-			ctx.fillStyle = source.accent
-			ctx.fill()
-			ctx.strokeStyle = source.border
-			ctx.lineWidth = 2
-			ctx.stroke()
-			ctx.restore()
+			drawPin(ctx, x, y, zoom, active, source.accent, source.border)
 		}
 	}
 }
@@ -92,4 +74,34 @@ export class PinOverlayUtil extends OverlayUtil<PinOverlay> {
 export function hitsPin(editor: Editor, event: React.PointerEvent | PointerEvent) {
 	const point = editor.screenToPage({ x: event.clientX, y: event.clientY })
 	return editor.overlays.getOverlayAtPoint(point)?.type === PinOverlayUtil.type
+}
+
+export function drawPin(
+	ctx: CanvasRenderingContext2D,
+	x: number,
+	y: number,
+	zoom: number,
+	active: boolean,
+	accent: string,
+	border: string
+) {
+	const scale = (active ? 1.12 : 1) / zoom
+	ctx.save()
+	ctx.translate(x, y)
+	ctx.scale(scale, scale)
+	ctx.beginPath()
+	ctx.roundRect(-15, -31, 30, 30, [15, 15, 15, 2])
+	if (active) {
+		ctx.strokeStyle = accent
+		ctx.globalAlpha = 0.35
+		ctx.lineWidth = 8
+		ctx.stroke()
+		ctx.globalAlpha = 1
+	}
+	ctx.fillStyle = accent
+	ctx.fill()
+	ctx.strokeStyle = border
+	ctx.lineWidth = 2
+	ctx.stroke()
+	ctx.restore()
 }

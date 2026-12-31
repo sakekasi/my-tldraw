@@ -8,6 +8,20 @@
 	grid-template-columns: minmax(0, 1fr) minmax(320px, 42%);
 	gap: 16px;
 }
+.gallery-panel {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	gap: 8px;
+}
+.gallery-panel-title {
+	font-size: var(--font-ui-small);
+	font-weight: 600;
+	line-height: 18px;
+}
+.gallery-panel > :last-child {
+	flex: 1 0 auto;
+}
 .cc-example-source,
 .cc-example-result {
 	display: flex;
@@ -22,7 +36,7 @@
 .cc-example-source {
 	background: var(--background-secondary);
 }
-.cc-example-pair header:not(.cc-heading) {
+.timeline-demo > header {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
@@ -57,7 +71,7 @@
 	opacity: 1;
 	-webkit-text-fill-color: currentColor;
 }
-.cc-example-result fieldset:disabled button.atom-action:disabled {
+.cc-example-result fieldset:disabled button.atom-button:disabled {
 	opacity: 0.5;
 }
 @container (max-width:680px) {
@@ -125,16 +139,18 @@
 	margin-top: 12px;
 	font-size: 14px;
 }
-.pin-feedback > textarea {
+.pin-fallback {
+	margin: 6px 0 10px;
+}
+.pin-fallback textarea {
 	display: block;
 	width: 100%;
-	box-sizing: border-box;
-	padding: 10px;
-	margin: 6px 0 10px;
-	background: var(--background-primary);
-	color: var(--text-normal);
-	border: 1px solid var(--background-modifier-border);
-	border-radius: 10px;
+	padding: 0;
+	border: 0;
+	box-shadow: none;
+	outline: none;
+	background: transparent;
+	color: inherit;
 	font: inherit;
 	resize: vertical;
 }
@@ -191,6 +207,9 @@
 	.pin-split .cc-example-pair {
 		grid-template-columns: 1fr 1fr;
 	}
+	.pin-split .gallery-panel:first-child {
+		grid-column: 1/-1;
+	}
 	.pin-split .cc-example-source {
 		grid-column: 1/-1;
 		height: 210px;
@@ -200,4 +219,54 @@
 	.pin-split .cc-example-pair {
 		grid-template-columns: minmax(0, 1fr);
 	}
+}
+.pin-sample .cc-example-pair > .gallery-panel > :last-child {
+	height: auto;
+	min-height: 96px;
+	justify-content: center;
+}
+.pin-sample .cc-example-result {
+	align-items: center;
+}
+.pin-sample canvas {
+	width: 64px;
+	height: 64px;
+}
+.atom-button-example .cc-example-pair > .gallery-panel > :last-child {
+	height: auto;
+	min-height: 84px;
+	justify-content: center;
+}
+.atom-button-example .cc-example-result {
+	align-items: center;
+}
+.atom-layout-example {
+	padding: 0 10px;
+}
+.atom-layout-example span {
+	display: grid;
+	place-items: center;
+	color: var(--text-muted);
+	border: 2px dotted color-mix(in srgb, var(--text-muted) 55%, transparent);
+	border-radius: 12px;
+	background: var(--background-secondary);
+	font: 12px var(--font-interface);
+	padding: 0 9px;
+	text-align: center;
+	min-height: 32px;
+}
+.atom-layout-example .atom-input-editor span {
+	min-height: 56px;
+}
+
+.popover-sample .gallery-panel > :last-child {
+	height: 352px;
+}
+.popover-sample fieldset {
+	display: grid;
+	place-items: center;
+}
+.popover-sample .cc-panel.cc-popup {
+	position: static;
+	z-index: auto;
 }
