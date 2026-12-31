@@ -609,7 +609,7 @@ const TldrawApp = ({
 		>
 			{editor && <LicenseNotice editor={editor} />}
 			<Tldraw
-				overlayUtils={overlayUtils}
+				overlayUtils={[PinOverlayUtil, ...(overlayUtils ?? [])]}
 				{...storeProps}
 				assetUrls={assetUrls.current}
 				hideUi={hideUi}
