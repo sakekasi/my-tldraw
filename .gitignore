@@ -48,3 +48,4 @@ test/screenshots/e2e/*.png
 # headless Obsidian (devtools/obsidian.mjs)
 .obsidian-dev/
 .obsidian-cache/
+.tldraw-feedback/
