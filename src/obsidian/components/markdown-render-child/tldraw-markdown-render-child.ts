@@ -448,7 +448,7 @@ export class TldrawMarkdownRenderChild extends MarkdownRenderChild {
 		})())
 
 		// Wait for the component to be ready before rendering
-		setTimeout(() => {
+		window.setTimeout(() => {
 			switch (this.#viewMode) {
 				case 'image':
 					component.renderImage(this.#snapshotPreviewStore)

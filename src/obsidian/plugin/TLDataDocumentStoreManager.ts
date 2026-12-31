@@ -476,13 +476,10 @@ function isAssetOfType<T extends TLAsset>(asset: TLAsset, type: T['type']): asse
 
 function listenAssetChanges(store: TLStore) {
 	const assets = store.props.assets
-	console.log({ assets })
 	if (!(assets instanceof ObsidianTLAssetStore)) return
 	const deleteStore = createRecordStore<BlockRefAssetId, TLImageAsset>()
 	const removeAfterDelete = store.sideEffects.registerAfterDeleteHandler('shape', (shape) => {
 		if (!isShapeOfType<TLImageShape>(shape, 'image')) return
-
-		console.log({ shape })
 
 		const { assetId } = shape.props
 

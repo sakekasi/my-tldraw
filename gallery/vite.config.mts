@@ -19,8 +19,6 @@ export default defineConfig({
 	define: {
 		'process.env.NODE_ENV': JSON.stringify('development'),
 		TLDRAW_VERSION: JSON.stringify(version),
-		MARKDOWN_POST_PROCESSING_LOGGING: 'false',
-		TLDRAW_COMPONENT_LOGGING: 'false',
 	},
 	server: {
 		port: 5199,
