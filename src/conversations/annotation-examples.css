@@ -1,0 +1,92 @@
+.annotation-example .gallery-panel > :last-child {
+	height: auto;
+}
+.annotation-example .cc-example-result {
+	justify-content: center;
+	align-items: center;
+	min-height: 108px;
+	padding: 16px;
+}
+.annotation-example .cc-example-result > div {
+	max-width: 100%;
+}
+.annotation-example button:disabled {
+	pointer-events: none;
+	opacity: 1;
+}
+.annotation-fields,
+.annotation-control {
+	display: flex;
+	gap: 12px;
+	align-items: center;
+	max-width: 1060px;
+	font-size: 13px;
+}
+.annotation-fields {
+	flex-wrap: wrap;
+}
+.annotation-fields label {
+	flex: 1 1 240px;
+	min-width: 0;
+}
+.annotation-fields input {
+	display: block;
+	width: 100%;
+	box-sizing: border-box;
+	margin-top: 6px;
+	padding: 8px 12px;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 20px;
+	font: inherit;
+}
+.annotation-control input {
+	accent-color: var(--interactive-accent);
+}
+@container (min-width: 900px) {
+	.annotation-example .cc-example-pair:has(.annotation-reference) {
+		grid-template-columns: minmax(0, 2fr) repeat(2, minmax(0, 3fr));
+	}
+}
+@container (max-width:899px) {
+	.annotation-example .cc-example-pair:has(.annotation-reference) {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+.annotation-reference a,
+.annotation-reference img {
+	display: block;
+	max-width: 100%;
+}
+.annotation-demo-actions {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex-wrap: wrap;
+	margin: 12px 0;
+	color: var(--text-muted);
+	font-size: 13px;
+}
+.annotation-demo-actions button[aria-pressed='true'] {
+	color: var(--text-on-accent);
+	background: var(--interactive-accent);
+}
+.annotation-example .cc-example-result:has(.annotation-editor:not(:focus-within)) button:disabled {
+	opacity: 1;
+}
+
+/* Keep strip comparisons at the same scale as individual cards. */
+.annotation-example:has(.annotation-strip) {
+	max-width: 1400px;
+}
+.annotation-example:has(.annotation-strip) .cc-example-source {
+	height: 200px;
+}
+.annotation-example:has(.annotation-strip) .annotation-reference a {
+	overflow: hidden;
+}
+.annotation-example:has(.annotation-strip) .annotation-reference img {
+	max-width: none;
+}
+.annotation-example:has(.annotation-stage) .cc-example-source {
+	height: 220px;
+}

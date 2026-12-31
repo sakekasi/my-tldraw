@@ -1,0 +1,19 @@
+.annotation-stage {
+	width: 100%;
+	box-sizing: border-box;
+	padding-bottom: 82px;
+}
+.anchored-editor {
+	position: absolute;
+	z-index: 3;
+	width: min(296px, 100%);
+}
+.anchored-editor[data-placement='above'] {
+	transform: translateY(-100%);
+}
+.anchored-editor .atom-input-layout {
+	box-shadow: 0 2px 6px #00000010;
+}
+.anchored-editor .annotation-editor .cm-editor .cm-scroller {
+	max-height: 52px;
+}

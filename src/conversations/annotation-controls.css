@@ -1,0 +1,84 @@
+button:is(.annotation-pin, .annotation-card) {
+	appearance: none;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	height: auto;
+	box-sizing: border-box;
+	margin: 0;
+	box-shadow: none;
+	font: 500 13px/18px var(--font-interface);
+	opacity: 1;
+	cursor: pointer;
+	transition:
+		background-color 0.12s,
+		box-shadow 0.12s,
+		transform 0.12s;
+}
+button.annotation-pin {
+	min-width: 25px;
+	height: 25px;
+	padding: 0 5px;
+	border: none;
+	border-radius: 50% 50% 50% 3px;
+	background: var(--interactive-accent);
+	color: var(--text-on-accent, white);
+	font-size: 12px;
+	font-weight: 600;
+}
+:is(
+	[data-hovered='true'] > button.annotation-pin,
+	button.annotation-pin:enabled:hover,
+	button.annotation-pin[aria-pressed='true']
+) {
+	transform: scale(1.1);
+}
+button.annotation-card {
+	width: 234px;
+	max-width: 100%;
+	border: 1px solid var(--background-modifier-border);
+	border-radius: 10px;
+	background: var(--background-primary);
+	color: var(--text-normal);
+	padding: 7px 10px;
+	gap: 6px;
+	text-align: left;
+	align-items: flex-start;
+}
+.annotation-card svg {
+	width: 13px;
+	height: 13px;
+	flex: none;
+	color: var(--text-muted);
+	margin-top: 2px;
+}
+.annotation-card > span {
+	min-width: 0;
+	flex: 1;
+}
+.annotation-card > span > * {
+	display: block;
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.annotation-card small {
+	font: 400 12px/16px var(--font-interface);
+	color: var(--text-muted);
+}
+[data-hovered='true'] > button.annotation-card,
+button.annotation-card:enabled:hover {
+	background: var(--background-secondary);
+}
+button.annotation-card[aria-pressed='true'] {
+	border-color: var(--interactive-accent);
+	background: color-mix(in srgb, var(--interactive-accent) 7%, var(--background-primary));
+}
+button.annotation-pin[aria-pressed='true'] {
+	box-shadow: 0 0 0 3px color-mix(in srgb, var(--interactive-accent) 24%, transparent);
+}
+[data-focused='true'] > button:is(.annotation-pin, .annotation-card),
+button:is(.annotation-pin, .annotation-card):focus-visible {
+	outline: 2px solid var(--interactive-accent);
+	outline-offset: 4px;
+}

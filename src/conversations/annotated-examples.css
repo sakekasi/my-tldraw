@@ -1,0 +1,9 @@
+.annotation-example:has(.annotated-composer) .cc-example-source {
+	height: 240px;
+}
+.annotation-example:has(.annotated-message) .cc-example-source {
+	height: 320px;
+}
+.annotation-example:has(.annotated-composer, .annotated-message) {
+	max-width: 1400px;
+}

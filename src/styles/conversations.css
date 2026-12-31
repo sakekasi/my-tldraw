@@ -195,7 +195,7 @@ button.cc-pin {
 .cc-body {
 	font-size: var(--font-ui-medium);
 	line-height: 1.55;
-	white-space: pre-wrap;
+	max-width: 100%;
 	user-select: text;
 }
 .cc-self {
@@ -377,3 +377,26 @@ button.cc-pin-key {
 	clip-path: inset(50%);
 	pointer-events: none;
 }
+
+.cc-thread .draft-composer .cm-editor .cm-scroller {
+	max-height: min(180px, 25vh);
+}
+.cc-popup .draft-composer .cm-editor .cm-scroller {
+	max-height: min(96px, 20vh);
+}
+
+.cc-history .annotated-message .chat-markdown {line-height:1.55}
+.cc-history .passage-highlight:has(.anchored-editor) {z-index:6}
+.cc-history:has(.annotation-pin) {padding-block:86px}
+.cc-history .cc-message > .annotation-card {margin:0 0 6px}
+.cc-history {container-type:inline-size}
+.cc-history .cc-message .anchored-editor {width:min(296px,calc(100cqw - 32px));left:0!important}
+.cc-history .cc-self .anchored-editor {left:auto!important;right:0}
+.cc-panel.cc-popup:has(.annotation-pin) {display:flex;flex-direction:column;max-height:min(480px,90%);overflow:hidden}
+.cc-popup .cc-thread:has(.annotation-pin){min-height:0}
+.cc-panel .annotation-pin {margin:0}
+.cc-panel .cc-message .annotation-card {margin-left:0}
+.cc-panel .annotation-strip button + button,.cc-panel .annotation-menu button + button {margin-left:0}
+.cc-compose .annotated-composer {min-width:0}
+.cc-popup .cc-history:has(.annotation-pin) {max-height: min(290px,40vh);box-sizing:border-box}
+.cc-panel .passage-text, .cc-panel .passage-text *, .cc-panel .cm-content, .cc-panel .cm-content * {user-select:text!important;-webkit-user-select:text!important}

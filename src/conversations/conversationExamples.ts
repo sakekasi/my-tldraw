@@ -2,6 +2,16 @@ import type { TLPageId } from 'tldraw'
 import { Session, emptyModel } from './model'
 export const examples = [
 	[
+		'context',
+		'Contextual replies',
+		[
+			'How should we handle failed deliveries?',
+			'Keep the **first retry** at `30 seconds`. Double the delay after each failure.',
+			'Agreed. Stop after five attempts.',
+		],
+		'',
+	],
+	[
 		'layout',
 		'Multiline reply',
 		[
@@ -78,8 +88,8 @@ export function preview(example: string) {
 			}
 			return key
 		})
-		const draftMessageId = body ? id + '-draft' : undefined
-		if (body && draftMessageId)
+		const draftMessageId = body || id === 'context' ? id + '-draft' : undefined
+		if (body !== undefined && draftMessageId)
 			m.messages[draftMessageId] = {
 				id: draftMessageId,
 				body,
@@ -89,6 +99,28 @@ export function preview(example: string) {
 				attachmentIds: [],
 				annotationIds: [],
 			}
+		if (id === 'context' && draftMessageId) {
+			for (const [key, target, quote, comment] of [
+				['sent', sentMessageIds[2], 'first retry', 'Keep this configurable.'],
+				['pending', draftMessageId, 'Double the delay', 'Cap it at five minutes.'],
+			]) {
+				const text = bodies[1].replace(/[*`]/g, '')
+				const start = text.indexOf(quote),
+					end = start + quote.length
+				m.annotations[key] = {
+					id: key,
+					sourceMessageId: sentMessageIds[1],
+					sourceRevision: 0,
+					replyMessageId: target,
+					quote,
+					comment,
+					range: { start, end },
+					prefix: text.slice(Math.max(0, start - 32), start),
+					suffix: text.slice(end, end + 32),
+				}
+				m.messages[target].annotationIds.push(key)
+			}
+		}
 		m.conversations[id] = {
 			id,
 			drawingId: path,
