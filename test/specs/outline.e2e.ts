@@ -52,6 +52,7 @@ describe('Outline panel', () => {
 			const shape = editor?.getShape(shapeId)
 			return {
 				name: shape?.meta.name as string | undefined,
+				panning: editor.inputs.getIsPanning(),
 				hidden: shape?.meta.hidden as boolean | undefined,
 				selected: (editor?.getSelectedShapeIds() ?? []) as string[],
 			}
@@ -70,17 +71,18 @@ describe('Outline panel', () => {
 		expect((await readShape()).selected).toEqual([SHAPE_ID])
 	})
 
-	it('renames the selected row with space', async () => {
-		await browser.keys(' ')
-		const input = $('.ptl-outline-rename')
-		await input.waitForExist({ timeout: 5000 })
-		// Type over the pre-selected name. setValue would clear the field first, and WebDriver's
-		// clear blurs the input, which commits the rename and removes the field mid-edit.
-		await browser.keys('hero box')
-		await browser.keys('Enter')
-
-		await expect(row()).toHaveText('hero box')
-		expect((await readShape()).name).toBe('hero box')
+	it('releases pan after committing or cancelling a space rename', async () => {
+		for (const [name, key] of [['hero box', 'Enter'], ['discard', 'Escape']]) {
+			await row().click()
+			await browser.keys(' ')
+			await $('.ptl-outline-rename').waitForExist({ timeout: 5000 })
+			// Type over the selection. WebDriver's clear blurs the input and commits early.
+			await browser.keys(name)
+			await browser.keys(key)
+			await expect($('.ptl-outline-rename')).not.toBeExisting()
+			await expect(row()).toHaveText('hero box')
+			expect(await readShape()).toMatchObject({ name: 'hero box', panning: false })
+		}
 	})
 
 	it('hides and shows from the eye toggle', async () => {

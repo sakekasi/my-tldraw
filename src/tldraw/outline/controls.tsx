@@ -64,7 +64,7 @@ export function RenameInput({
 			onClick={(e) => e.stopPropagation()}
 			onDoubleClick={(e) => e.stopPropagation()}
 			onPointerDown={(e) => e.stopPropagation()}
-			onKeyDown={(e) => {
+			onKeyDownCapture={(e) => {
 				e.stopPropagation()
 				if (e.key === 'Enter') finish(true)
 				if (e.key === 'Escape') finish(false)
