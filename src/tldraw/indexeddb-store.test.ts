@@ -4,6 +4,7 @@ import { TldrawStoreIndexedDB } from 'src/tldraw/indexeddb-store'
 function stubDeleteDatabase() {
 	const request: { onerror?: () => void; error: DOMException | null } = { error: null }
 	vi.stubGlobal('indexedDB', { deleteDatabase: () => request })
+	vi.stubGlobal('window', globalThis)
 	return request
 }
 
