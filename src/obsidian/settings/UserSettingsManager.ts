@@ -183,7 +183,7 @@ export default class UserSettingsManager {
 			options.zoomSpeed = zoomSpeed
 		}
 		this.#plugin.settings.cameraOptions = Object.assign({}, options)
-		this.updateSettings(this.#plugin.settings)
+		await this.updateSettings(this.#plugin.settings)
 	}
 
 	async updatePasteAtCursor(
