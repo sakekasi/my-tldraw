@@ -19,13 +19,14 @@ const cases = [
 	['Selected', quote, comment],
 ]
 export default function AnnotationCardGallery() {
+	const [attached, attach] = React.useState(true)
 	const [text, setText] = React.useState(quote)
 	const [note, setNote] = React.useState(comment)
 	return (
 		<>
 			<GallerySection
 				title="Interactive card"
-				description="Edit the sample text and click the card to select it. Clear the comment to see the quote alone."
+				description="Hover or focus the card to reveal ×. Detach it and restore it to try again."
 			>
 				<div className="annotation-fields">
 					<label>
@@ -40,8 +41,19 @@ export default function AnnotationCardGallery() {
 				<AnnotationExample
 					live
 					reference={note.trim() ? 'comment' : 'quote'}
-					data={{ quote: text, comment: note }}
-					render={(props) => <AnnotationCard quote={text} comment={note} {...props} />}
+					data={{ quote: text, comment: note, attached: String(attached) }}
+					render={(props) =>
+						attached ? (
+							<AnnotationCard
+								onDetach={() => attach(false)}
+								quote={text}
+								comment={note}
+								{...props}
+							/>
+						) : (
+							<button onClick={() => attach(true)}>Restore card</button>
+						)
+					}
 				/>
 			</GallerySection>
 			{cases.map(([name, quote, comment]) => (
@@ -54,7 +66,14 @@ export default function AnnotationCardGallery() {
 						hovered={name === 'Hover'}
 						focused={name === 'Keyboard focus'}
 						selected={name === 'Selected'}
-						render={(props) => <AnnotationCard quote={quote} comment={comment} {...props} />}
+						render={(props) => (
+							<AnnotationCard
+								onDetach={name === 'Hover' || name === 'Keyboard focus' ? () => {} : undefined}
+								quote={quote}
+								comment={comment}
+								{...props}
+							/>
+						)}
 					/>
 				</GallerySection>
 			))}

@@ -12,7 +12,7 @@ export default function AnnotatedConversationGallery() {
 	return (
 		<GallerySection
 			title="Interactive conversation"
-			description="Select text in any message. Press Enter to attach a quote with an optional comment. Click a draft card to edit it or a sent card to briefly highlight its source. Replies stay in this example."
+			description="Select text in any message. Press Enter to attach a quote with an optional comment. Hover a draft card to detach it with ×. Click a draft card to edit it or a sent card to briefly highlight its source. Replies stay in this example."
 		>
 			<Button onClick={() => restart(reset + 1)}>Reset conversation</Button>
 			<Conversation key={reset} />
