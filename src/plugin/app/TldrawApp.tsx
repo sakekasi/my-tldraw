@@ -280,6 +280,7 @@ function createUiComponents(
 	store: TldrawAppStoreProps | undefined,
 	otherComponents: TLComponents | undefined
 ): TLComponents {
+	const { conversations } = plugin
 	const proxy = getAssetProxy(store)
 	const LinkLayer = createLinkLayer({ plugin, sourcePath: filePath ?? '', proxy })
 	const HotkeyOverrides = createHotkeyOverrides(plugin)
@@ -294,7 +295,7 @@ function createUiComponents(
 		<>
 			{OtherInFront && <OtherInFront />}
 			<LinkLayer />
-			{filePath && <Pins state={plugin.conversations} />}
+			{filePath && conversations && <Pins state={conversations} />}
 			<HotkeyOverrides />
 			<CameraBookmarkHotkeys />
 			<PdfCropSync />
@@ -302,9 +303,10 @@ function createUiComponents(
 			<PdfDropHandler />
 		</>
 	)
-	const feedbackComponents: TLComponents = filePath
-		? { Toolbar: () => <FeedbackToolbar onToggle={() => plugin.conversations.toggle()} /> }
-		: {}
+	const feedbackComponents: TLComponents =
+		filePath && conversations
+			? { Toolbar: () => <FeedbackToolbar onToggle={() => conversations.toggle()} /> }
+			: {}
 	return {
 		...components,
 		MenuPanel,
@@ -411,6 +413,7 @@ const TldrawApp = ({
 	filePath,
 	messages,
 }: TldrawAppProps) => {
+	const { conversations, commentTool } = plugin
 	const assetUrlsRef = React.useRef({
 		fonts: plugin.getFontOverrides(),
 		icons: {
@@ -426,7 +429,7 @@ const TldrawApp = ({
 	const onUiEventRef = React.useRef<TLUiEventHandler>(() => {})
 	const overridesUiRef = React.useRef({
 		...uiOverrides(plugin, (...args) => onUiEventRef.current(...args)),
-		...(filePath ? feedbackToolOverrides : {}),
+		...(filePath && conversations ? feedbackToolOverrides : {}),
 		...otherUiOverrides,
 	})
 	// The file can be renamed while the view stays mounted, so the header title follows the vault.
@@ -448,11 +451,14 @@ const TldrawApp = ({
 	const storeProps = React.useMemo(() => (!store ? undefined : getEditorStoreProps(store)), [store])
 
 	const [editor, setEditor] = React.useState<Editor>()
-	const allTools = React.useMemo(() => [...(tools ?? []), plugin.commentTool], [tools, plugin])
+	const allTools = React.useMemo(
+		() => (commentTool ? [...(tools ?? []), commentTool] : tools),
+		[tools, commentTool]
+	)
 
 	useEffect(() => {
-		if (editor && filePath) return plugin.conversations.register(editor, filePath)
-	}, [editor, filePath, plugin])
+		if (editor && filePath) return conversations?.register(editor, filePath)
+	}, [editor, filePath, conversations])
 
 	const [_onInitialSnapshot, setOnInitialSnapshot] = React.useState<typeof onInitialSnapshot>(
 		() => onInitialSnapshot
@@ -633,7 +639,7 @@ const TldrawApp = ({
 				onMount={setAppState}
 				tools={allTools}
 				shapeUtils={fitToContentShapeUtils}
-				overlayUtils={[PinOverlayUtil, ...(overlayUtils ?? [])]}
+				overlayUtils={conversations ? [PinOverlayUtil, ...(overlayUtils ?? [])] : overlayUtils}
 				licenseKey={TLDRAW_LICENSE_KEY}
 			/>
 		</div>
