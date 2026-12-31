@@ -1,12 +1,13 @@
 import { MarkdownRenderChild, TFile } from 'obsidian'
 import { ComponentProps, createElement } from 'react'
 import BoundsTool from 'src/components/BoundsTool'
+import BoundsToolSelectedShapeIndicator from 'src/components/BoundsToolSelectedShapesIndicator'
 import EmbedTldrawToolBar from 'src/components/EmbedTldrawToolBar'
 import InFrontOfTheCanvas from 'src/components/InFrontOfTheCanvas'
 import TldrawApp from 'src/components/TldrawApp'
 import TldrawPlugin from 'src/main'
 import toPageId from 'src/tldraw/helpers/string-to-page-id'
-import BoundsSelectorTool, { BoundsSelectorIndicatorOverlayUtil } from 'src/tldraw/tools/bounds-selector-tool'
+import BoundsSelectorTool from 'src/tldraw/tools/bounds-selector-tool'
 import { logClass } from 'src/utils/logging'
 import { isObsidianThemeDark } from 'src/utils/utils'
 import { BoxLike, createDeepLinkString, Editor, TLDeepLink, TLPageId } from 'tldraw'
@@ -139,12 +140,12 @@ export class TldrawMarkdownRenderChild extends MarkdownRenderChild {
 					return true
 				},
 				isReadonly: this.#storeInstance?.isSynchronizingToMain() !== true,
-				overlayUtils: [BoundsSelectorIndicatorOverlayUtil],
 				components: {
 					InFrontOfTheCanvas: () =>
 						createElement(InFrontOfTheCanvas, {
 							children: createElement(BoundsTool),
 						}),
+					OnTheCanvas: BoundsToolSelectedShapeIndicator,
 					Toolbar: EmbedTldrawToolBar,
 				},
 				selectNone: true,
