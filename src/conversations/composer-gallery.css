@@ -1,0 +1,50 @@
+.composer-example .cc-example-pair {
+	grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+}
+.composer-example .cc-example-source {
+	height: auto;
+	max-height: 480px;
+}
+.composer-stack {
+	display: grid;
+	gap: 16px;
+	grid-template-columns: minmax(0, 1fr);
+}
+.composer-stack .cc-example-result {
+	height: auto;
+	padding: 14px;
+}
+.composer-stack > .gallery-panel:first-child .cc-example-result {
+	padding: 27px 30px 12px;
+	max-height: 460px;
+	overflow: auto;
+}
+.composer-stack .md-message + .md-message {
+	margin-top: 14px;
+}
+@container (max-width:680px) {
+	.composer-example .cc-example-pair {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.composer-example .cc-example-source {
+		max-height: 160px;
+	}
+}
+.composer-reference img {
+	display: block;
+	width: 100%;
+}
+.composer-example .composer-reference {
+	height: auto;
+	justify-content: center;
+}
+@container (min-width:900px) {
+	.composer-example .cc-example-pair:has(.composer-reference) {
+		grid-template-columns: minmax(0, 1fr) repeat(2, minmax(0, 1.5fr));
+	}
+}
+@container (min-width:681px) and (max-width:899px) {
+	.composer-example .gallery-panel:has(.composer-reference) {
+		grid-column: 2;
+	}
+}

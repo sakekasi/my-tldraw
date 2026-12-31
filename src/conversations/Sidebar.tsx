@@ -1,4 +1,6 @@
 import * as React from 'react'
+import { MarkdownBody } from './MarkdownMessage'
+import { MarkdownComposer } from './MarkdownComposer'
 import { Icon } from '../components/atoms/Icon'
 import { TextInput } from '../components/atoms/TextInput'
 import { Conversation, Message, Session, draft, inbox, sent, title } from './model'
@@ -20,7 +22,9 @@ function MessageRow({ message: m }: { message: Message }) {
 	}
 	return (
 		<article className={m.authorId === 'self' ? 'cc-message cc-self' : 'cc-message'}>
-			<div className="cc-body">{m.body}</div>
+			<div className="cc-body">
+				<MarkdownBody body={m.body} />
+			</div>
 			<div className="cc-meta">
 				{m.editedAt && <span>Edited</span>}
 				<time dateTime={m.sentAt ?? m.createdAt}>
@@ -85,31 +89,14 @@ export function Detail({ state, t }: { state: Session } & { t: Conversation }) {
 				<small>Resolved · Reopen to reply</small>
 			) : (
 				<div className="cc-compose">
-					<TextInput
-						multiline
-						label="Message"
-						readOnly={busy}
-						autoFocus={!t.sentMessageIds.length}
-						placeholder={t.sentMessageIds.length ? 'Reply…' : 'Ask a question…'}
+					<MarkdownComposer
+						key={t.id}
 						value={text}
-						onEdit={edit}
-						rightButton={{
-							label: 'Send',
-							icon: 'arrowUp',
-							disabled: busy || !text.trim(),
-							onClick: send,
-						}}
-						onKeyDown={(e) => {
-							if (
-								e.key === 'Enter' &&
-								!e.nativeEvent.isComposing &&
-								!e.shiftKey &&
-								(e.ctrlKey || e.metaKey || !window.matchMedia('(pointer: coarse)').matches)
-							) {
-								e.preventDefault()
-								if (!busy && text.trim()) send()
-							}
-						}}
+						placeholder={t.sentMessageIds.length ? 'Reply…' : 'Ask a question…'}
+						autoFocus={!t.sentMessageIds.length}
+						sendOnEnter
+						onChange={busy ? undefined : edit}
+						onSend={busy ? undefined : send}
 					/>
 					{below && (
 						<button className="cc-latest" onClick={latest} aria-label="Jump to latest message">

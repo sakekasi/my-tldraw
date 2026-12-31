@@ -195,7 +195,7 @@ button.cc-pin {
 .cc-body {
 	font-size: var(--font-ui-medium);
 	line-height: 1.55;
-	white-space: pre-wrap;
+	max-width: 100%;
 	user-select: text;
 }
 .cc-self {
@@ -376,4 +376,11 @@ button.cc-pin-key {
 	overflow: hidden;
 	clip-path: inset(50%);
 	pointer-events: none;
+}
+
+.cc-thread .draft-composer .cm-editor .cm-scroller {
+	max-height: min(180px, 25vh);
+}
+.cc-popup .draft-composer .cm-editor .cm-scroller {
+	max-height: min(96px, 20vh);
 }
