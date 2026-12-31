@@ -38,3 +38,16 @@ it('shows a table as a block until edited', () => {
 	expect(hidden(body)).toEqual([body])
 	expect(hidden(body, 3)).toEqual([])
 })
+
+it('keeps the reply placeholder full height and only compresses internal blank lines', () => {
+	function gaps(doc: string) {
+		const state = EditorState.create({ doc, extensions: [language] })
+		const positions: number[] = []
+		decorations(state, false).between(0, doc.length, (from, _, decoration) => {
+			if (decoration.spec.class === 'draft-gap') positions.push(from)
+		})
+		return positions
+	}
+	expect(gaps('')).toEqual([])
+	expect(gaps('\na\n\nb\n')).toEqual([3])
+})

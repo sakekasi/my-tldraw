@@ -48,3 +48,26 @@
 		grid-column: 2;
 	}
 }
+
+.type-controls {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 10px 20px;
+	margin: 14px 0;
+	font-size: 14px;
+}
+.type-demo[data-shared='false'][data-snippet='true'] :is(h1, h2, h3, h4, h5, h6) {
+	color: #ff525f;
+	font-family: Georgia, serif;
+}
+.type-demo[data-shared='false'][data-snippet='true'] .chat-markdown p {
+	letter-spacing: 0.06em;
+}
+.type-demo[data-theme-serif='true'] {
+	--font-interface: Georgia, serif;
+	--text-normal: #22433d;
+	--text-accent: #00795e;
+}
+.type-demo[data-shared='false'] .chat-markdown p {
+	margin-top: 0.7em;
+}

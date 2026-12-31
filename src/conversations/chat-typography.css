@@ -1,0 +1,37 @@
+.chat-markdown,
+.draft-composer .cm-editor .cm-scroller {
+	font: 15px/1.6 var(--font-interface);
+	color: var(--text-normal);
+	letter-spacing: normal;
+}
+.chat-markdown p {
+	font: inherit;
+	color: inherit;
+	letter-spacing: inherit;
+	margin: 0;
+}
+.chat-markdown p + p {
+	margin-top: 0.7em;
+}
+:is(.chat-markdown, .draft-composer)
+	:is(h1, h2, h3, h4, h5, h6, .draft-h1, .draft-h2, .draft-h3, .draft-h4, .draft-h5, .draft-h6) {
+	font: 600 var(--chat-heading-size, 15px)/1.35 var(--font-interface);
+	color: var(--text-normal);
+	letter-spacing: normal;
+	margin: 0;
+}
+:is(.chat-markdown h1, .draft-composer .draft-h1) {
+	--chat-heading-size: 1.45em;
+}
+:is(.chat-markdown h2, .draft-composer .draft-h2) {
+	--chat-heading-size: 1.22em;
+}
+:is(.chat-markdown h3, .draft-composer .draft-h3) {
+	--chat-heading-size: 1.08em;
+}
+.chat-markdown a,
+.draft-composer .draft-link {
+	color: var(--text-accent, var(--interactive-accent));
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}

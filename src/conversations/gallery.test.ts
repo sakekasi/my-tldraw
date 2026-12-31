@@ -246,3 +246,13 @@ it('animates sent passage visits while keeping persistent highlights steady', as
 	expect(render()).not.toContain('animation-duration')
 	expect(render()).not.toContain('data-visit=')
 })
+
+it('pairs the snippet example with an editable composer and shared typography enabled', async () => {
+	const { default: Composer } = await import('./ComposerGallery')
+	const html = renderToStaticMarkup(React.createElement(Composer))
+	const demo = html.split('class="type-demo"')[1].split('Interactive comparison')[0]
+	expect(demo).toContain('data-shared="true" data-snippet="true"')
+	expect(demo).toContain('<h1>world</h1>')
+	expect(demo).toContain('<p>hello</p>')
+	expect(demo).toContain('draft-composer')
+})
