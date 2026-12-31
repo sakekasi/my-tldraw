@@ -143,40 +143,59 @@ export function Pin({
 				</div>
 			)}
 			{selected && (
-				<div
-					className="cc-panel cc-popup"
-					role="dialog"
-					aria-label={label}
-					ref={popup}
-					onPointerDown={(e) => e.stopPropagation()}
-					onWheel={(e) => e.stopPropagation()}
-					onKeyDown={(e) => {
-						e.stopPropagation()
-						if (e.key === 'Escape') close()
-					}}
-				>
-					<div className="cc-heading">
-						<button aria-label="Open in sidebar" title="Open in sidebar" onClick={expand}>
-							<svg
-								width="17"
-								height="17"
-								viewBox="0 0 24 24"
-								stroke="currentColor"
-								strokeWidth="2"
-								fill="none"
-							>
-								<path d="M4 10V4h6m4 16h6v-6M4 4l16 16" />
-							</svg>
-						</button>
-						<strong title={label}>{t.sentMessageIds.length ? label : 'New comment'}</strong>
-						{!!t.sentMessageIds.length && <StatusButton state={session} t={t} />}
-						<button aria-label="Close" onClick={close}>
-							<Icon path="M5 5l14 14M19 5 5 19" />
-						</button>
-					</div>
-					<Detail state={session} t={t} />
-				</div>
+				<PinPopover session={session} t={t} expand={expand} close={close} popup={popup} />
 			)}
 		</>
+	)
+}
+
+export function PinPopover({
+	session,
+	t,
+	expand,
+	close,
+	popup,
+}: {
+	session: Session
+	t: Conversation
+	expand: () => void
+	close: () => void
+	popup?: React.Ref<HTMLDivElement>
+}) {
+	const label = title(session.snapshot(), t)
+	return (
+		<div
+			className="cc-panel cc-popup"
+			role="dialog"
+			aria-label={label}
+			ref={popup}
+			onPointerDown={(e) => e.stopPropagation()}
+			onWheel={(e) => e.stopPropagation()}
+			onKeyDown={(e) => {
+				e.stopPropagation()
+				if (e.key === 'Escape') close()
+			}}
+		>
+			<div className="cc-heading">
+				<button aria-label="Open in sidebar" title="Open in sidebar" onClick={expand}>
+					<svg
+						width="17"
+						height="17"
+						viewBox="0 0 24 24"
+						stroke="currentColor"
+						strokeWidth="2"
+						fill="none"
+					>
+						<path d="M4 10V4h6m4 16h6v-6M4 4l16 16" />
+					</svg>
+				</button>
+				<strong title={label}>{t.sentMessageIds.length ? label : 'New comment'}</strong>
+				{!!t.sentMessageIds.length && <StatusButton state={session} t={t} />}
+				<button aria-label="Close" onClick={close}>
+					<Icon path="M5 5l14 14M19 5 5 19" />
+				</button>
+			</div>
+			<Detail state={session} t={t} />
+		</div>
 	)
 }
