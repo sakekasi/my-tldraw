@@ -1,3 +1,4 @@
+import { ErrorHandler } from 'src/utils/error-handler'
 import { Editor, EditorPosition, FileView, Notice, TFile } from 'obsidian'
 import TldrawPlugin from 'src/main'
 import { exitFullscreen, isFullscreen, toggleFullscreen } from 'src/obsidian/fullscreen'
@@ -81,7 +82,7 @@ function addCreateNewDrawingCommand(plugin: TldrawPlugin, options: CreateOptions
 			createTldrawFile(plugin, {
 				inMarkdown,
 				attachTo: plugin.app.workspace.activeEditor?.file || undefined,
-			}).then((tldrawDoc) => pane && tldrawDoc?.open(pane)),
+			}).then((tldrawDoc) => pane && tldrawDoc?.open(pane)).catch(ErrorHandler.notice),
 	})
 }
 
@@ -220,7 +221,7 @@ export function registerCommands(plugin: TldrawPlugin) {
 				onEmptyStateText: (searchPath) => `There are no PDFs in ${searchPath}`,
 				setSelection: (file) => {
 					if (!(file instanceof TFile)) return
-					void importPdfIntoEditor({ plugin, editor, file })
+					void importPdfIntoEditor({ plugin, editor, file }).catch(ErrorHandler.notice)
 				},
 			}).open()
 		},
