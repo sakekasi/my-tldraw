@@ -16,7 +16,7 @@ interface GalleryEntry {
 	Component: ComponentType
 }
 
-// Leaf galleries live next to the code they demo, e.g. src/obsidian/modal/PdfImportModalGallery.tsx
+// Leaf galleries live next to the code they demo, e.g. src/plugin/modals/PdfImportModalGallery.tsx
 const modules = import.meta.glob<GalleryModule>('../src/**/*Gallery.tsx', { eager: true })
 
 function kebab(name: string) {

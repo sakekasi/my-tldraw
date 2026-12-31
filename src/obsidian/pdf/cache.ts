@@ -29,7 +29,7 @@ function keyString({ path, mtime, page, scale }: PdfPageCacheKey) {
 function requestToPromise<T>(request: IDBRequest<T>) {
 	return new Promise<T>((resolve, reject) => {
 		request.onsuccess = () => resolve(request.result)
-		request.onerror = () => reject(request.error)
+		request.onerror = () => reject(request.error ?? new Error('PDF cache request failed'))
 	})
 }
 
@@ -57,7 +57,7 @@ export class PdfPageCache {
 		try {
 			const store = db.transaction(STORE, 'readwrite').objectStore(STORE)
 			const id = keyString(key)
-			const entry = await requestToPromise<CachedPdfPage | undefined>(store.get(id))
+			const entry = await requestToPromise(store.get(id) as IDBRequest<CachedPdfPage | undefined>)
 			if (!entry) return undefined
 			store.put({ ...entry, accessedAt: Date.now() }, id)
 			return entry

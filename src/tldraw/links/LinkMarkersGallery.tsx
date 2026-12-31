@@ -56,12 +56,20 @@ const DENSE_SCENE: Scene = Array.from({ length: 36 }, (_, i) => ({
 	meta: i % 3 === 0 ? {} : { link: `[[Daily/2026-09-${String((i % 28) + 1).padStart(2, '0')}]]` },
 }))
 
+function markerComponents(
+	onOpen: (request: LinkOpenRequest) => void,
+	onHover: (request: LinkHoverRequest) => void
+): TLComponents {
+	return { InFrontOfTheCanvas: () => <LinkMarkers onOpen={onOpen} onHover={onHover} /> }
+}
+
 function CanvasStory({ scene, height = 460 }: { scene: Scene; height?: number }) {
 	const theme = useGalleryTheme()
 	const [editor, setEditor] = useState<Editor | null>(null)
-	const [log, setLog] = useState<string[]>([])
-
-	const push = useCallback((entry: string) => setLog((prev) => [entry, ...prev].slice(0, 12)), [])
+	const [log, setLog] = useState<{ id: number; message: string }[]>([])
+	const push = useCallback((message: string) => {
+		setLog((prev) => [{ id: (prev[0]?.id ?? 0) + 1, message }, ...prev].slice(0, 12))
+	}, [])
 	const onOpen = useCallback(
 		({ link, newTab }: LinkOpenRequest) => push(`open ${link}${newTab ? ' (new tab)' : ''}`),
 		[push]
@@ -69,7 +77,7 @@ function CanvasStory({ scene, height = 460 }: { scene: Scene; height?: number })
 	const onHover = useCallback(({ link }: LinkHoverRequest) => push(`hover-link ${link}`), [push])
 
 	const components = useMemo<TLComponents>(
-		() => ({ InFrontOfTheCanvas: () => <LinkMarkers onOpen={onOpen} onHover={onHover} /> }),
+		() => markerComponents(onOpen, onHover),
 		[onOpen, onHover]
 	)
 
@@ -95,7 +103,7 @@ function CanvasStory({ scene, height = 460 }: { scene: Scene; height?: number })
 			<div className="gallery-log">
 				{log.length === 0
 					? 'Cmd/Ctrl-click a linked shape (add Shift for a new tab), or click / hover a marker.'
-					: log.map((e, i) => <div key={i}>{e}</div>)}
+					: log.map(({ id, message }) => <div key={id}>{message}</div>)}
 			</div>
 		</div>
 	)

@@ -18,7 +18,7 @@ import {
 	useRelevantStyles,
 	useValue,
 } from 'tldraw'
-import { FEEDBACK_TOOL_ID } from '../../feedback/feedback-tool'
+import { FEEDBACK_TOOL_ID } from '../feedback/feedback-tool'
 import { ArrangeSections } from '../arrange/ArrangeSection'
 import { LabelledSection } from './LabelledSection'
 

@@ -11,19 +11,19 @@
 @import url('styles/arrange.css');
 @import url('styles/fullscreen.css');
 @import url('styles/feedback.css');
-@import url('conversations/annotation-controls.css');
-@import url('conversations/annotation-strip.css');
-@import url('conversations/annotation-editor.css');
-@import url('conversations/passage-highlight.css');
-@import url('conversations/anchored-annotation-editor.css');
-@import url('conversations/annotated-message.css');
+@import url('plugin/conversations/annotation-controls.css');
+@import url('plugin/conversations/annotation-strip.css');
+@import url('plugin/conversations/annotation-editor.css');
+@import url('plugin/conversations/passage-highlight.css');
+@import url('plugin/conversations/anchored-annotation-editor.css');
+@import url('plugin/conversations/annotated-message.css');
 @import url('styles/conversations.css');
-@import url('conversations/markdown-message.css');
-@import url('conversations/composer.css');
-@import url('conversations/chat-typography.css');
-@import url('components/atoms/input-layout.css');
-@import url('components/atoms/button.css');
-@import url('components/atoms/text-input.css');
+@import url('plugin/conversations/markdown-message.css');
+@import url('plugin/conversations/composer.css');
+@import url('plugin/conversations/chat-typography.css');
+@import url('plugin/components/atoms/input-layout.css');
+@import url('plugin/components/atoms/button.css');
+@import url('plugin/components/atoms/text-input.css');
 
 /* 
 	!!! Please prefix all custom classes with 'ptl' !!!
@@ -46,7 +46,9 @@
 	visibility: hidden;
 }
 
-button:not(.clickable-icon) {
+/* Scoped to .tldraw-view-root so it only overrides Obsidian's button color inside
+   tldraw, instead of leaking to every button in the app (e.g. Settings, Notices). #203 */
+.tldraw-view-root button:not(.clickable-icon) {
 	color: currentColor;
 }
 
@@ -126,10 +128,6 @@ div[data-type='tldraw-read-only'] .view-content.tldraw-view-content {
 	/* gets rid of the padding so the canvas can bleed against the edges */
 	padding: 0;
 
-	@container style(--status-bar-position: fixed) {
-		/* creates a space at the bottom so that the status bar isn't covering the canvas */
-		/* padding-bottom: calc(var(--size-4-1) * 2 + var(--status-bar-font-size) + 8px); */
-	}
 }
 
 .tlui-main-toolbar {
@@ -360,11 +358,11 @@ div[data-type='tldraw-read-only'] .view-content.tldraw-view-content {
 }
 
 .ptl-embed-bounds-selection[data-target-bounds='true'] {
-	border: 1px solid var(--color-text-0);
+	border: 1px solid var(--tl-color-text-0);
 }
 
 .ptl-embed-bounds-selection[data-target-bounds='false'] {
-	border: 1px dashed var(--color-text-0);
+	border: 1px dashed var(--tl-color-text-0);
 }
 
 .ptl-embed-bounds-selection[data-shade-bg='true']::before {
@@ -373,7 +371,7 @@ div[data-type='tldraw-read-only'] .view-content.tldraw-view-content {
 	display: block;
 	width: 100%;
 	height: 100%;
-	background-color: var(--color-text-0);
+	background-color: var(--tl-color-text-0);
 	opacity: 0.15;
 }
 

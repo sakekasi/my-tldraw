@@ -1,7 +1,7 @@
 import path from 'path'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
-import { version } from '../node_modules/tldraw/package.json'
+import tldraw from '../node_modules/tldraw/package.json' with { type: 'json' }
 
 const repoRoot = path.resolve(import.meta.dirname, '..')
 
@@ -18,7 +18,7 @@ export default defineConfig({
 	},
 	define: {
 		'process.env.NODE_ENV': JSON.stringify('development'),
-		TLDRAW_VERSION: JSON.stringify(version),
+		TLDRAW_VERSION: JSON.stringify(tldraw.version),
 		MARKDOWN_POST_PROCESSING_LOGGING: 'false',
 		TLDRAW_COMPONENT_LOGGING: 'false',
 	},

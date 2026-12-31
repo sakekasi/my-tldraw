@@ -1,6 +1,6 @@
 {
 	"compilerOptions": {
-		"baseUrl": ".",
+		"paths": { "*": ["./*"] },
 		"inlineSourceMap": true,
 		"inlineSources": true,
 		"module": "ESNext",
@@ -13,22 +13,13 @@
 		"isolatedModules": true,
 		"strict": true,
 		"strictNullChecks": true,
-		// Set types to empty array to avoid referencing node types within the plugin source code
-		"types": [],
+		// Desktop feedback uses Node HTTP, file system, and process APIs.
+		"types": ["node"],
 		"lib": ["DOM", "ESNext"],
 		"jsx": "react",
-		"composite": true,
 		"skipLibCheck": true,
 		"skipDefaultLibCheck": true,
 		"noEmit": true
 	},
-	"include": [
-		"src",
-		"gallery",
-		"scripts",
-		"test",
-		"eslint.config.mjs",
-		"vite.config.mts",
-		"wdio.conf.mts"
-	]
+	"include": ["src", "gallery/**/*.ts", "gallery/**/*.tsx"]
 }

@@ -44,17 +44,18 @@ const context = await createEsbuildObsidianContext({
 		logLevel: 'info',
 		sourcemap: prod ? false : 'inline',
 		treeShaking: true,
+		// Whitespace and syntax only: the bundle stays under Obsidian Sync's 5 MB limit, but names stay readable.
+		minifyWhitespace: prod,
+		minifySyntax: prod,
 		loader: {
 			'.js': 'jsx',
 			'.webp': 'dataurl',
 		},
 		outdir,
 		define: {
-			'process.env.NODE_ENV': JSON.stringify(prod ? 'production' : 'development'),
-			TLDRAW_COMPONENT_LOGGING: `${!prod}`,
-			MARKDOWN_POST_PROCESSING_LOGGING: `${!prod}`,
-			TLDRAW_VERSION: `"${TLDRAW_VERSION}"`,
 			PLUGIN_TLDRAW_LICENSE_KEY: JSON.stringify((process.env.TLDRAW_LICENSE_KEY ?? '').trim()),
+			'process.env.NODE_ENV': JSON.stringify(prod ? 'production' : 'development'),
+			TLDRAW_VERSION: `"${TLDRAW_VERSION}"`,
 			// Lets the feedback banner open a Claude Code session in this checkout.
 			FEEDBACK_REPO_PATH: JSON.stringify(path.join(import.meta.dirname, '..')),
 			// Workaround for import.meta in CommonJS builds

@@ -4,8 +4,10 @@ allowBuilds:
   esbuild: true
   geckodriver: true
 patchedDependencies:
-  '@tldraw/tlschema@5.4.2': patches/@tldraw__tlschema@5.4.2.patch
-  tldraw@5.4.2: patches/tldraw@5.4.2.patch
+  '@tldraw/validate@5.6.0': patches/@tldraw__validate@5.6.0.patch
+  'react-dom@19.3.1': patches/react-dom@19.3.1.patch
+  'tldraw@5.6.0': patches/tldraw@5.6.0.patch
+  '@tldraw/tlschema@5.6.0': patches/@tldraw__tlschema@5.6.0.patch
 
 overrides:
   '@codemirror/state': '6.7.6'

@@ -230,6 +230,7 @@ function PanelStory({
 	const [editor, setEditor] = useState<Editor | null>(null)
 
 	const components = useMemo<TLComponents>(
+		// eslint-disable-next-line @eslint-react/no-nested-component-definitions -- Memoized tldraw slot captures this story’s file title.
 		() => ({ MenuPanel: () => <OutlinePanel title={fileTitle} messages={messages} /> }),
 		[fileTitle, messages]
 	)

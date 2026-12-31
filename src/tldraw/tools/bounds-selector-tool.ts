@@ -5,18 +5,18 @@ import {
 	atom,
 	Box,
 	BoxLike,
+	ShapeIndicatorOverlayUtil,
 	StateNode,
-	TLCancelEventInfo,
 	TLPageId,
-	TLPointerEventInfo,
 	TLShape,
+	TLShapeIndicatorOverlay,
 	TLStateNodeConstructor,
 } from 'tldraw'
 
 class IdleBoundsState extends StateNode {
 	static override id = 'bounds-idle'
 
-	override onPointerDown(info: TLPointerEventInfo): void {
+	override onPointerDown(): void {
 		this.parent.transition(PointingBoundsState.id)
 	}
 }
@@ -24,17 +24,17 @@ class IdleBoundsState extends StateNode {
 class PointingBoundsState extends StateNode {
 	static override id = 'bounds-pointing'
 
-	override onPointerMove(info: TLPointerEventInfo): void {
+	override onPointerMove(): void {
 		if (this.editor.inputs.isDragging) {
 			this.parent.transition(BoundsDraggingState.id)
 		}
 	}
 
-	override onPointerUp(info: TLPointerEventInfo): void {
+	override onPointerUp(): void {
 		this.complete()
 	}
 
-	override onCancel(info: TLCancelEventInfo): void {
+	override onCancel(): void {
 		this.complete()
 	}
 
@@ -78,7 +78,7 @@ export class BoundsDraggingState extends StateNode {
 	}
 
 	override onKeyDown() {
-		if (this.editor.inputs.altKey) {
+		if (this.editor.inputs.getAltKey()) {
 			this._parent.cycleAspectRatio()
 		}
 		this.update()
@@ -93,7 +93,7 @@ export class BoundsDraggingState extends StateNode {
 		const box = this.boundsBox.get()
 		const shapesBox = this.shapesBox.get()
 
-		if (editor.inputs.ctrlKey && shapesBox) {
+		if (editor.inputs.getCtrlKey() && shapesBox) {
 			this._parent.onBounds(this.editor.getCurrentPageId(), shapesBox)
 		} else {
 			this._parent.onBounds(this.editor.getCurrentPageId(), box)
@@ -107,9 +107,11 @@ export class BoundsDraggingState extends StateNode {
 	}
 
 	private update() {
-		const {
-			inputs: { ctrlKey, shiftKey, originPagePoint, currentPagePoint },
-		} = this.editor
+		const { inputs } = this.editor
+		const ctrlKey = inputs.getCtrlKey()
+		const shiftKey = inputs.getShiftKey()
+		const originPagePoint = inputs.getOriginPagePoint()
+		const currentPagePoint = inputs.getCurrentPagePoint()
 
 		const box = Box.FromPoints([originPagePoint, currentPagePoint])
 
@@ -281,5 +283,59 @@ export default class BoundsSelectorTool extends StateNode {
 		} else {
 			this.editor.zoomToFit()
 		}
+	}
+}
+
+/**
+ * Draws indicators for shapes currently enclosed by an in-progress {@linkcode BoundsDraggingState}
+ * drag, in addition to tldraw's normal selection/hover indicators.
+ *
+ * tldraw removed the old `useEditorComponents().ShapeIndicator` React-component slot in favor of
+ * this canvas-based overlay system. Keeps `ShapeIndicatorOverlayUtil`'s own `static type` (so it
+ * replaces, rather than duplicates, the built-in shape-indicator overlay when passed via
+ * `overlayUtils`) and only extends `getOverlays()`, merging in the drag-selected shape ids so the
+ * default selection/hover indicators keep working unchanged.
+ */
+export class BoundsSelectorIndicatorOverlayUtil extends ShapeIndicatorOverlayUtil {
+	private getDraggedSelectedShapeIds() {
+		if (this.editor.getPath() !== BoundsSelectorTool.draggingStatePath) return []
+		const draggingState = this.editor.getStateDescendant<BoundsDraggingState>(
+			BoundsSelectorTool.draggingStatePath
+		)
+		return draggingState?.selectedShapes.get().map((shape) => shape.id) ?? []
+	}
+
+	override isActive(): boolean {
+		return super.isActive() || this.getDraggedSelectedShapeIds().length > 0
+	}
+
+	override getOverlays(): TLShapeIndicatorOverlay[] {
+		const base = super.getOverlays()
+		const draggedSelectedShapeIds = this.getDraggedSelectedShapeIds()
+		if (!draggedSelectedShapeIds.length) return base
+
+		const [primary, ...rest] = base
+		if (!primary) {
+			return [
+				{
+					id: BoundsSelectorIndicatorOverlayUtil.type,
+					type: BoundsSelectorIndicatorOverlayUtil.type,
+					props: { idsToDisplay: draggedSelectedShapeIds, hintingShapeIds: [] },
+				},
+			]
+		}
+
+		return [
+			{
+				...primary,
+				props: {
+					...primary.props,
+					idsToDisplay: [
+						...new Set([...primary.props.idsToDisplay, ...draggedSelectedShapeIds]),
+					],
+				},
+			},
+			...rest,
+		]
 	}
 }

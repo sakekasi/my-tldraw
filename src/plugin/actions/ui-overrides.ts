@@ -1,0 +1,231 @@
+import { Platform } from 'obsidian'
+import TldrawPlugin from 'src/plugin/TldrawPlugin'
+import { getViewContentEl, toggleFullscreen } from 'src/obsidian/fullscreen'
+import { customFontTranslations } from 'src/tldraw/custom-fonts'
+import { PLUGIN_ACTION_TIDY_UP, tidyUpShapes } from 'src/tldraw/arrange/arrange'
+import { linkEditorOpen } from 'src/tldraw/links/link-edit-state'
+import {
+	downloadBlob,
+	getSaveFileCopyAction,
+	getSaveFileCopyInVaultAction,
+	importFileAction,
+	OPEN_FILE_ACTION,
+	SAVE_FILE_COPY_ACTION,
+	SAVE_FILE_COPY_IN_VAULT_ACTION,
+} from 'src/plugin/actions/file'
+import { ErrorHandler } from 'src/plugin/error-handler'
+import {
+	Editor,
+	PageRecordType,
+	TLExportType,
+	TLImageExportOptions,
+	TLUiActionItem,
+	TLUiActionsContextType,
+	TLUiEventContextType,
+	TLUiEventSource,
+	TLUiOverrideHelpers,
+	TLUiOverrides,
+} from 'tldraw'
+
+const DEFAULT_CAMERA_STEPS = [0.1, 0.25, 0.5, 1, 2, 4, 8]
+
+export const PLUGIN_ACTION_TOGGLE_ZOOM_LOCK = 'toggle-zoom-lock'
+export const CREATE_PAGE_ACTION = 'create-page'
+export const PLUGIN_ACTION_TOGGLE_FULLSCREEN = 'toggle-fullscreen'
+
+export function uiOverrides(plugin: TldrawPlugin, trackEvent: TLUiEventContextType): TLUiOverrides {
+	return {
+		translations: { en: customFontTranslations },
+		actions: (editor, actions, { msg, addToast, paste }) => {
+			const defaultDocumentName = msg('document.default-name')
+			if (!Platform.isMobile) {
+				actions[SAVE_FILE_COPY_ACTION] = getSaveFileCopyAction(editor, defaultDocumentName)
+			}
+
+			actions[SAVE_FILE_COPY_IN_VAULT_ACTION] = getSaveFileCopyInVaultAction(
+				editor,
+				defaultDocumentName,
+				plugin
+			)
+
+			actions[OPEN_FILE_ACTION] = importFileAction(plugin)
+			;(['jpeg', 'png', 'svg', 'webp'] satisfies TLExportType[]).map((e) =>
+				exportAllAsOverride(editor, actions, plugin, {
+					exportOptions: {
+						format: e,
+					},
+					defaultDocumentName,
+					trackEvent,
+				})
+			)
+
+			actions['paste'] = pasteFromClipboardOverride(editor, { msg, paste, addToast })
+
+			// Replace tldraw's URL-only link dialog with the vault-aware link popover.
+			actions['edit-link'] = {
+				...actions['edit-link'],
+				kbd: '$k',
+				onSelect() {
+					if (editor.getIsReadonly()) return
+					if (editor.getSelectedShapeIds().length === 0) return
+					linkEditorOpen(editor).set(true)
+				},
+			}
+
+			/**
+			 * https://tldraw.dev/examples/editor-api/lock-camera-zoom
+			 */
+			actions[CREATE_PAGE_ACTION] = {
+				id: CREATE_PAGE_ACTION,
+				label: {
+					default: 'New page',
+				},
+				onSelect() {
+					const existingNames = editor.getPages().map((p) => p.name)
+					let name = 'Page 1'
+					let i = 2
+					while (existingNames.includes(name)) {
+						name = `Page ${i++}`
+					}
+					const id = PageRecordType.createId()
+					editor.markHistoryStoppingPoint('create-page')
+					editor.createPage({ name, id })
+					editor.setCurrentPage(id)
+				},
+			}
+
+			// Figma-style arrange. Align and distribute already ship with tldraw
+			// (alt+A/D/W/S/H/V, alt+shift+H/V); tidy up is the one it doesn't have.
+			actions[PLUGIN_ACTION_TIDY_UP] = {
+				id: PLUGIN_ACTION_TIDY_UP,
+				label: {
+					default: 'Tidy up',
+				},
+				icon: PLUGIN_ACTION_TIDY_UP,
+				// alt+t is tldraw's "toggle transparent", so tidy up takes the shifted variant.
+				kbd: 'alt+shift+t',
+				onSelect() {
+					tidyUpShapes(editor)
+				},
+			}
+
+			actions[PLUGIN_ACTION_TOGGLE_ZOOM_LOCK] = {
+				id: PLUGIN_ACTION_TOGGLE_ZOOM_LOCK,
+				label: {
+					default: 'Toggle zoom lock',
+				},
+				icon: PLUGIN_ACTION_TOGGLE_ZOOM_LOCK,
+				kbd: '!k',
+				readonlyOk: true,
+				onSelect() {
+					const isCameraZoomLockedAlready = editor.getCameraOptions().zoomSteps.length === 1
+					editor.setCameraOptions({
+						zoomSteps: isCameraZoomLockedAlready ? DEFAULT_CAMERA_STEPS : [editor.getZoomLevel()],
+					})
+				},
+			}
+
+			// Cmd+P belongs to Obsidian's command palette. Dropping the kbd keeps "Print" in the menu but
+			// stops tldraw (and HotkeyOverrides, which claims every tldraw shortcut) from taking the key.
+			if (actions['print']) {
+				actions['print'] = { ...actions['print'], kbd: undefined }
+			}
+
+			actions[PLUGIN_ACTION_TOGGLE_FULLSCREEN] = {
+				id: PLUGIN_ACTION_TOGGLE_FULLSCREEN,
+				label: {
+					default: 'Toggle fullscreen',
+				},
+				readonlyOk: true,
+				onSelect() {
+					// Embeds aren't inside a view, so there's nothing to make fullscreen.
+					const contentEl = getViewContentEl(editor.getContainer())
+					if (!contentEl) return
+					toggleFullscreen(contentEl)
+				},
+			}
+
+			return actions
+		},
+	}
+}
+
+function exportAllAsOverride(
+	editor: Editor,
+	actions: TLUiActionsContextType,
+	plugin: TldrawPlugin,
+	options: {
+		exportOptions?: TLImageExportOptions
+		trackEvent: TLUiEventContextType
+		defaultDocumentName: string
+	}
+) {
+	const format = options.exportOptions?.format ?? 'png'
+	const key = `export-all-as-${format}` as const
+	actions[key] = {
+		...actions[key],
+		async onSelect(source) {
+			const ids = Array.from(editor.getCurrentPageShapeIds().values())
+			if (ids.length === 0) return
+
+			options.trackEvent('export-all-as', {
+				// @ts-ignore
+				format,
+				source,
+			})
+
+			const blob = (await editor.toImage(ids, options.exportOptions)).blob
+
+			const res = await downloadBlob(blob, `${options.defaultDocumentName}.${format}`, plugin)
+
+			if (typeof res === 'object') {
+				res.showResultModal()
+			}
+		},
+	}
+}
+
+/**
+ * Obsidian doesn't allow manual access to the clipboard API on mobile,
+ * so we add a fallback when an error occurs on the initial clipboard read.
+ */
+function pasteFromClipboardOverride(
+	editor: Editor,
+	{ addToast, msg, paste }: Pick<TLUiOverrideHelpers, 'addToast' | 'msg' | 'paste'>
+): TLUiActionItem {
+	const pasteClipboard = (source: TLUiEventSource, items: ClipboardItem[]) =>
+		paste(items, source, source === 'context-menu' ? editor.inputs.getCurrentPagePoint() : undefined)
+	return {
+		id: 'paste',
+		label: 'action.paste',
+		kbd: '$v',
+		onSelect(source) {
+			// Adapted from src/lib/ui/context/actions.tsx of the tldraw library
+			navigator.clipboard
+				?.read()
+				.then((clipboardItems) => {
+					pasteClipboard(source, clipboardItems).catch(ErrorHandler.log)
+				})
+				.catch((e: unknown) => {
+					// Fallback to reading the clipboard as plain text.
+					navigator.clipboard
+						?.readText()
+						.then((val) =>
+							pasteClipboard(source, [
+								new ClipboardItem({
+									'text/plain': new Blob([val], { type: 'text/plain' }),
+								}),
+							])
+						)
+						.catch((ee: unknown) => {
+							console.error({ e, ee })
+							addToast({
+								title: msg('action.paste-error-title'),
+								description: msg('action.paste-error-description'),
+								severity: 'error',
+							})
+						})
+				})
+		},
+	}
+}

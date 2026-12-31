@@ -130,6 +130,7 @@ export function OutlinePanel({ title, feedback, messages }: OutlinePanelProps) {
 	)
 }
 
+/* eslint-disable @eslint-react/static-components -- MainMenu is supplied by tldraw context, not defined during render. */
 function MainMenuButton() {
 	const { MainMenu } = useTldrawUiComponents()
 	if (!MainMenu) return null
@@ -140,6 +141,7 @@ function MainMenuButton() {
 	)
 }
 
+/* eslint-enable @eslint-react/static-components */
 function PagesSection() {
 	const editor = useEditor()
 	const pages = useValue('outline pages', () => editor.getPages(), [editor])

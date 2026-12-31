@@ -1,8 +1,7 @@
 import { browser, expect } from '@wdio/globals'
 
 /**
- * In dark themes the canvas background matches Obsidian's own, so a drawing doesn't sit in a
- * differently coloured rectangle. Light themes use a True White paper colour instead.
+ * Light mode uses True White paper. Dark mode follows the Obsidian background.
  *
  * These specs create their own drawing rather than opening a committed fixture, so they don't
  * depend on the schema version of any file on disk and stay valid across tldraw upgrades.
@@ -14,14 +13,14 @@ describe('Canvas background', () => {
 		})
 	})
 
-	it('matches the Obsidian theme background', async () => {
+	it('uses the canvas colour for the current theme', async () => {
 		const result = await browser.executeObsidian(async ({ app }) => {
 			const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 			const plugin = (app as unknown as { plugins: { plugins: Record<string, any> } }).plugins
 				.plugins['my-tldraw']
 
 			// Otherwise creating a drawing opens the destination picker and blocks the test.
-			plugin.settings.fileDestinations.confirmDestination = false
+			plugin.settingsManager.settings.fileDestinations.confirmDestination = false
 
 			const file = await plugin.createUntitledTldrFile({})
 			const leaf = await plugin.openTldrFile(file, 'new-tab')
@@ -47,10 +46,11 @@ describe('Canvas background', () => {
 			}
 
 			const result = {
-				isDark: document.body.classList.contains('theme-dark'),
 				canvas: resolve(getComputedStyle(background).backgroundColor),
-				obsidian: resolve(
-					getComputedStyle(document.body).getPropertyValue('--background-primary').trim()
+				expected: resolve(
+					document.body.classList.contains('theme-light')
+						? '#fcfcfa'
+						: getComputedStyle(document.body).getPropertyValue('--background-primary').trim()
 				),
 			}
 
@@ -59,9 +59,7 @@ describe('Canvas background', () => {
 			return result
 		})
 
-		// Light themes get the True White paper canvas (#fcfcfa, tldraw-theme-overrides.css); dark themes
-		// use Obsidian's own background.
-		expect(result.canvas).toBe(result.isDark ? result.obsidian : 'rgb(252, 252, 250)')
+		expect(result.canvas).toBe(result.expected)
 	})
 
 	it('follows the Obsidian theme when it changes', async () => {
@@ -69,7 +67,7 @@ describe('Canvas background', () => {
 			const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms))
 			const plugin = (app as unknown as { plugins: { plugins: Record<string, any> } }).plugins
 				.plugins['my-tldraw']
-			plugin.settings.fileDestinations.confirmDestination = false
+			plugin.settingsManager.settings.fileDestinations.confirmDestination = false
 
 			const file = await plugin.createUntitledTldrFile({})
 			const leaf = await plugin.openTldrFile(file, 'new-tab')
@@ -92,10 +90,11 @@ describe('Canvas background', () => {
 				return resolved
 			}
 			const read = () => ({
-				isDark: document.body.classList.contains('theme-dark'),
 				canvas: resolve(getComputedStyle(background!).backgroundColor),
-				obsidian: resolve(
-					getComputedStyle(document.body).getPropertyValue('--background-primary').trim()
+				expected: resolve(
+					document.body.classList.contains('theme-light')
+						? '#fcfcfa'
+						: getComputedStyle(document.body).getPropertyValue('--background-primary').trim()
 				),
 			})
 
@@ -118,8 +117,7 @@ describe('Canvas background', () => {
 			const settle = Date.now() + 10_000
 			while (Date.now() < settle) {
 				const now = read()
-				const expected = now.isDark ? now.obsidian : 'rgb(252, 252, 250)'
-				if (now.obsidian !== before.obsidian && now.canvas === expected) break
+				if (now.expected !== before.expected && now.canvas === now.expected) break
 				await sleep(100)
 			}
 
@@ -130,9 +128,7 @@ describe('Canvas background', () => {
 		})
 
 		// Guards against the assertion below passing trivially because the theme never actually moved.
-		expect(result.after.obsidian).not.toBe(result.before.obsidian)
-		expect(result.after.canvas).toBe(
-			result.after.isDark ? result.after.obsidian : 'rgb(252, 252, 250)'
-		)
+		expect(result.after.expected).not.toBe(result.before.expected)
+		expect(result.after.canvas).toBe(result.after.expected)
 	})
 })
