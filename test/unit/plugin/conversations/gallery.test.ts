@@ -32,6 +32,8 @@ it('shows the conversation title on a pin and keeps the new comment prompt', asy
 	expect(html).toContain('class="atom-input-layout draft-composer" data-layout="stacked"')
 	expect(html).toContain('>How many jobs can run at once?</strong>')
 	expect(html).toContain('>New comment</strong>')
+	const edge = html.split('id="new-comment-at-the-canvas-edge"')[1].split('</section>')[0]
+	expect(edge).toMatch(/class="cc-panel cc-popup".*aria-label="Send message"/s)
 	expect(html).not.toContain('>Conversation</strong>')
 })
 
