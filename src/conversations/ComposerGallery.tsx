@@ -10,6 +10,8 @@ export const title = 'Markdown composer'
 const initial =
 	'Keep the **first retry** at `30s` and *double* the delay.\nSee the [retry guide](https://example.com) for details.'
 const examples = [
+	['Empty reply', ''],
+	['Heading followed by text', '# world\nhello'],
 	['Inline formatting', 'Try **bold**, *italic*, ~~removed~~ and `inline code`.'],
 	['Links', 'Read the [design notes](https://example.com/notes) before merging.'],
 	[
@@ -73,6 +75,40 @@ function Comparison({
 		</div>
 	)
 }
+function TypographyPreview() {
+	const [body, setBody] = React.useState('# world\nhello')
+	const [shared, setShared] = React.useState(true)
+	const [snippet, setSnippet] = React.useState(true)
+	const [theme, setTheme] = React.useState(false)
+	return (
+		<GallerySection
+			title="Shared typography"
+			description="Edit the draft below. Turn off shared typography to see how a red serif heading snippet affects the sent message."
+		>
+			<div className="type-controls">
+				<label>
+					<input type="checkbox" checked={shared} onChange={() => setShared(!shared)} /> Shared
+					typography
+				</label>
+				<label>
+					<input type="checkbox" checked={snippet} onChange={() => setSnippet(!snippet)} /> Simulate
+					snippet
+				</label>
+				<label>
+					<input type="checkbox" checked={theme} onChange={() => setTheme(!theme)} /> Serif theme
+				</label>
+			</div>
+			<div
+				className="type-demo"
+				data-shared={shared}
+				data-snippet={snippet}
+				data-theme-serif={theme}
+			>
+				<Comparison body={body} onChange={setBody} />
+			</div>
+		</GallerySection>
+	)
+}
 function Playground() {
 	const [body, setBody] = React.useState(initial)
 	const [messages, setMessages] = React.useState<string[]>([])
@@ -108,6 +144,7 @@ function Playground() {
 export default function ComposerGallery() {
 	return (
 		<>
+			<TypographyPreview />
 			<Playground />
 			{examples.map(([label, body]) => (
 				<GallerySection key={label} title={label}>

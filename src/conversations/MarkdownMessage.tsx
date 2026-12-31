@@ -1,3 +1,4 @@
+import './chat-typography.css'
 import hljs from 'highlight.js/lib/common'
 import * as React from 'react'
 import Markdown, { type Components } from 'react-markdown'

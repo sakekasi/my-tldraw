@@ -2,7 +2,6 @@
 	outline: none;
 }
 .draft-composer .cm-editor .cm-scroller {
-	font: 15px/1.6 var(--font-interface);
 	max-height: 360px;
 }
 .draft-composer .cm-editor .cm-content {
@@ -22,11 +21,6 @@
 .draft-strike {
 	text-decoration: line-through;
 }
-.draft-link {
-	color: var(--text-accent, var(--interactive-accent));
-	text-decoration: underline;
-	text-underline-offset: 3px;
-}
 .draft-code,
 .draft-source {
 	font: 0.92em monospace;
@@ -40,24 +34,6 @@
 	border-left: 3px solid var(--background-modifier-border);
 	padding-left: 12px;
 	color: var(--text-muted);
-}
-.draft-h1,
-.draft-h2,
-.draft-h3,
-.draft-h4,
-.draft-h5,
-.draft-h6 {
-	font-weight: 600;
-	line-height: 1.35;
-}
-.draft-h1 {
-	font-size: 1.45em;
-}
-.draft-h2 {
-	font-size: 1.22em;
-}
-.draft-h3 {
-	font-size: 1.08em;
 }
 .draft-block {
 	cursor: text;
