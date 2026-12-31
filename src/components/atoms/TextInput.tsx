@@ -1,5 +1,7 @@
 import * as React from 'react'
+import { IconButton } from './Button'
 import { Icon } from './Icon'
+import { InputLayout } from './InputLayout'
 
 const icons = {
 	search: 'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6',
@@ -38,11 +40,12 @@ export function TextInput({
 	rightButton,
 	onKeyDown,
 }: TextInputProps) {
+	const layout = React.useRef<HTMLDivElement>(null)
 	const field = React.useRef<HTMLTextAreaElement>(null)
 	React.useLayoutEffect(() => {
 		const el = field.current
 		if (!el) return
-		const container = el.parentElement!.parentElement!
+		const container = layout.current!
 		function measure() {
 			if (!el || !container.clientWidth) return
 			// Always measure the compact width first so toggling the button row cannot cause oscillation.
@@ -78,7 +81,22 @@ export function TextInput({
 			onEdit(e.target.value),
 	}
 	return (
-		<div className="atom-input">
+		<InputLayout
+			ref={layout}
+			layout="inline"
+			trailing={
+				rightButton && (
+					<IconButton
+						variant="primary"
+						label={rightButton.label}
+						disabled={rightButton.disabled}
+						onClick={rightButton.onClick}
+					>
+						<Icon path={icons[rightButton.icon]} />
+					</IconButton>
+				)
+			}
+		>
 			<div className="atom-field">
 				{leftIcon && <Icon path={icons[leftIcon]} />}
 				{multiline ? (
@@ -88,18 +106,6 @@ export function TextInput({
 				)}
 				{rightIcon && <Icon path={icons[rightIcon]} />}
 			</div>
-			{rightButton && (
-				<button
-					type="button"
-					className="atom-action"
-					aria-label={rightButton.label}
-					title={rightButton.label}
-					disabled={rightButton.disabled}
-					onClick={rightButton.onClick}
-				>
-					<Icon path={icons[rightButton.icon]} />
-				</button>
-			)}
-		</div>
+		</InputLayout>
 	)
 }

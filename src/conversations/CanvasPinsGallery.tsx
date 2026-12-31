@@ -2,15 +2,18 @@ import * as React from 'react'
 import { createShapeId, Editor, Tldraw, TLPageId, toRichText } from 'tldraw'
 import { GallerySection } from '../../gallery/registry'
 import { useGalleryTheme } from '../../gallery/use-gallery-theme'
-import { hitsPin, PinOverlayUtil } from './PinOverlay'
+import { InputLayout } from '../components/atoms/InputLayout'
+import { RenderedPanel, StatePanel } from './GalleryPanels'
+import { drawPin, hitsPin, PinOverlayUtil } from './PinOverlay'
 
 import '../components/atoms/text-input.css'
 import { TextInput } from '../components/atoms/TextInput'
 import '../styles/conversations.css'
 import { TLDRAW_LICENSE_KEY } from '../tldraw/license'
+import { examples, preview } from './conversationExamples'
 import './gallery.css'
 import { Anchor, Conversation, emptyModel, Session } from './model'
-import { LivePins, Pin } from './Pin'
+import { LivePins, Pin, PinPopover } from './Pin'
 
 import { Sidebar } from './Sidebar'
 
@@ -254,7 +257,11 @@ function Feedback({ session }: { session: Session }) {
 				</div>
 			</label>
 			<button onClick={copy}>Copy feedback</button> <small role="status">{result}</small>
-			{fallback && <textarea readOnly onFocus={(e) => e.target.select()} value={fallback} />}
+			{fallback && (
+				<InputLayout className="pin-fallback">
+					<textarea readOnly onFocus={(e) => e.target.select()} value={fallback} />
+				</InputLayout>
+			)}
 		</div>
 	)
 }
@@ -293,12 +300,8 @@ function Example({ id, label }: { id: string; label: string }) {
 					)}
 				</div>
 				<div className="cc-example-pair">
-					<div className="cc-example-source">
-						<header>State · JSON</header>
-						<pre tabIndex={0}>{JSON.stringify(model, null, 2)}</pre>
-					</div>
-					<div className="cc-example-result">
-						<header>Canvas</header>
+					<StatePanel state={model} live={live} />
+					<RenderedPanel title="Canvas">
 						{live ? (
 							<Playground
 								reveal={() => side.current?.scrollIntoView({ block: 'nearest' })}
@@ -308,21 +311,91 @@ function Example({ id, label }: { id: string; label: string }) {
 						) : (
 							<Still session={session} />
 						)}
-					</div>
+					</RenderedPanel>
 					{split && (
-						<aside
-							className="cc-example-result pin-sidebar"
-							ref={(el) => {
+						<RenderedPanel
+							title="Sidebar"
+							className="pin-sidebar"
+							contentRef={(el) => {
 								side.current = el
 								if (el) el.inert = !live
 							}}
 						>
-							<header>Sidebar</header>
 							<Sidebar state={session} />
-						</aside>
+						</RenderedPanel>
 					)}
 				</div>
 				{live && <Feedback session={session} />}
+			</div>
+		</GallerySection>
+	)
+}
+
+const pinStates = [
+	{ label: 'At rest', hovered: false, focused: false, selected: false },
+	{ label: 'Hovered', hovered: true, focused: false, selected: false },
+	{ label: 'Keyboard focus', hovered: false, focused: true, selected: false },
+	{ label: 'Selected', hovered: false, focused: false, selected: true },
+]
+function PinSample({ label, ...state }: (typeof pinStates)[number]) {
+	const ref = React.useRef<HTMLCanvasElement>(null)
+	const theme = useGalleryTheme()
+	const active = state.hovered || state.focused || state.selected
+	React.useEffect(() => {
+		const canvas = ref.current!
+		const ctx = canvas.getContext('2d')
+		if (!ctx) return
+		const css = getComputedStyle(canvas)
+		const ratio = window.devicePixelRatio || 1
+		canvas.width = 64 * ratio
+		canvas.height = 64 * ratio
+		ctx.scale(ratio, ratio)
+		drawPin(
+			ctx,
+			32,
+			32 + 16 * (active ? 1.12 : 1),
+			1,
+			active,
+			css.getPropertyValue('--interactive-accent').trim(),
+			css.getPropertyValue('--background-primary').trim()
+		)
+	}, [theme, active])
+	return (
+		<div className="cc-example pin-sample">
+			<h3>{label}</h3>
+			<div className="cc-example-pair">
+				<StatePanel state={state} />
+				<RenderedPanel>
+					<canvas role="img" aria-label={label + ' pin'} ref={ref} />
+				</RenderedPanel>
+			</div>
+		</div>
+	)
+}
+function PopoverSample({ id, label }: { id: string; label: string }) {
+	const [session] = React.useState(() => {
+		const state = id === 'new' ? sample('new') : preview(id)
+		state.view({ detail: undefined, popup: id === 'new' ? 'worker' : id })
+		return state
+	})
+	const model = session.snapshot()
+	const t = model.conversations[model.ui.popup!]
+	return (
+		<GallerySection title={'Popover · ' + label}>
+			<div className="cc-example popover-sample">
+				<div className="cc-example-pair">
+					<StatePanel state={model} />
+					<RenderedPanel>
+						<fieldset
+							disabled
+							ref={(el) => {
+								if (el) el.inert = true
+							}}
+						>
+							<PinPopover session={session} t={t} expand={() => {}} close={() => {}} />
+						</fieldset>
+					</RenderedPanel>
+				</div>
 			</div>
 		</GallerySection>
 	)
@@ -331,6 +404,18 @@ export default function CanvasPinsGallery() {
 	return (
 		<>
 			<Example id="live" label="Pin playground" />
+			<GallerySection
+				title="Pin only"
+				description="The pin at its normal size. Hover, keyboard focus and selection share the same highlight."
+			>
+				{pinStates.map((state) => (
+					<PinSample key={state.label} {...state} />
+				))}
+			</GallerySection>
+			<PopoverSample id="new" label="New comment" />
+			{examples.map(([id, label]) => (
+				<PopoverSample key={id} id={id} label={id === 'first' ? 'First draft' : label} />
+			))}
 			{scenes.map(([id, label]) => (
 				<Example key={id} id={id} label={label} />
 			))}

@@ -1,38 +1,13 @@
-.atom-input,
 .atom-field {
 	display: flex;
 	align-items: center;
 	gap: 6px;
 	min-width: 0;
-}
-.atom-input {
-	box-sizing: border-box;
-	background: var(--background-primary);
-	border: 1px solid var(--background-modifier-border);
-	border-radius: 24px;
-	box-shadow: 0 3px 17px color-mix(in srgb, var(--text-normal) 7%, transparent);
-	justify-content: flex-end;
-	padding: 5px;
-}
-.atom-field {
-	flex: 1;
 	min-height: 34px;
 	padding: 0 8px;
 	color: var(--text-muted);
 }
-.atom-input:focus-within {
-	border-color: var(--background-modifier-border-hover);
-}
-.atom-input.atom-expanded {
-	flex-wrap: wrap;
-	border-radius: 18px;
-	padding: 8px;
-}
-.atom-input.atom-expanded .atom-field {
-	flex: 0 0 100%;
-	box-sizing: border-box;
-}
-.atom-input .atom-field :is(textarea, input[type]) {
+.atom-input-layout .atom-field :is(textarea, input[type]) {
 	box-sizing: border-box;
 	flex: 1;
 	min-width: 0;
@@ -55,25 +30,8 @@
 .atom-field input::-webkit-search-decoration {
 	display: none;
 }
-.atom-input button.atom-action {
-	display: grid;
-	place-items: center;
-	flex: none;
-	width: 34px;
-	height: 34px;
-	border-radius: 50%;
-	padding: 0;
-	margin: 0;
-	border: 0;
-	box-shadow: none;
-	background: var(--interactive-accent);
-	color: var(--text-on-accent);
-}
-.atom-input button.atom-action:disabled {
-	opacity: 0.45;
-}
 @media (max-width: 600px), (pointer: coarse) {
-	.atom-input .atom-field :is(textarea, input[type]) {
+	.atom-input-layout .atom-field :is(textarea, input[type]) {
 		font-size: 16px;
 	}
 }
