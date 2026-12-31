@@ -40,3 +40,14 @@ button.atom-button[data-icon-only] {
 	padding: 0;
 	flex: none;
 }
+button.atom-button.atom-overflow-button {
+	flex: none;
+	min-width: 36px;
+	min-height: 30px;
+	padding: 0 8px;
+	border: none;
+	background: color-mix(in srgb, var(--text-normal) 6%, var(--background-primary));
+	color: var(--text-muted);
+	font: 500 13px/18px var(--font-interface);
+	font-variant-numeric: tabular-nums;
+}

@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { GallerySection } from '../../gallery/registry'
-import { Button, IconButton } from '../components/atoms/Button'
+import { Button, IconButton, OverflowButton } from '../components/atoms/Button'
 import { Icon } from '../components/atoms/Icon'
 import { InputLayout } from '../components/atoms/InputLayout'
 import { TextInput, TextInputProps } from '../components/atoms/TextInput'
@@ -266,10 +266,45 @@ export default function AtomsGallery() {
 		<>
 			<Buttons />
 			<IconButtons />
+			<OverflowButtons />
 			<LayoutExample />
 			{examples.map((example) => (
 				<InputExample key={example.title} example={example} />
 			))}
 		</>
+	)
+}
+
+function OverflowButtons() {
+	const [count, setCount] = React.useState(0)
+	return (
+		<GallerySection
+			title="Overflow buttons"
+			description="Click the first pill to switch between the ellipsis and two hidden items."
+		>
+			{[count, 0, 2, 12, 2].map((hiddenCount, i) => {
+				const live = i === 0
+				const disabled = i === 4
+				return (
+					<div key={i} className="cc-example atom-button-example">
+						<div className="cc-example-pair">
+							<StatePanel live={live} state={{ hiddenCount, disabled }} />
+							<RenderedPanel
+								contentRef={(el) => {
+									if (el) el.inert = !live
+								}}
+							>
+								<OverflowButton
+									label={live ? 'Toggle hidden items' : 'More items'}
+									hiddenCount={hiddenCount}
+									disabled={disabled}
+									onClick={live ? () => setCount(count ? 0 : 2) : undefined}
+								/>
+							</RenderedPanel>
+						</div>
+					</div>
+				)
+			})}
+		</GallerySection>
 	)
 }

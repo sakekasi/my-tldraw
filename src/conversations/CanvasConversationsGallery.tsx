@@ -17,7 +17,7 @@ function Example({ id, label }: { id: string; label: string }) {
 			title={label}
 			description={
 				live
-					? 'Open a thread, edit a draft or retry a failed send. The JSON updates as you go. The examples below are fixed snapshots.'
+					? 'Open the failed deliveries thread and click a sent quote to see the passage briefly highlighted. The JSON updates as you go. The examples below are fixed snapshots.'
 					: undefined
 			}
 		>

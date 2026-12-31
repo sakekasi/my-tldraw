@@ -1,0 +1,31 @@
+.annotation-editor {
+	width: min(296px, 100%);
+}
+.annotation-editor .atom-input-editor {
+	padding-left: 10px;
+}
+.annotation-editor .draft-composer .cm-editor .cm-scroller {
+	font-size: 13px;
+	max-height: 132px;
+}
+.annotation-editor .atom-input-trailing {
+	align-self: flex-end;
+}
+.annotation-editor button.atom-button[data-icon-only] {
+	width: 28px;
+	height: 28px;
+	min-height: 28px;
+}
+.annotation-editor .cm-placeholder {
+	color: var(--text-muted);
+}
+.annotation-editor .cm-content {
+	cursor: text;
+}
+.annotation-editor .atom-input-layout[data-layout='inline']:not(.atom-expanded) {
+	padding: 7px;
+}
+.annotation-editor .atom-input-trailing svg {
+	width: 15px;
+	height: 15px;
+}

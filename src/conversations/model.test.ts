@@ -189,3 +189,78 @@ it('ignores a stale local draft if its message already committed before a crash'
 	expect(next.conversations.one.draftMessageId).toBeUndefined()
 	expect(next.messages.Reply.sentAt).toBeTruthy()
 })
+
+it('recovers overlapping draft quotes, retries annotation-only sends and ignores obsolete drafts', async () => {
+	const init = hydrate('a.md', [thread], [], 'a')
+	let fail = true
+	const backend = {
+		local() {},
+		async save() {
+			if (fail) throw Error('offline')
+		},
+		onError() {},
+	}
+	const s = new Session(init, backend)
+	const a = {
+		id: 'a',
+		sourceMessageId: 'Question',
+		sourceRevision: 0,
+		range: { start: 0, end: 4 },
+		quote: 'Ques',
+		prefix: '',
+		suffix: 'tion',
+		comment: '',
+	}
+	const action = {
+		type: 'Excerpt',
+		id: 'one',
+		messageId: 'draft',
+		now: 'now',
+		annotation: a,
+	} as const
+	s.dispatch(action)
+	s.dispatch({
+		...action,
+		annotation: { ...a, id: 'b', range: { start: 2, end: 6 }, quote: 'esti' },
+	})
+	s.dispatch({ ...action, annotation: { ...a, comment: '**updated**' } })
+	const local = localDrafts(s.snapshot())
+	const disk = serialize(s.snapshot(), 'one')
+	expect(disk.annotations).toEqual([])
+	const restored = new Session(hydrate('a.md', [disk], local, 'a'), backend)
+	const send = { type: 'Send', id: 'one', now: 'later' } as const
+	restored.dispatch(send)
+	await restored.settled()
+	expect(localDrafts(restored.snapshot())[0].annotations.map((n) => n.comment)).toEqual([
+		'**updated**',
+		'',
+	])
+	fail = false
+	restored.dispatch(send)
+	await restored.settled()
+	const stored = serialize(restored.snapshot(), 'one')
+	const reloaded = hydrate('a.md', [stored], local, 'a')
+	expect(localDrafts(reloaded)).toEqual([])
+	expect(reloaded.messages.draft.annotationIds).toEqual(['a', 'b'])
+	expect(reloaded.annotations.a).toMatchObject({ comment: '**updated**', replyMessageId: 'draft' })
+	s.dispatch({ ...action, remove: true })
+	expect(localDrafts(s.snapshot())[0].annotations.map((n) => n.id)).toEqual(['b'])
+	s.dispatch({ ...action, annotation: { ...a, id: 'b' }, remove: true })
+	expect(localDrafts(s.snapshot())).toEqual([])
+	expect(s.snapshot().annotations).toEqual({})
+})
+it('reanchors a moved excerpt only if its text or surrounding context is unique', async () => {
+	const { locate } = await import('./locatePassage')
+	const item = {
+		quote: 'job',
+		prefix: 'first ',
+		suffix: '.',
+		range: { start: 0, end: 3 },
+		sourceRevision: 1,
+	}
+	expect(locate(item, 'job and job', 1)).toBe(0)
+	expect(locate(item, 'next job', 2)).toBe(5)
+	expect(locate(item, 'first job. Next job.', 2)).toBe(6)
+	expect(locate(item, 'job and job', 2)).toBeUndefined()
+	expect(locate(item, 'removed', 2)).toBeUndefined()
+})

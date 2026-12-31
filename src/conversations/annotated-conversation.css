@@ -1,0 +1,13 @@
+.contextual-demo {
+	margin-top: 14px;
+	max-width: 1250px;
+}
+.contextual-demo .cc-example-result {
+	padding: 12px;
+	box-sizing: border-box;
+}
+@container (min-width:681px) {
+	.contextual-demo {
+		grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+	}
+}

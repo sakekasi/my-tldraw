@@ -1,0 +1,31 @@
+.passage-highlight {
+	position: relative;
+	width: 100%;
+	isolation: isolate;
+	font: 15px/1.65 var(--font-interface);
+	user-select: text;
+}
+.passage-text {
+	display: flow-root;
+}
+.passage-text > span {
+	white-space: pre-wrap;
+}
+.passage-tint {
+	position: absolute;
+	pointer-events: none;
+	background: color-mix(in srgb, var(--interactive-accent) 13%, transparent);
+}
+.passage-tint[data-active='true'] {
+	background: color-mix(in srgb, var(--interactive-accent) 29%, transparent);
+}
+.passage-highlight[data-pins='true'] {
+	margin-top: 30px;
+}
+.passage-highlight[data-pins='true'] .chat-markdown {
+	line-height: 3.3;
+}
+.passage-highlight button.annotation-pin {
+	position: absolute;
+	z-index: 1;
+}

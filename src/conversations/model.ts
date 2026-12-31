@@ -16,11 +16,13 @@ export interface Message {
 	createdAt: string
 	sentAt?: string
 	editedAt?: string
+	revision?: number
 }
 export interface Annotation {
 	id: string
 	sourceMessageId: string
 	sourceRevision: number
+	replyMessageId?: string
 	range: { start: number; end: number }
 	quote: string
 	prefix: string
@@ -111,6 +113,14 @@ export type Action =
 	| { type: 'Place'; thread: Conversation }
 	| { type: 'View'; patch: Partial<Omit<Model['ui'], 'errors' | 'pending'>> }
 	| { type: 'Edit'; id: string; body: string; messageId: string; now: string }
+	| {
+			type: 'Excerpt'
+			id: string
+			messageId: string
+			now: string
+			annotation: Annotation
+			remove?: boolean
+	  }
 	| { type: 'Send'; id: string; now: string }
 	| { type: 'Saved'; id: string; message: Message }
 	| { type: 'Failed'; id: string }
@@ -196,6 +206,7 @@ export function update(m: Model, a: Action): Result {
 				),
 				[{ type: 'SaveConversation', id }, { type: 'SaveLocalDrafts' }],
 			]
+		case 'Excerpt':
 		case 'Edit': {
 			if (busy || t.status === 'resolved') return [m, []]
 			const msg: Message = {
@@ -207,13 +218,35 @@ export function update(m: Model, a: Action): Result {
 					attachmentIds: [],
 					annotationIds: [],
 				}),
-				body: a.body,
+				body: a.type === 'Edit' ? a.body : (current?.body ?? ''),
+			}
+			let annotations = m.annotations
+			if (a.type === 'Excerpt') {
+				const item = a.annotation
+				const existing = msg.annotationIds.includes(item.id)
+				if (
+					!existing &&
+					(a.remove ||
+						annotations[item.id] ||
+						!t.sentMessageIds.includes(item.sourceMessageId) ||
+						!item.quote.trim())
+				)
+					return [m, []]
+				annotations = { ...annotations }
+				if (a.remove) {
+					delete annotations[item.id]
+					msg.annotationIds = msg.annotationIds.filter((key) => key !== item.id)
+				} else {
+					annotations[item.id] = { ...item, replyMessageId: msg.id }
+					if (!existing) msg.annotationIds = [...msg.annotationIds, item.id]
+				}
 			}
 			const messages = { ...m.messages, [msg.id]: msg }
-			if (!a.body && !msg.attachmentIds.length && !msg.annotationIds.length) delete messages[msg.id]
+			if (!msg.body && !msg.attachmentIds.length && !msg.annotationIds.length)
+				delete messages[msg.id]
 			return [
 				replace(
-					{ ...m, messages, ui: progress(false) },
+					{ ...m, messages, annotations, ui: progress(false) },
 					{ ...t, draftMessageId: messages[msg.id]?.id }
 				),
 				[{ type: 'SaveLocalDrafts' }],
