@@ -20,6 +20,7 @@
 @import url('styles/conversations.css');
 @import url('plugin/conversations/markdown-message.css');
 @import url('plugin/conversations/composer.css');
+@import url('plugin/conversations/chat-typography.css');
 @import url('plugin/components/atoms/input-layout.css');
 @import url('plugin/components/atoms/button.css');
 @import url('plugin/components/atoms/text-input.css');
