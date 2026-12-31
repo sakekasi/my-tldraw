@@ -61,7 +61,7 @@ export default class UserSettingsManager {
 			fileDestinationsDefault,
 			(() => {
 				// Do not migrate if the the old file destination settings were already migrated.
-				if (fileDestinations === undefined) return {}
+				if (fileDestinations !== undefined) return {}
 				// Migrate old settings
 				const migrated: Partial<FileDestinationsSettings> = {}
 
@@ -76,6 +76,8 @@ export default class UserSettingsManager {
 				if (rest.useAttachmentsFolder !== undefined && rest.useAttachmentsFolder) {
 					migrated.destinationMethod = 'attachments-folder'
 				}
+
+				return migrated
 			})(),
 			fileDestinations
 		)
@@ -142,7 +144,7 @@ export default class UserSettingsManager {
 			tldrawOptions.laserDelayMs = delayMs
 		}
 		this.#plugin.settings.tldrawOptions = Object.assign({}, tldrawOptions)
-		this.updateSettings(this.#plugin.settings)
+		await this.updateSettings(this.#plugin.settings)
 	}
 
 	async updateLaserKeepDelayAfterStop(keepDelay: UserTldrawOptions['laserKeepDelayAfterStop']) {
@@ -155,7 +157,7 @@ export default class UserSettingsManager {
 			tldrawOptions.laserKeepDelayAfterStop = keepDelay
 		}
 		this.#plugin.settings.tldrawOptions = Object.assign({}, tldrawOptions)
-		this.updateSettings(this.#plugin.settings)
+		await this.updateSettings(this.#plugin.settings)
 	}
 
 	async updateEditorWheelBehavior(wheelBehavior: UserTLCameraOptions['wheelBehavior']) {
@@ -168,7 +170,7 @@ export default class UserSettingsManager {
 			options.wheelBehavior = wheelBehavior
 		}
 		this.#plugin.settings.cameraOptions = Object.assign({}, options)
-		this.updateSettings(this.#plugin.settings)
+		await this.updateSettings(this.#plugin.settings)
 	}
 
 	async updateEditorZoomSpeed(zoomSpeed: UserTLCameraOptions['zoomSpeed']) {
@@ -181,7 +183,7 @@ export default class UserSettingsManager {
 			options.zoomSpeed = zoomSpeed
 		}
 		this.#plugin.settings.cameraOptions = Object.assign({}, options)
-		this.updateSettings(this.#plugin.settings)
+		await this.updateSettings(this.#plugin.settings)
 	}
 
 	async updatePasteAtCursor(
@@ -196,6 +198,6 @@ export default class UserSettingsManager {
 			options.pasteAtCursor = pasteAtCursor
 		}
 		this.#plugin.settings.clipboard = Object.assign({}, options)
-		this.updateSettings(this.#plugin.settings)
+		await this.updateSettings(this.#plugin.settings)
 	}
 }
