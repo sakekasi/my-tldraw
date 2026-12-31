@@ -1,0 +1,63 @@
+.md-controls {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	margin: 16px 0 8px;
+	max-width: 1060px;
+}
+.md-source-layout {
+	max-width: 1060px;
+}
+textarea.md-source {
+	display: block;
+	width: 100%;
+	max-width: 1060px;
+	height: 155px;
+	padding: 0;
+	box-sizing: border-box;
+	resize: vertical;
+
+	color: var(--text-normal);
+	background: var(--background-primary);
+	border: 0;
+	outline: none;
+	box-shadow: none;
+	font: 13px/1.55 monospace;
+}
+.md-pair .cc-example-pair {
+	grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+}
+.md-pair .cc-example-pair:has(img) {
+	grid-template-columns: minmax(0, 1fr) repeat(2, minmax(0, 1.45fr));
+}
+.md-pair .cc-example-pair > .gallery-panel > :last-child {
+	height: auto;
+	min-width: 0;
+}
+.md-pair .cc-example-source pre {
+	max-height: 360px;
+}
+.md-pair img {
+	width: 100%;
+	object-fit: contain;
+	margin: auto;
+}
+.md-output {
+	padding: 18px;
+	min-width: 0;
+}
+.md-output > .md-block {
+	margin: 0;
+}
+.md-message + .md-message {
+	margin-top: 20px;
+}
+@container (max-width:680px) {
+	.md-pair .cc-example-pair,
+	.md-pair .cc-example-pair:has(img) {
+		grid-template-columns: minmax(0, 1fr);
+	}
+	.md-pair .cc-example-source pre {
+		max-height: 140px;
+	}
+}

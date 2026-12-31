@@ -1,0 +1,182 @@
+.md-message {
+	min-width: 0;
+	max-width: 100%;
+}
+.md-message[data-self='true'] {
+	margin-left: auto;
+	width: fit-content;
+	max-width: 92%;
+}
+.md-message[data-self='true'] .chat-markdown {
+	padding: 10px 15px;
+	border-radius: 19px;
+	background: color-mix(in srgb, var(--interactive-accent) 10%, var(--background-primary));
+}
+.md-message[data-self='true'] > .md-copy {
+	margin-left: auto;
+}
+.chat-markdown {
+	font: 15px/1.6 var(--font-interface);
+	overflow-wrap: anywhere;
+	color: var(--text-normal);
+	user-select: text;
+}
+.chat-markdown :is(p, ul, ol, blockquote, h1, h2, h3, h4, h5, h6) {
+	margin: 0.7em 0;
+}
+.chat-markdown :is(h1, h2, h3, h4, h5, h6) {
+	font-weight: 600;
+	line-height: 1.35;
+}
+.chat-markdown h1 {
+	font-size: 1.45em;
+}
+.chat-markdown h2 {
+	font-size: 1.22em;
+}
+.chat-markdown h3 {
+	font-size: 1.08em;
+}
+.chat-markdown :is(ul, ol) {
+	padding-left: 1.65em;
+}
+.chat-markdown li :is(ul, ol) {
+	margin: 0;
+}
+.chat-markdown .task-list-item {
+	list-style: none;
+}
+.chat-markdown input[type='checkbox'] {
+	margin: 0 0.35em 0 -1.45em;
+	accent-color: var(--interactive-accent);
+}
+.chat-markdown a {
+	color: var(--text-accent, var(--interactive-accent));
+	text-underline-offset: 3px;
+}
+.chat-markdown blockquote {
+	border-left: 3px solid var(--background-modifier-border);
+	padding-left: 12px;
+	color: var(--text-muted);
+}
+.chat-markdown :not(pre) > code {
+	background: color-mix(in srgb, currentColor 9%, transparent);
+	padding: 0.1em 0.42em;
+	border-radius: 5px;
+	font: 0.92em monospace;
+}
+.md-table {
+	overflow: auto;
+}
+.md-table table {
+	width: 100%;
+	border-collapse: collapse;
+	font-size: 0.93em;
+	white-space: nowrap;
+}
+.md-table :is(td, th) {
+	padding: 6px 10px;
+	border-bottom: 1px solid var(--background-modifier-border);
+}
+.md-table th {
+	background: var(--background-secondary);
+}
+.md-block {
+	margin: 12px 0;
+	border-radius: 20px;
+	background: var(--background-secondary);
+	overflow: hidden;
+	box-shadow: inset 0 0 0 1px var(--background-modifier-border);
+	min-width: 0;
+}
+.md-bar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	padding: 11px 12px 8px 21px;
+	font: 500 13px var(--font-interface);
+	color: var(--text-muted);
+	user-select: none;
+}
+.md-bar > span {
+	flex: 1;
+	white-space: nowrap;
+	text-overflow: ellipsis;
+	overflow: hidden;
+}
+button.md-copy {
+	background: transparent;
+	border: 0;
+	box-shadow: none;
+	color: var(--text-muted);
+	display: flex;
+	align-items: center;
+	gap: 5px;
+	font: 12px var(--font-interface);
+	height: 28px;
+	padding: 0 6px;
+	cursor: pointer;
+	white-space: nowrap;
+	user-select: none;
+}
+button.md-copy:hover {
+	color: var(--text-normal);
+	background: var(--background-modifier-hover);
+}
+.md-copy svg {
+	width: 16px;
+}
+.md-message > .md-copy {
+	margin-top: 5px;
+}
+.md-block pre {
+	margin: 0;
+	padding: 2px 21px 14px;
+	overflow: auto;
+	white-space: pre;
+	font: 12px/20px var(--font-monospace, monospace);
+	tab-size: 2;
+}
+.md-block code {
+	font: inherit;
+}
+.md-block :is(.hljs-keyword, .hljs-literal, .hljs-tag) {
+	color: light-dark(#94429a, #e0a0ef);
+}
+.md-block :is(.hljs-string, .hljs-attr, .hljs-regexp) {
+	color: light-dark(#10705c, #82daba);
+}
+.md-block :is(.hljs-title, .hljs-built_in, .hljs-type) {
+	color: light-dark(#285da9, #88baff);
+}
+.md-block :is(.hljs-number, .hljs-variable) {
+	color: light-dark(#a24d11, #ffbb87);
+}
+.md-block .hljs-comment {
+	color: var(--text-muted);
+	font-style: italic;
+}
+.theme-dark .md-block {
+	color-scheme: dark;
+}
+.theme-light .md-block {
+	color-scheme: light;
+}
+.chat-markdown > :first-child {
+	margin-top: 0;
+}
+.chat-markdown > :last-child {
+	margin-bottom: 0;
+}
+.md-copy-status {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+}
+.md-bar,
+.md-bar .md-copy {
+	color: var(--text-normal);
+}

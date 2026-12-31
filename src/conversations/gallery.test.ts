@@ -13,6 +13,8 @@ vi.mock('react', async (importOriginal) => {
 
 it('pairs one interactive inbox and ten fixed previews with their own JSON', () => {
 	const html = renderToStaticMarkup(React.createElement(Gallery))
+	expect(html).toContain('class="chat-markdown"')
+	expect(html).toContain('class="atom-input-layout draft-composer" data-layout="stacked"')
 	expect(html.match(/<pre /g)).toHaveLength(11)
 	expect(html.match(/<fieldset /g)).toHaveLength(11)
 	expect(html.match(/<fieldset disabled/g)).toHaveLength(10)
@@ -26,6 +28,8 @@ vi.mock('../../gallery/use-gallery-theme', () => ({ useGalleryTheme: () => 'ligh
 it('shows the conversation title on a pin and keeps the new comment prompt', async () => {
 	const { default: Pins } = await import('./CanvasPinsGallery')
 	const html = renderToStaticMarkup(React.createElement(Pins))
+	expect(html).toContain('class="chat-markdown"')
+	expect(html).toContain('class="atom-input-layout draft-composer" data-layout="stacked"')
 	expect(html).toContain('>How many jobs can run at once?</strong>')
 	expect(html).toContain('>New comment</strong>')
 	expect(html).not.toContain('>Conversation</strong>')
@@ -74,8 +78,9 @@ it('shows the input layout with empty slots and no interactive controls', async 
 	expect(section).not.toMatch(/<button|<input|<textarea/)
 })
 
-it('uses the shared layout for plain inputs and growing replies', async () => {
+it('uses the shared layout for plain inputs, growing replies and the Markdown composer', async () => {
 	const { TextInput } = await import('../components/atoms/TextInput')
+	const { MarkdownComposer } = await import('./MarkdownComposer')
 	const plain = { value: 'test', placeholder: 'Search', onEdit() {} }
 	const search = renderToStaticMarkup(React.createElement(TextInput, plain))
 	expect(search).toContain('data-layout="inline"')
@@ -87,7 +92,9 @@ it('uses the shared layout for plain inputs and growing replies', async () => {
 			rightButton: { label: 'Send', icon: 'arrowUp', onClick() {} },
 		})
 	)
-	for (const html of [reply]) {
+	const composer = renderToStaticMarkup(React.createElement(MarkdownComposer, { value: 'test' }))
+	expect(composer).toContain('data-layout="stacked"')
+	for (const html of [reply, composer]) {
 		expect(html.match(/atom-input-layout/g)).toHaveLength(1)
 		expect(html).toContain('atom-input-trailing')
 		expect(html).toContain('data-icon-only="true"')
