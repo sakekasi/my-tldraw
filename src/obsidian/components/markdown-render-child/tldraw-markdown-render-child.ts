@@ -136,7 +136,7 @@ export class TldrawMarkdownRenderChild extends MarkdownRenderChild {
 			options: {
 				// assetStore: documentStore.store.props.assets,
 				onClickAwayBlur: (ev) => {
-					Promise.resolve().then(() => this.setViewMode('image'))
+					Promise.resolve().then(() => this.setViewMode('image')).catch(console.error)
 					return true
 				},
 				isReadonly: this.#storeInstance?.isSynchronizingToMain() !== true,
@@ -464,11 +464,6 @@ export class TldrawMarkdownRenderChild extends MarkdownRenderChild {
 
 		// Wait for the component to be ready before rendering
 		window.setTimeout(() => {
-			TLDRAW_COMPONENT_LOGGING &&
-				logClass(TldrawMarkdownRenderChild, this.renderRoot, 'timeout', {
-					containerEl: this.containerEl,
-					parentEl: this.containerEl.parentElement,
-				})
 			switch (this.#viewMode) {
 				case 'image':
 					component.renderImage(this.#snapshotPreviewStore)
