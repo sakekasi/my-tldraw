@@ -154,7 +154,7 @@ export function decorations(state: EditorState, focused: boolean) {
 			}
 		},
 	})
-	for (let i = 1; i <= state.doc.lines; i++) {
+	for (let i = 2; i < state.doc.lines; i++) {
 		const line = state.doc.line(i)
 		if (!line.length && !editing(line.from, line.to))
 			ranges.push(Decoration.line({ class: 'draft-gap' }).range(line.from))
