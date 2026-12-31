@@ -4,5 +4,5 @@ allowBuilds:
   esbuild: true
   geckodriver: true
 patchedDependencies:
-  '@tldraw/tlschema@5.4.2': patches/@tldraw__tlschema@5.4.2.patch
-  tldraw@5.4.2: patches/tldraw@5.4.2.patch
+  '@tldraw/tlschema@5.6.0': patches/@tldraw__tlschema@5.6.0.patch
+  tldraw@5.6.0: patches/tldraw@5.6.0.patch
