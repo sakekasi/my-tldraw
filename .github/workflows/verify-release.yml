@@ -26,25 +26,29 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      attestations: read
 
     steps:
       - name: Check out the release tag
         uses: actions/checkout@v6
         with:
-          ref: ${{ inputs.tag }}
+          ref: refs/tags/${{ inputs.tag }}
+          persist-credentials: false
 
       - name: Setup Node.js
         uses: actions/setup-node@v6
         with:
           node-version-file: '.nvmrc'
-          cache: 'npm'
-          cache-dependency-path: 'package-lock.json'
 
       - name: Install dependencies
-        run: npm ci
+        run: |
+          npm install -g pnpm@11.25.0
+          pnpm install --frozen-lockfile --config.strict-dep-builds=false
 
       - name: Rebuild the release files
-        run: npm run make-release-files -- --package-out-dir="$RUNNER_TEMP/rebuilt"
+        env:
+          TLDRAW_LICENSE_KEY: ${{ secrets.TLDRAW_LICENSE_KEY || secrets.TLDRAW_LICENCE_KEY }}
+        run: pnpm make-release-files --package-out-dir="$RUNNER_TEMP/rebuilt"
 
       - name: Download the published release files
         env:

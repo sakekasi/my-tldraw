@@ -124,7 +124,7 @@ jobs:
 
       - name: Install dependencies
         run: |
-          npm install -g pnpm@latest
+          npm install -g pnpm@11.25.0
           pnpm install --frozen-lockfile --config.strict-dep-builds=false
 
       - name: Make release files
@@ -209,8 +209,6 @@ jobs:
         run: |
           echo "ℹ️  Prerelease detected - skipping manifest.json and versions.json copy to plugin repository"
 
-      # Signs the files with the identity of this workflow run, so anyone can check where a
-      # downloaded file came from: `gh attestation verify main.js --repo tldraw/obsidian-plugin`.
       - name: Attest release files
         uses: actions/attest-build-provenance@v4
         with:
