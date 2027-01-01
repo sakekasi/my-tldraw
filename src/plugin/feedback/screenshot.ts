@@ -17,7 +17,7 @@ interface WebContentsLike {
 /** Uses Electron's webContents.capturePage, which sees UI chrome as well as the canvas. */
 export function electronScreenshotProvider(): ScreenshotProvider | undefined {
 	try {
-		// eslint-disable-next-line @typescript-eslint/no-require-imports
+		// eslint-disable-next-line @typescript-eslint/no-require-imports -- Load desktop modules only on demand.
 		const electron = require('electron') as {
 			remote?: { getCurrentWebContents(): WebContentsLike }
 		}

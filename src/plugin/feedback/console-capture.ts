@@ -57,6 +57,7 @@ export class ConsoleCapture {
 
 	install(target: Console = console, win?: Window) {
 		LEVELS.forEach((level) => {
+			// eslint-disable-next-line @typescript-eslint/unbound-method -- Called with target via apply and restored by identity.
 			const original = target[level]
 			target[level] = (...args: unknown[]) => {
 				this.record(level, formatConsoleArgs(args), stackOf(args))

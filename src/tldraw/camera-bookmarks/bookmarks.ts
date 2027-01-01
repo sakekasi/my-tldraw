@@ -29,7 +29,7 @@ function isBookmark(value: unknown): value is CameraBookmark {
 /** Anything may be sitting in the document meta, so drop entries that don't look like bookmarks. */
 export function parseBookmarks(stored: unknown): CameraBookmarks {
 	if (typeof stored !== 'object' || stored === null) return {}
-	return Object.entries(stored)
+	return Object.entries(stored as Record<string, unknown>)
 		.filter(([slot, value]) => isSlot(slot) && isBookmark(value))
 		.reduce<CameraBookmarks>((acc, [slot, value]) => ({ ...acc, [Number(slot)]: value }), {})
 }

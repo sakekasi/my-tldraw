@@ -258,7 +258,7 @@ function Feedback({ session }: { session: Session }) {
 					/>
 				</div>
 			</label>
-			<button onClick={copy}>Copy feedback</button> <small role="status">{result}</small>
+			<button onClick={() => void copy()}>Copy feedback</button> <small role="status">{result}</small>
 			{fallback && (
 				<InputLayout className="pin-fallback">
 					<textarea readOnly onFocus={(e) => e.target.select()} value={fallback} />

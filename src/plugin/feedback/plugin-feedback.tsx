@@ -215,10 +215,10 @@ function OverlayHost({
 /** HEAD of the repo the log lives in, so a comment says which code it was made against. */
 function gitCommit(dir: string) {
 	try {
-		// eslint-disable-next-line @typescript-eslint/no-require-imports
+		// eslint-disable-next-line @typescript-eslint/no-require-imports -- Load desktop modules only on demand.
 		const { existsSync } = require('fs') as typeof import('fs')
 		if (!existsSync(dir)) return undefined
-		// eslint-disable-next-line @typescript-eslint/no-require-imports
+		// eslint-disable-next-line @typescript-eslint/no-require-imports -- Load desktop modules only on demand.
 		const { execFileSync } = require('child_process') as typeof import('child_process')
 		return execFileSync('git', ['rev-parse', '--short', 'HEAD'], {
 			cwd: dir,

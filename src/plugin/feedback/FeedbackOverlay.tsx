@@ -107,7 +107,7 @@ export function FeedbackOverlay({ ctx, store, active, onActiveChange }: Feedback
 					className="ptl-feedback-surface"
 					onPointerDown={onPointerDown}
 					onPointerMove={onPointerMove}
-					onPointerUp={onPointerUp}
+					onPointerUp={() => void onPointerUp()}
 				>
 					{lasso.length > 1 && (
 						<svg className="ptl-feedback-lasso">
@@ -253,7 +253,7 @@ function CommentPopover({
 			<div className="ptl-feedback-popover-actions">
 				<span className="ptl-feedback-hint">⌘↩ to send</span>
 				<button onClick={onCancel}>Cancel</button>
-				<button className="mod-cta" disabled={text.trim() === '' || saving} onClick={submit}>
+				<button className="mod-cta" disabled={text.trim() === '' || saving} onClick={() => void submit()}>
 					{saving ? 'Saving…' : 'Send to Claude'}
 				</button>
 			</div>

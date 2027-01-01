@@ -176,7 +176,7 @@ function createSampleMessages(count: number): OutlineMessagesSource & { reveal()
 			key: m.title,
 			title: m.title,
 			detail: m.detail,
-			onGoTo: m.goTo ? () => console.log('go to block', m.title) : undefined,
+			onGoTo: m.goTo ? () => {} : undefined,
 			onDismiss: () => dismiss(m.title),
 		}))
 		emit()

@@ -141,7 +141,7 @@ function MainMenuButton() {
 	)
 }
 
-/* eslint-enable @eslint-react/static-components */
+/* eslint-enable @eslint-react/static-components -- End of the context-provided menu. */
 function PagesSection() {
 	const editor = useEditor()
 	const pages = useValue('outline pages', () => editor.getPages(), [editor])

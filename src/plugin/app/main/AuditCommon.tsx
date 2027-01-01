@@ -250,7 +250,7 @@ export function TldrawDocumentView({ document }: { document: TldrawDocument }) {
 				componentRef.current = comp
 				comp.load()
 
-				window.setTimeout(async () => {
+				const mount = async () => {
 					const instance = await document.getInstance()
 					if (componentRef.current) {
 						componentRef.current.renderInteractive({
@@ -265,7 +265,8 @@ export function TldrawDocumentView({ document }: { document: TldrawDocument }) {
 							},
 						})
 					}
-				})
+				}
+				window.setTimeout(() => void mount())
 			}
 		},
 		[document, plugin]

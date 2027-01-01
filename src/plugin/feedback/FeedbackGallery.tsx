@@ -125,7 +125,7 @@ function CommentRow({
 			</p>
 			<pre>{JSON.stringify({ anchor: comment.anchor, snapshot: comment.snapshot }, null, 2)}</pre>
 			{comment.status === 'open' && (
-				<button onClick={() => store.resolve(comment.id, 'Simulated fix from the gallery')}>
+				<button onClick={() => void store.resolve(comment.id, 'Simulated fix from the gallery')}>
 					Resolve as Claude
 				</button>
 			)}

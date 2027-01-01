@@ -185,7 +185,7 @@ export function createMcpHandler(
 		}
 		if (name === 'resolve_comment') {
 			const resolved = await store
-				.resolve(String(args.id), String(args.note ?? ''))
+				.resolve(String(args.id), typeof args.note === 'string' ? args.note : '')
 				.catch(() => undefined)
 			if (!resolved) return error(`No comment with id ${String(args.id)}`)
 			return text(`Resolved ${resolved.id}.`)
@@ -219,7 +219,7 @@ export function createMcpHandler(
 		if (message.method === 'ping') return reply({})
 		if (message.method === 'tools/list') return reply({ tools: TOOLS })
 		if (message.method === 'tools/call') {
-			const name = String(message.params?.name ?? '')
+			const name = typeof message.params?.name === 'string' ? message.params.name : ''
 			const args = (message.params?.arguments ?? {}) as Record<string, unknown>
 			try {
 				return reply(await callTool(name, args, signal))
@@ -266,11 +266,11 @@ export function startMcpServer(
 	serverVersion?: string,
 	takeScreenshot?: TakeScreenshot
 ) {
-	// eslint-disable-next-line @typescript-eslint/no-require-imports
+	// eslint-disable-next-line @typescript-eslint/no-require-imports -- Load desktop modules only on demand.
 	const http = require('http') as typeof import('http')
 	const handle = createMcpHandler(store, serverVersion, takeScreenshot)
 
-	const server: Server = http.createServer(async (req: IncomingMessage, res: ServerResponse) => {
+	async function respond(req: IncomingMessage, res: ServerResponse) {
 		if (req.url?.split('?')[0] !== '/mcp') {
 			res.writeHead(404).end()
 			return
@@ -293,7 +293,7 @@ export function startMcpServer(
 
 		let parsed: JsonRpcRequest | JsonRpcRequest[]
 		try {
-			parsed = JSON.parse(await readBody(req))
+			parsed = JSON.parse(await readBody(req)) as JsonRpcRequest | JsonRpcRequest[]
 		} catch {
 			res.writeHead(400, { 'Content-Type': 'application/json' }).end(
 				JSON.stringify({
@@ -315,6 +315,10 @@ export function startMcpServer(
 		}
 		const body = Array.isArray(parsed) ? responses : responses[0]
 		res.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify(body))
+	}
+
+	const server: Server = http.createServer((req, res) => {
+		void respond(req, res).catch(() => res.writeHead(500).end())
 	})
 
 	// Long waits are the point of wait_for_comment; don't let Node cut them off.
