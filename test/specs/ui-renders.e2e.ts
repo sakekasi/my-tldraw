@@ -22,10 +22,24 @@ describe('Plugin UI', () => {
 		})
 	})
 
-	it('renders the canvas chrome', async () => {
+	it('renders the canvas chrome and keeps pin controls above the style panel', async () => {
 		await expect($('.tldraw-view-root')).toBeExisting()
 		await expect($('.tlui-toolbar')).toBeExisting()
 		await expect($('.tlui-style-panel')).toBeExisting()
+
+		// Place the pin far enough right that its dialog overlaps the style panel.
+		await $('[data-testid="tools.feedback"]').click()
+		const canvas = $('.tl-canvas')
+		const { width, height } = await canvas.getSize()
+		await canvas.click({ x: Math.floor(width / 2) - 340, y: 192 - Math.floor(height / 2) })
+		await $('.cc-popup [aria-label="Send message"]').waitForExist()
+		const reachable = await browser.executeObsidian(() => {
+			const send = document.querySelector('.cc-popup [aria-label="Send message"]')!
+			const { x, y, width, height } = send.getBoundingClientRect()
+			return send.contains(document.elementFromPoint(x + width / 2, y + height / 2))
+		})
+		expect(reachable).toBe(true)
+		await $('.cc-popup [aria-label="Close"]').click()
 	})
 
 	it('renders the plugin main menu', async () => {

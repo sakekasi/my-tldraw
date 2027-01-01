@@ -20,8 +20,7 @@ export type Stored = Omit<Conversation, 'sentMessageIds' | 'draftMessageId'> & {
 }
 export function serialize(m: Model, id: string): Stored {
 	const t = m.conversations[id]
-	// eslint-disable-next-line @typescript-eslint/no-unused-vars -- Omit local message IDs from the stored record.
-	const { draftMessageId, sentMessageIds, ...rest } = t
+	const { draftMessageId: _draft, sentMessageIds: _sent, ...rest } = t
 	const messages = sent(m, t)
 	return {
 		...rest,
@@ -68,8 +67,14 @@ export function hydrate(path: string, records: Stored[], local: Local[], fallbac
 		for (const a of r.annotations ?? []) m.annotations[a.id] = a
 	}
 	for (const row of rows) {
-		// eslint-disable-next-line @typescript-eslint/no-unused-vars -- Strip storage fields from the conversation.
-		const { messages, filePath, schemaVersion, attachments, annotations, ...t } = row
+		const {
+			messages,
+			filePath: _path,
+			schemaVersion: _version,
+			attachments: _attachments,
+			annotations: _annotations,
+			...t
+		} = row
 		refs(row)
 		m.conversations[t.id] = {
 			...t,
@@ -111,7 +116,7 @@ export class ConversationStorage {
 			const cached = this.paths.get(f.path)
 			if (cached?.stamp === stamp && cached.path !== path) continue
 			try {
-				const r: Stored = JSON.parse(await this.vault.read(f))
+				const r = JSON.parse(await this.vault.read(f)) as Stored
 				if (
 					r?.schemaVersion !== 1 ||
 					r.id !== f.basename ||
@@ -145,7 +150,8 @@ export class ConversationStorage {
 				onError(f.path, error)
 			}
 		}
-		return hydrate(path, rows, this.app.loadLocalStorage(key(path)) ?? [], crypto.randomUUID())
+		const drafts = this.app.loadLocalStorage(key(path)) as Local[] | null
+		return hydrate(path, rows, drafts ?? [], crypto.randomUUID())
 	}
 	clearLocal(path: string) {
 		this.app.saveLocalStorage(key(path), null)

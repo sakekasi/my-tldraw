@@ -534,7 +534,7 @@ export function listenAssetChanges(store: TLStore) {
 	const removeAfterCreate = store.sideEffects.registerAfterCreateHandler('asset', (asset) => {
 		const id = blockIdFromAssetSrc(asset.props.src)
 		if (!id) return
-		assets.proxy.ensureBlockRef(`obsidian.blockref.${id}`).catch((error) => {
+		assets.proxy.ensureBlockRef(`obsidian.blockref.${id}`).catch((error: unknown) => {
 			console.error('Unable to recover block ref', { error })
 		})
 	})

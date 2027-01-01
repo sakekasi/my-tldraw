@@ -93,7 +93,7 @@ export const feedbackToolOverrides: TLUiOverrides = {
 	tools(editor: Editor, tools) {
 		tools[FEEDBACK_TOOL_ID] = {
 			id: FEEDBACK_TOOL_ID,
-			label: 'Comment' as 'tool.select',
+			label: 'Comment',
 			icon: FEEDBACK_ICON,
 			kbd: 'shift+/',
 			onSelect() {

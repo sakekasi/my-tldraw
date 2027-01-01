@@ -23,7 +23,7 @@ function Copy({ value, label }: { value: string; label: string }) {
 		}
 	}
 	return (
-		<button type="button" className="md-copy" aria-label={label} onClick={copy}>
+		<button type="button" className="md-copy" aria-label={label} onClick={() => void copy()}>
 			<Icon
 				path={
 					status

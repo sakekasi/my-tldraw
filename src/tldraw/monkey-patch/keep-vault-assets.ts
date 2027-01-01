@@ -1,4 +1,4 @@
-import { Editor, TLAsset, TLContent } from 'tldraw'
+import { Editor, TLContent } from 'tldraw'
 import { restoreBlockRefSrcs, stashBlockRefSrcs } from '../asset-recovery'
 
 /**
@@ -14,12 +14,12 @@ export function keepVaultAssetsOnPaste(editor: Editor, exists: (blockId: string)
 		const originals = new Map(content?.assets.map((asset) => [asset.id, asset.props.src]) ?? [])
 		const resolved = await resolve(content)
 		if (!resolved) return resolved
-		resolved.assets = stashBlockRefSrcs(originals, resolved.assets as TLAsset[]) as TLAsset[]
+		resolved.assets = stashBlockRefSrcs(originals, resolved.assets)
 		return resolved
 	}
 
 	editor.putContentOntoCurrentPage = (content, options) => {
-		const assets = restoreBlockRefSrcs(content.assets as TLAsset[], exists) as TLAsset[]
+		const assets = restoreBlockRefSrcs(content.assets, exists)
 		return put({ ...content, assets }, options)
 	}
 }

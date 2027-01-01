@@ -140,10 +140,10 @@ export class NodeFeedbackBackend implements FeedbackBackend {
 	readonly #path: typeof import('path')
 
 	constructor(readonly dir: string) {
-		// eslint-disable-next-line @typescript-eslint/no-require-imports
-		this.#fs = require('fs/promises')
-		// eslint-disable-next-line @typescript-eslint/no-require-imports
-		this.#path = require('path')
+		// eslint-disable-next-line @typescript-eslint/no-require-imports -- Load desktop modules only on demand.
+		this.#fs = require('fs/promises') as typeof import('fs/promises')
+		// eslint-disable-next-line @typescript-eslint/no-require-imports -- Load desktop modules only on demand.
+		this.#path = require('path') as typeof import('path')
 	}
 
 	get logPath() {

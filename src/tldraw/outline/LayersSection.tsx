@@ -408,6 +408,10 @@ export function LayersSection({ searchRequest = 0 }: LayersSectionProps) {
 				// tldraw only runs its shortcuts (Cmd+D, undo…) while the editor is marked focused.
 				// Mark it without moving DOM focus off the list, so arrow keys keep working here.
 				onFocus={() => editor.focus({ focusContainer: false })}
+				// Catch rename before tldraw's native Space-to-pan listener. The input gets keyup.
+				onKeyDownCapture={(e) => {
+					if (e.key === ' ' && e.target === e.currentTarget) onKeyDown(e)
+				}}
 				onKeyDown={onKeyDown}
 				onClick={(e) => {
 					if (e.target === e.currentTarget) selectIds([])

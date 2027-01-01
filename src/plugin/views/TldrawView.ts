@@ -113,7 +113,7 @@ export class EditableTldrawView extends EditableFileView {
 		return this.file ? this.file.basename : 'NO_FILE'
 	}
 
-	override onPaneMenu(menu: Menu, source: 'more-options' | 'tab-header' | string): void {
+	override onPaneMenu(menu: Menu, source: string): void {
 		super.onPaneMenu(menu, source)
 		this.adapter.addMobileMenuItems(menu, source)
 	}

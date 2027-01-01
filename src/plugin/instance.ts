@@ -49,7 +49,7 @@ export default class TldrawInObsidianPluginInstance {
 			key,
 			messages,
 			actionEl,
-		} satisfies DocumentMessagesButton as DocumentMessagesButton
+		} satisfies DocumentMessagesButton
 		const store = this.stores.documentMessages
 		store.add(dmb)
 		return {

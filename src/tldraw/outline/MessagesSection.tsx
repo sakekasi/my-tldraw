@@ -18,8 +18,8 @@ export interface OutlineMessage {
 
 /** A live list of messages, e.g. the document's asset block reference errors. */
 export interface OutlineMessagesSource {
-	getAll(): OutlineMessage[]
-	subscribe(listener: () => void): () => void
+	getAll: () => OutlineMessage[]
+	subscribe: (listener: () => void) => () => void
 	dismissAll(): void
 	/** Called by the view-header messages button; the panel expands and reveals the section. */
 	onRevealRequest(listener: () => void): () => void

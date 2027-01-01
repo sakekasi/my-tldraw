@@ -95,10 +95,12 @@ function OwnPdfStory() {
 			<input
 				type="file"
 				accept="application/pdf"
-				onChange={async (evt) => {
+				onChange={(evt) => {
 					const picked = evt.target.files?.[0]
 					if (!picked) return
-					setFile({ name: picked.name, data: new Uint8Array(await picked.arrayBuffer()) })
+					void picked.arrayBuffer().then((data) => {
+						setFile({ name: picked.name, data: new Uint8Array(data) })
+					})
 				}}
 			/>
 			{file && <ModalStory key={file.name} pdf={file.data} fileName={file.name} />}

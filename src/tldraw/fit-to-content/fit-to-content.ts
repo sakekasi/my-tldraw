@@ -1,3 +1,4 @@
+import DOMPurify from 'dompurify'
 import {
 	Editor,
 	GeoShapeUtil,
@@ -90,7 +91,8 @@ export function measureWrappedLines(editor: Editor, html: string, opts: LineMeas
 		'overflow-wrap': 'break-word',
 		'text-align': 'left',
 	}).forEach(([key, value]) => elm.style.setProperty(key, value))
-	elm.innerHTML = html
+	const fragment = DOMPurify.sanitize(html, { RETURN_DOM_FRAGMENT: true })
+	if (fragment) elm.append(fragment)
 	container.appendChild(elm)
 	try {
 		const box = elm.getBoundingClientRect()
@@ -133,7 +135,7 @@ function fitText(
 	if (shape.props.autoSize) return undefined
 
 	const { scale } = shape.props
-	const dv = getDisplayValues(util, shape) as TextShapeUtilDisplayValues
+	const dv = getDisplayValues<TLTextShape, TextShapeUtilDisplayValues>(util, shape)
 	const current = util.getMinDimensions(shape)
 	const lines = measureWrappedLines(
 		util.editor,
@@ -178,7 +180,7 @@ function fitGeo(
 	if (!util.getText(shape)?.trim()) return undefined
 
 	const { scale, w, h, growY } = shape.props
-	const dv = getDisplayValues(util, shape) as GeoShapeUtilDisplayValues
+	const dv = getDisplayValues<TLGeoShape, GeoShapeUtilDisplayValues>(util, shape)
 	const lines = measureWrappedLines(
 		util.editor,
 		renderHtmlFromRichTextForMeasurement(util.editor, shape.props.richText),

@@ -1,3 +1,4 @@
+import { openObsidianUri } from 'src/plugin/uri/open-obsidian-link'
 import { App, HoverParent, Notice, Platform, TFile } from 'obsidian'
 import { exitFullscreen } from 'src/obsidian/fullscreen'
 import { ObsidianMarkdownFileTLAssetStoreProxy } from 'src/plugin/assets/asset-store'
@@ -60,7 +61,6 @@ function openExternalUrl(url: string) {
 		window.open(url, '_blank')
 		return
 	}
-	// eslint-disable-next-line @typescript-eslint/no-require-imports
 	const { shell } = require('electron') as { shell: { openExternal(url: string): Promise<void> } }
 	void shell.openExternal(url)
 }
@@ -68,6 +68,7 @@ function openExternalUrl(url: string) {
 export async function openShapeLink(app: App, resolved: ResolvedShapeLink, newTab: boolean) {
 	switch (resolved.kind) {
 		case 'external':
+			if (resolved.url.startsWith('obsidian://') && (await openObsidianUri(app, resolved.url))) return
 			openExternalUrl(resolved.url)
 			return
 		case 'unresolved':

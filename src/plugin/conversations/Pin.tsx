@@ -1,4 +1,5 @@
 import * as React from 'react'
+import { createPortal } from 'react-dom'
 import { Icon } from '../components/atoms/Icon'
 import { Conversation, Session, title } from './model'
 import { Detail, StatusButton } from './Sidebar'
@@ -118,6 +119,9 @@ export function Pin({
 	)
 	const close = () => session.view({ popup: undefined, hoveredConversationId: undefined })
 	const label = title(m, t)
+	const dialog = selected && (
+		<PinPopover session={session} t={t} expand={expand} close={close} popup={popup} />
+	)
 	return (
 		<>
 			<button
@@ -141,9 +145,8 @@ export function Pin({
 					{label}
 				</div>
 			)}
-			{selected && (
-				<PinPopover session={session} t={t} expand={expand} close={close} popup={popup} />
-			)}
+			{/* The canvas stacking context sits below the style panel. Keep viewport coordinates. */}
+			{editor && dialog ? createPortal(dialog, editor.getContainer()) : dialog}
 		</>
 	)
 }

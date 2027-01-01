@@ -121,8 +121,9 @@ describe('Bounds-selector tool shape indicator', () => {
 		// pointer button and Control down (skipRelease) so the state persists through the pause.
 		const location = await embedCanvas.getLocation()
 		const size = await embedCanvas.getSize()
+		// Start below the page menu, which covers the top-left corner.
 		const startX = Math.round(location.x + size.width * 0.1)
-		const startY = Math.round(location.y + size.height * 0.1)
+		const startY = Math.round(location.y + size.height * 0.2)
 		const endX = Math.round(location.x + size.width * 0.9)
 		const endY = Math.round(location.y + size.height * 0.9)
 

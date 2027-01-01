@@ -59,10 +59,13 @@ describe('Obsidian URI hyperlinks on tldraw shapes', () => {
 			{ timeout: 30000, timeoutMsg: 'Expected Welcome.md to be the active file' }
 		)
 
-		for await (const { action } of Obsidian.Vault.Macros.copyObsidianUrlForVaultFile(welcomePath)) {
-			if (action === 'right-click') await browser.pause(300)
-			else if (action === 'hover-copy-path') await browser.pause(400)
-		}
+		// Use the active file command so the test also works with native submenus.
+		await browser.executeObsidian(({ app }) => {
+			const { commands } = app as typeof app & {
+				commands: { executeCommandById(id: string): boolean }
+			}
+			if (!commands.executeCommandById('workspace:copy-url')) throw new Error('Copy URL failed')
+		})
 		const obsidianUrl = await Obsidian.Vault.Actions.readClipboardObsidianUrl(welcomePath)
 		expect(obsidianUrl).toMatch(/^obsidian:\/\//)
 		await saveScreenshot(screenshots.afterCopyUrl)
@@ -79,17 +82,17 @@ describe('Obsidian URI hyperlinks on tldraw shapes', () => {
 		const urlOnShape = await browser.executeObsidian(({ app }) => {
 			const plugin = app.plugins.plugins['my-tldraw'] as {
 				currTldrawEditor?: {
-					getSelectedShapes: () => { props: { url?: string } }[]
+					getSelectedShapes: () => { meta: { link?: string } }[]
 				}
 			}
 			const shapes = plugin?.currTldrawEditor?.getSelectedShapes() ?? []
-			return shapes[0]?.props?.url ?? ''
+			return shapes[0]?.meta?.link ?? ''
 		})
-		expect(urlOnShape).toMatch(/^obsidian:\/\//)
+		expect(urlOnShape).toBe(obsidianUrl)
 
 		await saveScreenshot(screenshots.afterEditLink)
 
-		const hyperlinkButton = await browser.$('.tl-hyperlink-button')
+		const hyperlinkButton = await browser.$('.ptl-link-marker')
 		await hyperlinkButton.waitForExist({ timeout: 15000 })
 		await hyperlinkButton.click()
 

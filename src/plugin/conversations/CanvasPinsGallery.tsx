@@ -24,7 +24,7 @@ const scenes = [
 	['shape', 'Shape anchor'],
 	['page', 'Canvas anchor'],
 	['hover', 'Hover preview'],
-	['new', 'New comment'],
+	['new', 'New comment at the canvas edge'],
 	['thread', 'Selected conversation'],
 	['sidebar', 'Expanded sidebar'],
 	['resolved', 'Resolved pin'],
@@ -61,7 +61,9 @@ function sample(scene: string) {
 			attachmentIds: [],
 		}
 	}
-	if (scene !== 'page')
+	if (scene === 'new') {
+		add('worker', { kind: 'page', point: { x: 280, y: 410 } }, '')
+	} else if (scene !== 'page')
 		add(
 			'worker',
 			{ kind: 'shape', shapeId, point: { x: 145, y: 12 } },
@@ -256,7 +258,7 @@ function Feedback({ session }: { session: Session }) {
 					/>
 				</div>
 			</label>
-			<button onClick={copy}>Copy feedback</button> <small role="status">{result}</small>
+			<button onClick={() => void copy()}>Copy feedback</button> <small role="status">{result}</small>
 			{fallback && (
 				<InputLayout className="pin-fallback">
 					<textarea readOnly onFocus={(e) => e.target.select()} value={fallback} />

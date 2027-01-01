@@ -50,7 +50,7 @@ export function TextInput({
 			if (!el || !container.clientWidth) return
 			// Always measure the compact width first so toggling the button row cannot cause oscillation.
 			container.classList.remove('atom-expanded')
-			el.style.height = '0px'
+			el.style.removeProperty('height')
 			const style = getComputedStyle(el)
 			const single =
 				parseFloat(style.lineHeight) +
