@@ -74,7 +74,6 @@ export async function pasteUrlInEditLinkDialog(url: string): Promise<void> {
 	}, url)
 	await browser.keys(['Control', 'v'])
 
-	const primary = await browser.$(sel.editLinkDialogContinue)
-	await primary.waitForExist({ timeout: 10000 })
-	await primary.click()
+	await browser.keys('Enter')
+	await linkInput.waitForExist({ reverse: true })
 }
